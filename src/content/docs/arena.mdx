@@ -6,18 +6,19 @@ order: 30
 phase: Phase 1
 ---
 
+import Battle from '../../components/fig/Battle.astro';
+import Windows from '../../components/fig/Windows.astro';
+
 One listening arena serves the whole suite. A battle may present two songs, two sounds, two stems, two edits or two masters. Some battles need a reference recording; others need only the brief.
 
 ## How a battle works
 
-> [!EXAMPLE] Battle #00842 · Electronic / Electroclash
-> **Brief:** raw, hypnotic electroclash with distorted synthesizers, unconventional rhythms, synthetic spoken vocals and playful melodies.
->
-> Track A ▸ · Track B ▸
->
-> **Prefer A** · **Prefer B** · **Tie** · **Both bad** · **Cannot judge**
->
-> Optional reason tags: groove · vocals · melody · sound design · production
+<Battle
+  title="Battle #00842 · Electronic / Electroclash"
+  brief="Raw, hypnotic electroclash with distorted synthesizers, unconventional rhythms, synthetic spoken vocals and playful melodies."
+  seed={5}
+  tasks={[{ label: 'Full song', question: 'Which track do you prefer?', sub: 'Full song · loudness-matched', reasons: ['Groove', 'Vocals', 'Melody', 'Sound design', 'Production'] }]}
+/>
 
 - The same brief is used for both tracks; model identities are hidden and revealed only after voting, if at all.
 - A/B positions are randomised; playback is loudness-normalised.
@@ -59,5 +60,7 @@ Listeners are routed to battles by their declared interests and familiarity (see
 | 15–30 s | Immediate appeal, groove, vocal character |
 | 60–90 s | Arrangement, transitions, development |
 | Entire piece | Long-form structure, repetition, emotional arc |
+
+<Windows />
 
 Excerpts are chosen by a predeclared rule, independent of model identity, never the best hook of one model only. **Excerpt leaderboards and full-song leaderboards are separate.**

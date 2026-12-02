@@ -7,6 +7,8 @@ code: F7
 phase: Phase 1 pilot · Phase 3 full
 ---
 
+import Modality from '../../components/fig/Modality.astro';
+
 Evaluates how well systems **interpret existing music**. Understanding models may later serve as judges for other families, but only after [independent calibration](/spec/evaluators).
 
 ## Task tracks
@@ -46,6 +48,8 @@ The same musical content and the same question ("Is the second melody a transpos
 | Symbolic | Note events only |
 | Native audio | Rendered audio only |
 | Tool-assisted | Audio plus a standardised toolkit |
+
+<Modality />
 
 The **symbolic–audio gap** estimates a modality gap for each eligible model. **Tool uplift** measures the benefit of the specified tools, not native hearing. Unsupported modalities are marked as such.
 

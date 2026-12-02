@@ -1,0 +1,46 @@
+---
+// The same musical question presented in three modalities.
+import Fig from './Fig.astro';
+
+// Two short melodies; the second is the first transposed up a fourth.
+const m1 = [0, 2, 4, 2, 5, 4, 2, 0];
+const m2 = m1.map((n) => n + 5);
+const roll = [...m1.map((n, i) => ({ x: i, y: n })), ...m2.map((n, i) => ({ x: i + 9, y: n }))];
+const wave = Array.from({ length: 68 }, (_, i) => {
+  const seg = i < 33 ? i : i - 35;
+  const on = i < 33 || i > 34;
+  return on ? 0.25 + 0.6 * Math.abs(Math.sin(seg * 0.9) * Math.cos(seg * 0.23)) : 0.03;
+});
+---
+
+<Fig title="Paired perception–reasoning experiment" badge="Design · known-answer items" caption="Each model answers the same item in every modality it supports. The symbolic–audio difference estimates a modality gap; the tool-assisted result measures the uplift from a fixed toolkit, not native hearing.">
+  <p class="modal-q">“Is the second melody a transposition of the first?”</p>
+  <div class="panels modal-cards">
+    <div class="panel" style="border-top:3px solid var(--manipulate)">
+      <h4>Symbolic</h4>
+      <p>Note events only</p>
+      <svg viewBox="0 0 170 74" preserveAspectRatio="none" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((r) => <line x1="0" x2="170" y1={8 + r * 12} y2={8 + r * 12} stroke="var(--line)" />)}
+        {roll.map((n) => <rect x={n.x * 9.5} y={66 - n.y * 5.4} width="8" height="5" rx="1.5" fill="var(--manipulate)" />)}
+      </svg>
+      <div class="chips"><span>MIDI</span><span>ABC</span><span>MusicXML</span></div>
+    </div>
+    <div class="panel" style="border-top:3px solid var(--signal)">
+      <h4>Native audio</h4>
+      <p>Rendered audio only</p>
+      <svg viewBox="0 0 170 74" preserveAspectRatio="none" aria-hidden="true">
+        {wave.map((h, i) => <rect x={i * 2.5} y={37 - h * 32} width="1.6" height={h * 64} rx="0.8" fill="var(--signal)" />)}
+      </svg>
+      <div class="chips"><span>WAV</span><span>no score</span></div>
+    </div>
+    <div class="panel" style="border-top:3px solid var(--understand)">
+      <h4>Tool-assisted</h4>
+      <p>Audio plus a fixed toolkit</p>
+      <svg viewBox="0 0 170 74" preserveAspectRatio="none" aria-hidden="true">
+        {wave.map((h, i) => <rect x={i * 2.5} y={30 - h * 22} width="1.6" height={h * 44} rx="0.8" fill="var(--line-strong)" />)}
+        {roll.map((n) => <rect x={n.x * 9.5} y={72 - n.y * 2.2} width="8" height="2.5" rx="1" fill="var(--understand)" />)}
+      </svg>
+      <div class="chips"><span>pitch tracker</span><span>beat tracker</span><span>separator</span></div>
+    </div>
+  </div>
+</Fig>

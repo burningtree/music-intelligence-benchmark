@@ -6,6 +6,8 @@ order: 33
 phase: Phase 1 pilot
 ---
 
+import RatingDist from '../../components/fig/RatingDist.astro';
+
 ## Human musicians as reference points
 
 Consented human-made work is created under **comparable briefs, time limits, tools and output requirements**, then evaluated blind with the same playback and questions as AI outputs. Human references are **several strata**, not one universal "human level".
@@ -35,8 +37,7 @@ MIB therefore reports:
 - differences between specialist and general cohorts;
 - uncertainty for every slice.
 
-> [!EXAMPLE] Same average, different audiences
-> System A collects mostly 3s and 4s. System B collects many 1s and many 5s. Their means can be identical; their audiences are not. Both distributions are published.
+<RatingDist />
 
 Repeated blinded comparisons measure each listener's consistency, but legitimate individual differences are never penalised and agreement with majority taste is never rewarded.
 

@@ -5,6 +5,9 @@ part: delivery
 order: 40
 ---
 
+import Leaderboard from '../../components/fig/Leaderboard.astro';
+import Frontier from '../../components/fig/Frontier.astro';
+
 There is no global ranking of music AI. Results are navigated **family → task → metric**, and one system can hold many independent results.
 
 ## Navigation
@@ -35,6 +38,8 @@ Cross-cutting views: evaluator validation and the AI judge leaderboard, human re
 
 **Filters:** access type, intended genres and fusion, listener cohort, language, vocal style, native vs extracted audio, configuration, release date, generation mode and inference budget. Unavailable or unsupported results are shown explicitly, not left blank.
 
+<Leaderboard />
+
 ## Separation rules
 
 - Standalone vocal rankings (F2) are separate from vocal-stem preference in F1.
@@ -54,6 +59,8 @@ Tracking progress over time is one of the project's most important long-term out
 - generalist vs specialist progress on matched perception tasks,
 - tool-assisted gains under fixed tool budgets,
 - judge agreement on stable anchor sets.
+
+<Frontier />
 
 > [!WARNING] Comparing across versions
 > A frontier gap is meaningful only on a common scale, with a fixed task distribution and shared anchor systems. Anchors are retested after benchmark version changes. Separation SDR, transcription accuracy and song preference are never combined into one curve, and none of these is presented as a general intelligence score.

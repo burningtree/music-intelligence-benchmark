@@ -1,0 +1,24 @@
+---
+interface Props {
+  title?: string;
+  /** Small label at top right, e.g. "Illustrative" or "Prototype · no audio". */
+  badge?: string;
+  caption?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, badge, caption, class: cls, ...rest } = Astro.props;
+---
+
+<figure class:list={['fig', cls]} {...rest}>
+  {
+    (title || badge) && (
+      <div class="fig-head">
+        {title && <p class="fig-title">{title}</p>}
+        {badge && <span class="fig-badge">{badge}</span>}
+      </div>
+    )
+  }
+  <slot />
+  {caption && <figcaption class="fig-caption">{caption}</figcaption>}
+</figure>

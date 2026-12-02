@@ -1,0 +1,60 @@
+---
+// A top-to-bottom flow diagram built from rows of boxes, with arrows between rows.
+import Fig from './Fig.astro';
+
+type Box = {
+  t: string; // title
+  s?: string; // subtitle
+  code?: string; // small code before the title, e.g. "F1"
+  tone?: 'create' | 'manipulate' | 'understand' | 'interact' | 'signal';
+  style?: 'hl' | 'ink'; // highlighted or inverted box
+  span?: number; // columns to span
+};
+type Row = { label?: string; cols?: number; boxes: Box[] };
+
+interface Props {
+  title?: string;
+  badge?: string;
+  caption?: string;
+  rows: Row[];
+}
+const { title, badge, caption, rows } = Astro.props;
+---
+
+<Fig title={title} badge={badge} caption={caption}>
+  <div class="flow-d">
+    {
+      rows.map((row, i) => (
+        <>
+          {i > 0 && (
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 14 22">
+                <path d="M7 1v18M2 14l5 6 5-6" fill="none" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </div>
+          )}
+          <div>
+            {row.label && <p class="flow-label">{row.label}</p>}
+            <div
+              class="flow-row"
+              style={`grid-template-columns: repeat(${row.cols ?? Math.min(row.boxes.length, 4)}, minmax(0, 1fr))`}
+            >
+              {row.boxes.map((b) => (
+                <div
+                  class:list={['flow-box', b.tone && `tone-${b.tone}`, b.style]}
+                  style={b.span ? `grid-column: span ${b.span}` : undefined}
+                >
+                  <span class="flow-t">
+                    {b.code && <span class="flow-code">{b.code}</span>}
+                    {b.t}
+                  </span>
+                  {b.s && <span class="flow-s">{b.s}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</Fig>

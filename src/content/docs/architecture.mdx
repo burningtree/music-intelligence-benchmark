@@ -5,9 +5,29 @@ part: delivery
 order: 41
 ---
 
+import Flow from '../../components/fig/Flow.astro';
+
 The architecture is built once and shared by all nine families. Adding a family means adding task contracts and adapters, not a new system.
 
 ## Pipeline
+
+<Flow
+  rows={[
+    { boxes: [
+      { t: 'Commercial APIs & MCP', s: 'Hosted generation, production, analysis' },
+      { t: 'Local inference', s: 'Generation, separation, understanding models' },
+    ] },
+    { boxes: [{ t: 'Task & model adapters', s: 'Standardised requests and experiment metadata' }] },
+    { boxes: [{ t: 'Benchmark runner', s: 'Datasets · configurations · job queue · budgets' }] },
+    { boxes: [{ t: 'Audio & experiment storage', s: 'Inputs · outputs · references · hashes · metadata', style: 'hl' }] },
+    { boxes: [
+      { t: 'Evaluation engine', s: 'Reference metrics · audio analysis · calibrated judges', tone: 'understand' },
+      { t: 'Listening arena', s: 'Preference battles · specialist annotations', tone: 'signal' },
+    ] },
+    { boxes: [{ t: 'Statistics engine', s: 'Ratings · confidence intervals · publication gates' }] },
+    { boxes: [{ t: 'Public website, API and datasets', s: 'Result manifests and permitted audio', style: 'ink' }] },
+  ]}
+/>
 
 | Layer | Responsibility |
 | --- | --- |

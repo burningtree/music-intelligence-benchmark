@@ -7,9 +7,24 @@ code: F4
 phase: Phase 1 validation · Phase 3 public
 ---
 
+import Flow from '../../components/fig/Flow.astro';
+
 Uses recordings with **known source stems** to measure separation objectively, alongside blind listening by producers and remixers. Demixing here means source separation, not extracting channels from a container file.
 
-**How a test works:** reference stems are mixed into a controlled input; the system separates it; each estimated stem is compared with its original reference.
+<Flow
+  title="How a separation test works"
+  rows={[
+    { boxes: [{ t: 'Reference stems → controlled mix', s: 'Known ground truth, fixed input audio', style: 'hl' }] },
+    { boxes: [{ t: 'Separation system', s: 'Exact checkpoint, ensemble or commercial mode' }] },
+    { cols: 4, boxes: [
+      { t: 'Vocals', s: 'Estimated stem', tone: 'create' },
+      { t: 'Drums', s: 'Estimated stem', tone: 'manipulate' },
+      { t: 'Bass', s: 'Estimated stem', tone: 'understand' },
+      { t: 'Other', s: 'Estimated stem', tone: 'interact' },
+    ] },
+    { boxes: [{ t: 'Compare each estimate with its reference', s: 'SDR · leakage · fidelity · artefacts · producer preference', style: 'ink' }] },
+  ]}
+/>
 
 ## Task tracks
 

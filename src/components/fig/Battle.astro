@@ -1,0 +1,208 @@
+---
+// Interactive A/B listening battle prototype. No audio is played and no votes are stored.
+import Fig from './Fig.astro';
+
+type Task = { label: string; question: string; sub: string; reasons?: string[] };
+
+interface Props {
+  title?: string;
+  brief: string;
+  briefLabel?: string;
+  /** One or more listening tasks; more than one shows a task switcher. */
+  tasks: Task[];
+  reasons?: string[];
+  seed?: number;
+  caption?: string;
+  /** Labels for the two items, e.g. ["Sample A", "Sample B"]. */
+  names?: [string, string];
+}
+const {
+  title = 'Listening battle prototype',
+  brief,
+  briefLabel = 'Brief · same for both',
+  tasks,
+  reasons = [],
+  seed = 7,
+  caption,
+  names = ['Track A', 'Track B'],
+} = Astro.props;
+
+// Deterministic pseudo-random waveform heights.
+function wave(s: number, n = 72) {
+  let x = s * 9301 + 49297;
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    x = (x * 9301 + 49297) % 233280;
+    const r = x / 233280;
+    const env = 0.35 + 0.65 * Math.sin((i / n) * Math.PI) ** 0.6;
+    out.push(Math.max(0.08, r * env));
+  }
+  return out;
+}
+const waves = [wave(seed), wave(seed + 13)];
+const first = tasks[0];
+const allReasons = first.reasons ?? reasons;
+const votes = ['Prefer A', 'Prefer B', 'Tie', 'Both bad', 'Cannot judge'];
+---
+
+<Fig title={title} badge="Prototype · no audio, no votes stored" caption={caption} class="battle" data-tasks={JSON.stringify(tasks)} data-names={JSON.stringify(names)}>
+  <div class="battle-brief">
+    <span class="mono-label">{briefLabel}</span>
+    {brief}
+  </div>
+
+  {
+    tasks.length > 1 && (
+      <div class="battle-tasks">
+        <div class="seg" role="group" aria-label="Listening task">
+          {tasks.map((t, i) => (
+            <button type="button" data-task={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  <p class="battle-q">{first.question}</p>
+
+  <div class="tracks">
+    {
+      waves.map((w, k) => (
+        <div class="track" data-track={k}>
+          <div class="track-top">
+            <button class="play" type="button" aria-label={`Play ${names[k]} (demo animation only)`}>
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2 1l9 5-9 5z" fill="currentColor" />
+              </svg>
+            </button>
+            <div>
+              <div class="track-name">{names[k]}</div>
+              <div class="track-sub">{first.sub}</div>
+            </div>
+          </div>
+          <div class="wave" aria-hidden="true">
+            {[false, true].map((on) => (
+              <svg
+                viewBox={`0 0 ${w.length * 4} 44`}
+                preserveAspectRatio="none"
+                class={on ? 'wave-on' : undefined}
+                style={on ? 'position:absolute;inset:0' : undefined}
+              >
+                {w.map((h, i) => (
+                  <rect x={i * 4} y={22 - h * 20} width="2.4" height={h * 40} rx="1.2" />
+                ))}
+              </svg>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="votes" role="group" aria-label="Your judgement">
+    {votes.map((v) => <button type="button" class="proto-btn" data-vote={v} aria-pressed="false">{v}</button>)}
+  </div>
+  <p class="battle-result" aria-live="polite">Listen to both, then choose. Identities are revealed only after voting.</p>
+
+  {
+    allReasons.length > 0 && (
+      <div class="battle-tags">
+        <span class="mono-label">Optional reasons</span>
+        <span class="tags">
+          {allReasons.map((r) => (
+            <button type="button" class="tag-btn" aria-pressed="false">
+              {r}
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  }
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.battle').forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const tasks = JSON.parse(root.dataset.tasks || '[]');
+    const names = JSON.parse(root.dataset.names || '["Track A","Track B"]');
+    const q = root.querySelector('.battle-q')!;
+    const result = root.querySelector('.battle-result')!;
+    const subs = root.querySelectorAll('.track-sub');
+    const tracks = root.querySelectorAll<HTMLElement>('.track');
+    const voteBtns = root.querySelectorAll<HTMLButtonElement>('[data-vote]');
+    const tagsBox = root.querySelector('.tags');
+
+    const resetVote = () => {
+      voteBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      tracks.forEach((t) => t.classList.remove('chosen'));
+      result.textContent = 'Listen to both, then choose. Identities are revealed only after voting.';
+    };
+
+    const renderTags = (list: string[]) => {
+      if (!tagsBox) return;
+      tagsBox.innerHTML = '';
+      list.forEach((r) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tag-btn';
+        b.textContent = r;
+        b.setAttribute('aria-pressed', 'false');
+        tagsBox.append(b);
+      });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-task]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const t = tasks[Number(btn.dataset.task)];
+        root.querySelectorAll('[data-task]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        q.textContent = t.question;
+        subs.forEach((s) => (s.textContent = t.sub));
+        if (t.reasons) renderTags(t.reasons);
+        resetVote();
+      }),
+    );
+
+    root.addEventListener('click', (e) => {
+      const tag = (e.target as HTMLElement).closest('.tag-btn');
+      if (tag) tag.setAttribute('aria-pressed', String(tag.getAttribute('aria-pressed') !== 'true'));
+    });
+
+    voteBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        voteBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        const v = btn.dataset.vote!;
+        tracks.forEach((t, i) =>
+          t.classList.toggle('chosen', (v === 'Prefer A' && i === 0) || (v === 'Prefer B' && i === 1)),
+        );
+        const meaning: Record<string, string> = {
+          'Prefer A': `Counted as one preference for ${names[0]}.`,
+          'Prefer B': `Counted as one preference for ${names[1]}.`,
+          Tie: 'Counted as a tie: no preference either way.',
+          'Both bad': 'Recorded as an absolute-quality signal, not a vote for either side.',
+          'Cannot judge': 'Recorded as an abstention and excluded from the rating.',
+        };
+        result.textContent = `${meaning[v]} Revealed: ${names[0]} = System 3, ${names[1]} = System 7 (fictional).`;
+      }),
+    );
+
+    // Fake playback: sweep the waveform highlight over ~6 seconds.
+    tracks.forEach((track) => {
+      const btn = track.querySelector<HTMLButtonElement>('.play')!;
+      const wave = track.querySelector<HTMLElement>('.wave')!;
+      let raf = 0;
+      btn.addEventListener('click', () => {
+        cancelAnimationFrame(raf);
+        const start = performance.now();
+        const step = (now: number) => {
+          const p = Math.min(1, (now - start) / 6000);
+          wave.style.setProperty('--p', `${p * 100}%`);
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      });
+    });
+  });
+</script>

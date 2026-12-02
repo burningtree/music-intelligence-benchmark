@@ -1,0 +1,72 @@
+---
+// Example contributor profile with fictional progression data.
+import Fig from './Fig.astro';
+
+const genreXp = [
+  { n: 'Techno', v: 1420, c: 'var(--signal)' },
+  { n: 'Electroclash', v: 960, c: 'var(--interact)' },
+  { n: 'Industrial', v: 610, c: 'var(--manipulate)' },
+  { n: 'Ambient', v: 340, c: 'var(--understand)' },
+];
+const skills = [
+  { n: 'Sound design', lvl: 4 },
+  { n: 'Stem evaluation', lvl: 3 },
+  { n: 'Mixing & mastering', lvl: 3 },
+  { n: 'Vocal evaluation', lvl: 2 },
+  { n: 'Music editing', lvl: 1 },
+];
+const max = Math.max(...genreXp.map((g) => g.v));
+---
+
+<Fig title="Contributor profile" badge="Illustrative · fictional data" caption="Genre XP, skill levels and badges record contributions. None of them changes how much a vote counts.">
+  <div class="profile">
+    <div class="profile-main">
+      <div class="avatar-row">
+        <div class="avatar" aria-hidden="true">RE</div>
+        <div>
+          <div style="font-weight:650">Rhythm Explorer</div>
+          <div class="small muted">Level 12 · Founding contributor</div>
+        </div>
+      </div>
+      <div class="bar-item" style="grid-template-columns: 60px 1fr 70px">
+        <span class="small">Level 13</span>
+        <span class="track-bar"><span style="width:64%"></span></span>
+        <small>4,280 XP</small>
+      </div>
+      <div class="stats">
+        <div><b>428</b><span>Battles judged</span></div>
+        <div><b>9</b><span>Genres explored</span></div>
+        <div><b>24 h</b><span>Music heard</span></div>
+      </div>
+      <div class="badges">
+        <span class="badge">Techno veteran</span>
+        <span class="badge">Genre explorer</span>
+        <span class="badge">Early researcher</span>
+        <span class="badge">Czech · native</span>
+        <span class="badge">English · fluent</span>
+      </div>
+    </div>
+    <div class="profile-main">
+      <span class="mono-label">Genre experience</span>
+      <div class="bar-list" style="margin:10px 0 18px">
+        {genreXp.map((g) => (
+          <div class="bar-item" style={`--c:${g.c}`}>
+            <span>{g.n}</span>
+            <span class="track-bar"><span style={`width:${(g.v / max) * 100}%`}></span></span>
+            <small>{g.v}</small>
+          </div>
+        ))}
+      </div>
+      <span class="mono-label">Evaluation skills</span>
+      <div class="bar-list" style="margin-top:10px">
+        {skills.map((s) => (
+          <div class="bar-item" style="--c:var(--ink-2)">
+            <span>{s.n}</span>
+            <span class="track-bar"><span style={`width:${s.lvl * 20}%`}></span></span>
+            <small>Lv {s.lvl}</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</Fig>

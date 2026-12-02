@@ -1,0 +1,50 @@
+---
+// Three illustrative embedding-space panels: low diversity, useful diversity, off-brief variation.
+import Fig from './Fig.astro';
+
+function pts(seed: number, n: number, cx: number, cy: number, sx: number, sy: number) {
+  let x = seed;
+  const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: n }, () => {
+    // Box–Muller for a soft cluster
+    const u = Math.max(rnd(), 1e-6), v = rnd();
+    const r = Math.sqrt(-2 * Math.log(u));
+    return [cx + r * Math.cos(2 * Math.PI * v) * sx, cy + r * Math.sin(2 * Math.PI * v) * sy];
+  });
+}
+const panels = [
+  { t: 'Low diversity', s: 'Near-identical outputs for the same brief', p: pts(11, 18, 100, 70, 7, 6), out: [] as number[][] },
+  { t: 'Useful diversity', s: 'Varied, but all inside the brief', p: pts(29, 18, 100, 70, 30, 20), out: [] as number[][] },
+  { t: 'Off-brief variation', s: 'Varied because it ignores the brief', p: pts(53, 10, 100, 70, 26, 18), out: pts(71, 8, 100, 70, 75, 52) },
+];
+const inside = (x: number, y: number) => ((x - 100) / 82) ** 2 + ((y - 70) / 52) ** 2 <= 1;
+---
+
+<Fig title="Creative diversity" badge="Illustrative · not measured" caption="Each dot is one generation from the same prompt, placed in a musical embedding space. The ellipse marks outputs that still satisfy the brief and a minimum quality bar. Only variation inside it counts as useful diversity.">
+  <div class="panels">
+    {
+      panels.map((pn) => (
+        <div class="panel">
+          <h4>{pn.t}</h4>
+          <p>{pn.s}</p>
+          <svg class="chart" viewBox="0 0 200 140" role="img" aria-label={pn.t}>
+            <ellipse cx="100" cy="70" rx="82" ry="52" fill="color-mix(in srgb, var(--understand) 9%, transparent)" stroke="var(--understand)" stroke-dasharray="4 4" />
+            {[...pn.p, ...pn.out].map(([x, y]) => (
+              <circle
+                cx={Math.max(6, Math.min(194, x))}
+                cy={Math.max(6, Math.min(134, y))}
+                r="4"
+                fill={inside(x, y) ? 'var(--understand)' : '#c2410c'}
+                opacity="0.85"
+              />
+            ))}
+          </svg>
+        </div>
+      ))
+    }
+  </div>
+  <div class="legend">
+    <span style="--c:var(--understand)"><i></i>Inside brief &amp; quality bar</span>
+    <span style="--c:#c2410c"><i></i>Fails brief or quality</span>
+  </div>
+</Fig>

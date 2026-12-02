@@ -1,0 +1,34 @@
+---
+// Conceptual frontier chart: proprietary vs open-weight best scores over time, with the gap shaded.
+import Fig from './Fig.astro';
+
+const W = 600, H = 260, L = 44, R = 110, T = 16, B = 30;
+const pw = W - L - R, ph = H - T - B;
+const prop = [0.18, 0.3, 0.34, 0.48, 0.55, 0.63, 0.7, 0.74, 0.8];
+const open = [0.08, 0.12, 0.22, 0.27, 0.38, 0.44, 0.55, 0.62, 0.7];
+const X = (i: number) => L + (i / (prop.length - 1)) * pw;
+const Y = (v: number) => T + (1 - v) * ph;
+// Step lines: a frontier only moves up when a new best system appears.
+const stepPts = (a: number[]) =>
+  a.flatMap((v, i) => (i === 0 ? [[X(0), Y(v)]] : [[X(i), Y(a[i - 1])], [X(i), Y(v)]]));
+const toPath = (p: number[][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+const step = (a: number[]) => toPath(stepPts(a));
+const gap = toPath([...stepPts(prop), ...stepPts(open).reverse()]) + 'Z';
+---
+
+<Fig title="Tracking the frontier over time" badge="Conceptual · not measured" caption="Each line is the best verified result to date on one fixed task with shared anchor systems. The shaded area is the proprietary–open-weight gap. The band shows the range of human reference creators on the same task.">
+  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Conceptual chart of proprietary and open-weight frontiers converging over time">
+    <rect x={L} y={Y(0.86)} width={pw} height={Y(0.66) - Y(0.86)} fill="color-mix(in srgb, var(--understand) 12%, transparent)" />
+    <text class="lbl" x={L + 8} y={Y(0.86) + 14} style="fill:var(--understand)">Human reference band</text>
+    {[0, 0.25, 0.5, 0.75, 1].map((v) => <line class="grid" x1={L} x2={L + pw} y1={Y(v)} y2={Y(v)} />)}
+    <line class="axis" x1={L} x2={L + pw} y1={Y(0)} y2={Y(0)} />
+    <line class="axis" x1={L} x2={L} y1={Y(1)} y2={Y(0)} />
+    <path d={gap} fill="color-mix(in srgb, var(--signal) 13%, transparent)" />
+    <path d={step(prop)} fill="none" stroke="var(--signal)" stroke-width="2.5" />
+    <path d={step(open)} fill="none" stroke="var(--manipulate)" stroke-width="2.5" />
+    <text class="lbl-strong" x={L + pw + 8} y={Y(prop.at(-1)!) + 4} style="fill:var(--signal)">Proprietary</text>
+    <text class="lbl-strong" x={L + pw + 8} y={Y(open.at(-1)!) + 14} style="fill:var(--manipulate)">Open weights</text>
+    <text class="lbl" x={L + pw / 2} y={H - 6} text-anchor="middle">Benchmark releases over time →</text>
+    <text class="lbl" transform={`translate(14 ${T + ph / 2}) rotate(-90)`} text-anchor="middle">Task score</text>
+  </svg>
+</Fig>

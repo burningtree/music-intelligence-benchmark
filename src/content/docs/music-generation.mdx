@@ -7,6 +7,12 @@ code: F1
 phase: Phase 1 · flagship
 ---
 
+import Battle from '../../components/fig/Battle.astro';
+import Flow from '../../components/fig/Flow.astro';
+import Checklist from '../../components/fig/Checklist.astro';
+import ParamChart from '../../components/fig/ParamChart.astro';
+import Diversity from '../../components/fig/Diversity.astro';
+
 Evaluates systems that create compositions or performances from text, lyrics, scores or reference audio. The same configuration can appear in several tracks and earn different results in each.
 
 ## Task tracks
@@ -91,6 +97,19 @@ Each battle asks **one primary question**. No listener rates every component of 
 | Native instrumental | Tracks generated without vocals | Which instrumental do you prefer? |
 | Integration | Original mixes with vocals | Which integrates vocals and instrumentation better? |
 
+<Battle
+  title="Component battle prototype"
+  brief="Raw electroclash, 132 BPM, dry synthetic French spoken vocals, analog bass and sparse percussion."
+  seed={11}
+  tasks={[
+    { label: 'Full song', question: 'Which song do you prefer overall?', sub: 'Original mix', reasons: ['Composition', 'Groove', 'Vocals', 'Production', 'Structure'] },
+    { label: 'Vocal', question: 'Which vocal performance do you prefer for this brief?', sub: 'Isolated vocals', reasons: ['Delivery', 'Timbre', 'Expression', 'Phrasing', 'Consistency', 'Artefacts'] },
+    { label: 'Accompaniment', question: 'Which accompaniment do you prefer?', sub: 'Instrumental stem', reasons: ['Groove', 'Harmony', 'Arrangement', 'Sound design', 'Mix'] },
+    { label: 'Integration', question: 'Which track integrates vocals and instrumentation better?', sub: 'Original mix', reasons: ['Fits the rhythm', 'Fits the harmony', 'Intelligibility', 'Transitions'] },
+  ]}
+  caption="Switch tasks to see how the question changes. Native instrumental battles use a separate, vocal-free prompt pool."
+/>
+
 The overall song rating is **measured directly**, never computed as an average of component ratings.
 
 ### Building the battles
@@ -101,6 +120,22 @@ The overall song rating is **measured directly**, never computed as an average o
    - **Native instrumental pool:** vocal-free generations from a separate prompt set.
 3. Run task-specific A/B battles from each pool.
 4. Fit independent ratings per task, with genre, vocal style, language and cohort slices.
+
+<Flow
+  title="Constructing the listening tasks"
+  rows={[
+    { boxes: [{ t: 'Same prompt, fixed generation protocol', s: 'All outputs kept per configuration, none hand-picked', style: 'hl' }] },
+    { boxes: [
+      { t: 'Vocal-song pool', s: 'Original mixes + stems from one fixed, versioned separator', tone: 'create' },
+      { t: 'Native instrumental pool', s: 'Vocal-free generations from a separate prompt set', tone: 'manipulate' },
+    ] },
+    { boxes: [
+      { t: 'Task-specific A/B battles', s: 'Full song · vocal · accompaniment · integration' },
+      { t: 'Instrumental A/B battles', s: 'Original instrumental compositions' },
+    ] },
+    { boxes: [{ t: 'Independent ratings per task', s: 'By genre, vocal style, language and listener cohort, with uncertainty', style: 'ink' }] },
+  ]}
+/>
 
 ### Controls
 
@@ -130,10 +165,20 @@ The overall song rating is **measured directly**, never computed as an average o
 
 A standardised set of musical challenges tests whether models execute precise instructions.
 
-> [!EXAMPLE] Challenge #042: Asymmetric Machine
-> Generate a minimal electronic track at **132 BPM** in **D minor**, in **7/8**, using **harpsichord**, **analog bass** and **spoken French vocals**, with a **16-bar instrumental intro**.
->
-> Each constraint is checked independently. A result might read "4 of 7 satisfied", with per-constraint detail.
+<Checklist
+  title="Challenge #042 · Asymmetric Machine"
+  prompt="Generate a minimal electronic track at 132 BPM in D minor, in 7/8, using harpsichord, analog bass and spoken French vocals, with a 16-bar instrumental intro."
+  items={[
+    { label: 'Tempo 132 BPM', detail: 'measured 131.8', pass: true },
+    { label: 'Key of D minor', detail: 'detected D minor', pass: true },
+    { label: '7/8 time signature', detail: 'detected 4/4', pass: false },
+    { label: 'Harpsichord present', detail: 'not detected', pass: false },
+    { label: 'Analog bass', detail: 'expert verified', pass: true },
+    { label: 'Spoken French vocals', detail: 'sung, not spoken', pass: false },
+    { label: '16-bar instrumental intro', detail: '16 bars', pass: true },
+  ]}
+  caption="Click a constraint to flip it. Each constraint is checked independently with deterministic analysis, validated detectors or human verification."
+/>
 
 Challenges cover tempo, rhythm, harmony, instrumentation, structure, lyrics, vocals, melody, transitions, dynamics and **negative constraints** ("no drums"). Evaluation combines deterministic audio analysis, validated detectors and human verification.
 
@@ -143,9 +188,13 @@ Challenges cover tempo, rhythm, harmony, instrumentation, structure, lyrics, voc
 
 Models expose controls (for example Suno's *Weirdness*, *Variety* and *Style influence*, or YuE2's sampling parameters). MIB sweeps each control and measures its effect on **novelty**, **quality** and **adherence**. This shows whether a feature works predictably, how strongly it acts and what it trades off. Controls with the same name across models are not assumed to be equivalent.
 
+<ParamChart param="Weirdness" />
+
 ## Creative diversity
 
 Models generate repeatedly from identical prompts. Diversity is measured across melody, rhythm, harmony, instrumentation, vocal character and arrangement, using musical embeddings and feature analysis.
+
+<Diversity />
 
 Diversity counts **only when quality and adherence hold**: random noise is diverse but useless.
 

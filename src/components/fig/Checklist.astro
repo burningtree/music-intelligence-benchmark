@@ -1,0 +1,61 @@
+---
+// Instruction-adherence checklist: click a constraint to flip pass/fail.
+import Fig from './Fig.astro';
+
+type Item = { label: string; detail?: string; pass: boolean };
+interface Props {
+  title: string;
+  prompt: string;
+  items: Item[];
+  caption?: string;
+}
+const { title, prompt, items, caption } = Astro.props;
+const passed = items.filter((i) => i.pass).length;
+const pct = Math.round((passed / items.length) * 100);
+---
+
+<Fig title={title} badge="Interactive · illustrative result" caption={caption} class="checklist">
+  <div class="check-prompt">{prompt}</div>
+  <div class="check-grid">
+    <ul class="check-list">
+      {
+        items.map((it) => (
+          <li>
+            <button type="button" class="check-item" aria-pressed={String(it.pass)}>
+              <span class="mark" aria-hidden="true">{it.pass ? '✓' : '✕'}</span>
+              <span>{it.label}</span>
+              {it.detail && <span class="detail">{it.detail}</span>}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="score-card">
+      <span class="mono-label">Instruction compliance</span>
+      <div class="score-big" data-pct>{pct}%</div>
+      <div class="score-bar"><span style={`width:${pct}%`}></span></div>
+      <div class="small muted" data-count>{passed} of {items.length} constraints met</div>
+    </div>
+  </div>
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.checklist').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.check-item')];
+    const update = () => {
+      const n = btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
+      const pct = Math.round((n / btns.length) * 100);
+      root.querySelector('[data-pct]')!.textContent = `${pct}%`;
+      root.querySelector<HTMLElement>('.score-bar span')!.style.width = `${pct}%`;
+      root.querySelector('[data-count]')!.textContent = `${n} of ${btns.length} constraints met`;
+    };
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(on));
+        b.querySelector('.mark')!.textContent = on ? '✓' : '✕';
+        update();
+      }),
+    );
+  });
+</script>

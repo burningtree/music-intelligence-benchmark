@@ -6,6 +6,8 @@ order: 16
 phase: Phase 1 pilot
 ---
 
+import Flow from '../../components/fig/Flow.astro';
+
 Automated judges are **models under test, not ground truth**. Before any metric or AI judge is used to score other systems, it must pass a calibration benchmark on the same task and listener cohort.
 
 ## Calibration benchmark
@@ -31,6 +33,18 @@ Metrics are used **only for claims they are validated for**. Ambiguous cases go 
 - trained aesthetic scorers,
 - DSP and MIR baselines,
 - tool-assisted reasoning systems.
+
+<Flow
+  title="Judge benchmark design"
+  rows={[
+    { boxes: [{ t: 'Shared blind comparison set', s: 'Same brief + anonymous audio A and B · balanced generators, genres, languages and human references', style: 'hl' }] },
+    { boxes: [
+      { t: 'Human panel', s: 'Independent listener preferences, expertise, optional reasons', tone: 'signal' },
+      { t: 'AI judge panel', s: 'Independent judgements, confidence, timestamped evidence', tone: 'understand' },
+    ] },
+    { boxes: [{ t: 'Compare on held-out items', s: 'Agreement · calibration · bias · robustness · cost and time', style: 'ink' }] },
+  ]}
+/>
 
 ### Judge tasks
 

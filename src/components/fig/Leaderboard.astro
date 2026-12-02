@@ -1,0 +1,88 @@
+---
+// Leaderboard prototype with fictional, anonymised systems. Ranks are shared when intervals overlap.
+import Fig from './Fig.astro';
+
+const metrics = [
+  { k: 'song', label: 'Full-song preference', min: 850, max: 1250 },
+  { k: 'vocal', label: 'Vocal preference', min: 850, max: 1250 },
+  { k: 'inst', label: 'Instrumental preference', min: 850, max: 1250 },
+  { k: 'control', label: 'Instruction compliance (%)', min: 30, max: 95 },
+];
+// [score, half-width of 95% interval]
+const systems = [
+  { n: 'System A', open: false, song: [1182, 22], vocal: [1160, 28], inst: [1120, 30], control: [78, 4] },
+  { n: 'System B', open: false, song: [1165, 25], vocal: [1105, 30], inst: [1150, 26], control: [71, 5] },
+  { n: 'System C', open: true, song: [1120, 30], vocal: [1060, 34], inst: [1135, 31], control: [66, 5] },
+  { n: 'System D', open: false, song: [1090, 26], vocal: [1130, 29], inst: [1040, 33], control: [82, 4] },
+  { n: 'System E', open: true, song: [1050, 33], vocal: [990, 38], inst: [1085, 35], control: [58, 6] },
+  { n: 'System F', open: true, song: [1012, 35], vocal: [1010, 36], inst: [990, 40], control: [61, 6] },
+  { n: 'System G', open: true, song: [960, 40], vocal: [930, 45], inst: [1005, 41], control: [47, 7] },
+  { n: 'System H', open: false, song: [930, 38], vocal: [955, 40], inst: [915, 42], control: [52, 6] },
+];
+---
+
+<Fig title="Music generation leaderboard" badge="Prototype · fictional scores" class="leaderboard" data-systems={JSON.stringify(systems)} data-metrics={JSON.stringify(metrics)} caption="Systems whose 95% intervals overlap share a rank. Each metric is a separate scale, and switching metric re-ranks the table. A real leaderboard links every row to its methodology, sample sizes and permitted audio.">
+  <div class="lb-controls">
+    <div class="seg" role="group" aria-label="Access type">
+      <button type="button" data-access="all" aria-pressed="true">All</button>
+      <button type="button" data-access="open" aria-pressed="false">Open weights</button>
+      <button type="button" data-access="prop" aria-pressed="false">Proprietary</button>
+    </div>
+    <select aria-label="Metric">
+      {metrics.map((m) => <option value={m.k}>{m.label}</option>)}
+    </select>
+  </div>
+  <div class="table-wrap" style="margin:0">
+    <table class="lb">
+      <thead>
+        <tr><th>Rank</th><th>System</th><th>Access</th><th>Score · 95% CI</th><th></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.leaderboard').forEach((root) => {
+    const systems = JSON.parse(root.dataset.systems!);
+    const metrics = JSON.parse(root.dataset.metrics!);
+    const body = root.querySelector('tbody')!;
+    const select = root.querySelector('select')!;
+    let access = 'all';
+    const draw = () => {
+      const m = metrics.find((x: { k: string }) => x.k === select.value);
+      const rows = systems
+        .filter((s: { open: boolean }) => access === 'all' || (access === 'open') === s.open)
+        .map((s: Record<string, unknown>) => {
+          const [v, h] = s[m.k] as number[];
+          return { ...s, v, lo: v - h, hi: v + h };
+        })
+        .sort((a: { v: number }, b: { v: number }) => b.v - a.v);
+      const pos = (x: number) => ((x - m.min) / (m.max - m.min)) * 100;
+      body.innerHTML = rows
+        .map((r: { n: string; open: boolean; v: number; lo: number; hi: number }) => {
+          const rank = 1 + rows.filter((o: { lo: number }) => o.lo > r.hi).length;
+          return `<tr>
+            <td class="rank">${rank}</td>
+            <td><strong>${r.n}</strong></td>
+            <td><span class="access">${r.open ? 'open' : 'proprietary'}</span></td>
+            <td class="ci-cell"><div class="ci">
+              <span class="whisker" style="left:${pos(r.lo)}%;width:${pos(r.hi) - pos(r.lo)}%"></span>
+              <span class="dot ${r.open ? 'open' : ''}" style="left:${pos(r.v)}%"></span>
+            </div></td>
+            <td class="num">${r.v} ± ${Math.round(r.hi - r.v)}</td>
+          </tr>`;
+        })
+        .join('');
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-access]').forEach((b) =>
+      b.addEventListener('click', () => {
+        access = b.dataset.access!;
+        root.querySelectorAll('[data-access]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      }),
+    );
+    select.addEventListener('change', draw);
+    draw();
+  });
+</script>

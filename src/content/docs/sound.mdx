@@ -7,6 +7,8 @@ code: F3
 phase: Phase 2
 ---
 
+import Battle from '../../components/fig/Battle.astro';
+
 Evaluates musical **building blocks** rather than complete compositions. Synthesising a new sound is separate from applying an effect to existing audio, which belongs to [audio production](/spec/production).
 
 ## Task tracks
@@ -26,10 +28,17 @@ Evaluates musical **building blocks** rather than complete compositions. Synthes
 
 ## Blind sound battles
 
-> [!EXAMPLE] Industrial kick drum
-> "Generate one short industrial techno kick with a distorted body, strong low-frequency impact and no reverb tail."
->
-> Question: *Which sample would you rather use in a production?*
+<Battle
+  title="Blind sound battle · industrial kick drum"
+  briefLabel="Specification · same for both"
+  brief="One short industrial techno kick with a distorted body, strong low-frequency impact and no reverb tail."
+  names={['Sample A', 'Sample B']}
+  seed={41}
+  tasks={[
+    { label: 'In isolation', question: 'Which sample would you rather use in a production?', sub: 'One-shot, level-matched', reasons: ['Punch', 'Low end', 'Distortion character', 'No tail', 'Artefacts'] },
+    { label: 'In a loop', question: 'Which kick works better in this drum loop?', sub: 'Same loop, only the kick replaced', reasons: ['Sits in the mix', 'Groove', 'Impact', 'Clarity'] },
+  ]}
+/>
 
 Sounds are heard both **in isolation** and in a **standardised musical context**, for example the same drum loop with only the kick replaced. Preference and production readiness are recorded separately. Levels are matched where appropriate, but timing and envelopes are preserved so that loudness alone is never rewarded.
 

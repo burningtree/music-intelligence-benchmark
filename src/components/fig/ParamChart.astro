@@ -1,0 +1,88 @@
+---
+// Illustrative parameter sweep: how a "creativity" control trades novelty against quality and adherence.
+import Fig from './Fig.astro';
+
+interface Props {
+  title?: string;
+  param?: string;
+}
+const { title = 'Parameter sensitivity', param = 'Weirdness' } = Astro.props;
+
+const W = 600, H = 240, L = 40, R = 16, T = 14, B = 34;
+const pw = W - L - R, ph = H - T - B;
+// Same curves are recomputed in the script below.
+const f = {
+  novelty: (x: number) => 0.12 + 0.78 / (1 + Math.exp(-9 * (x - 0.5))),
+  quality: (x: number) => 0.82 - 1.35 * (x - 0.38) ** 2,
+  adherence: (x: number) => 0.9 - 0.62 * x ** 1.8,
+};
+const path = (fn: (x: number) => number) =>
+  Array.from({ length: 61 }, (_, i) => {
+    const x = i / 60;
+    return `${i ? 'L' : 'M'}${(L + x * pw).toFixed(1)},${(T + (1 - fn(x)) * ph).toFixed(1)}`;
+  }).join(' ');
+const series = [
+  { k: 'novelty', name: 'Novelty', c: 'var(--interact)' },
+  { k: 'quality', name: 'Musical quality', c: 'var(--signal)' },
+  { k: 'adherence', name: 'Prompt adherence', c: 'var(--manipulate)' },
+] as const;
+---
+
+<Fig title={title} badge="Interactive · illustrative curves" class="paramchart" caption={`Move the slider to see the trade-off at a given ${param} setting. Real curves are measured per model; controls with the same name are not assumed to behave alike.`}>
+  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Illustrative effect of ${param} on novelty, quality and adherence`}>
+    {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+      <line class="grid" x1={L} x2={W - R} y1={T + (1 - v) * ph} y2={T + (1 - v) * ph} />
+    ))}
+    <line class="axis" x1={L} x2={W - R} y1={T + ph} y2={T + ph} />
+    <line class="axis" x1={L} x2={L} y1={T} y2={T + ph} />
+    <text class="lbl" x={L - 8} y={T + 4} text-anchor="end">high</text>
+    <text class="lbl" x={L - 8} y={T + ph} text-anchor="end">low</text>
+    <text class="lbl" x={L} y={H - 8}>0</text>
+    <text class="lbl" x={W - R} y={H - 8} text-anchor="end">max</text>
+    <text class="lbl" x={L + pw / 2} y={H - 8} text-anchor="middle">{param} →</text>
+    {series.map((s) => <path d={path(f[s.k])} fill="none" stroke={s.c} stroke-width="2.5" stroke-linecap="round" />)}
+    <line data-cursor x1={L + 0.4 * pw} x2={L + 0.4 * pw} y1={T} y2={T + ph} stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" />
+    {series.map((s) => <circle data-dot={s.k} r="5" fill={s.c} stroke="var(--surface)" stroke-width="2" />)}
+  </svg>
+  <div class="slider-row">
+    <span class="mono-label">{param}</span>
+    <input type="range" min="0" max="100" value="40" aria-label={param} />
+  </div>
+  <div class="readouts">
+    {series.map((s) => (
+      <div class="readout" style={`--c:${s.c}`}>
+        <b data-read={s.k}>–</b>
+        <span>{s.name}</span>
+      </div>
+    ))}
+  </div>
+  <div data-geom={JSON.stringify({ L, T, pw, ph })} hidden></div>
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.paramchart').forEach((root) => {
+    const { L, T, pw, ph } = JSON.parse(root.querySelector<HTMLElement>('[data-geom]')!.dataset.geom!);
+    const f: Record<string, (x: number) => number> = {
+      novelty: (x) => 0.12 + 0.78 / (1 + Math.exp(-9 * (x - 0.5))),
+      quality: (x) => 0.82 - 1.35 * (x - 0.38) ** 2,
+      adherence: (x) => 0.9 - 0.62 * x ** 1.8,
+    };
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const cursor = root.querySelector('[data-cursor]')!;
+    const draw = () => {
+      const x = Number(input.value) / 100;
+      const cx = String(L + x * pw);
+      cursor.setAttribute('x1', cx);
+      cursor.setAttribute('x2', cx);
+      for (const k in f) {
+        const y = f[k](x);
+        const dot = root.querySelector(`[data-dot="${k}"]`)!;
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', String(T + (1 - y) * ph));
+        root.querySelector(`[data-read="${k}"]`)!.textContent = `${Math.round(y * 100)}`;
+      }
+    };
+    input.addEventListener('input', draw);
+    draw();
+  });
+</script>

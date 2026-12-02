@@ -1,0 +1,66 @@
+---
+// Intended genre weights for a prompt, normalised to 100%, and the resulting split of 10 XP per battle.
+import Fig from './Fig.astro';
+
+interface Props {
+  genres?: { name: string; w: number }[];
+}
+const {
+  genres = [
+    { name: 'Baroque', w: 60 },
+    { name: 'Acid house', w: 40 },
+    { name: 'Industrial', w: 0 },
+  ],
+} = Astro.props;
+const colors = ['var(--interact)', 'var(--signal)', 'var(--manipulate)', 'var(--understand)'];
+---
+
+<Fig title="Intended genre mixture" badge="Interactive" class="genremixer" caption="Weights describe the intended stylistic emphasis of a prompt, not measured proportions of the audio. The same weights split the fixed 10 XP a listener earns for one valid battle.">
+  <div class="mix">
+    <div class="mix-sliders">
+      <span class="mono-label">Prompt author sets</span>
+      {
+        genres.map((g, i) => (
+          <label class="mix-row" style={`--c:${colors[i]}`}>
+            <span>{g.name}</span>
+            <input type="range" min="0" max="100" value={g.w} data-i={i} aria-label={`${g.name} weight`} />
+            <output data-pct={i}>–</output>
+          </label>
+        ))
+      }
+    </div>
+    <div>
+      <span class="mono-label">Normalised intended mixture</span>
+      <div class="stack" style="margin-top:8px">
+        {genres.map((g, i) => <span data-seg={i} style={`--c:${colors[i]};width:0`} title={g.name}></span>)}
+      </div>
+      <ul class="xp-list">
+        {genres.map((g, i) => (
+          <li style={`--c:${colors[i]}`} data-row={i}>
+            <span>{g.name} XP</span>
+            <b data-xp={i}>–</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.genremixer').forEach((root) => {
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input[type=range]')];
+    const draw = () => {
+      const vals = inputs.map((i) => Number(i.value));
+      const sum = vals.reduce((a, b) => a + b, 0) || 1;
+      vals.forEach((v, i) => {
+        const p = (v / sum) * 100;
+        root.querySelector(`[data-pct="${i}"]`)!.textContent = `${Math.round(p)}%`;
+        root.querySelector<HTMLElement>(`[data-seg="${i}"]`)!.style.width = `${p}%`;
+        root.querySelector(`[data-xp="${i}"]`)!.textContent = `${((v / sum) * 10).toFixed(1)} XP`;
+        root.querySelector<HTMLElement>(`[data-row="${i}"]`)!.style.opacity = v ? '1' : '0.4';
+      });
+    };
+    inputs.forEach((i) => i.addEventListener('input', draw));
+    draw();
+  });
+</script>

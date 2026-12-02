@@ -1,0 +1,71 @@
+---
+// Listener familiarity → recommended battles. Score = mean familiarity over intended tags;
+// fusion battles also flag the weakest component.
+import Fig from './Fig.astro';
+
+const genres = ['Techno', 'Electroclash', 'Jazz', 'Baroque', 'Metal'];
+const start = [90, 75, 20, 55, 10];
+const battles = [
+  { t: 'Raw electroclash, 132 BPM', tags: ['Electroclash'] },
+  { t: 'Hypnotic warehouse techno', tags: ['Techno'] },
+  { t: 'Techno × Baroque fusion', tags: ['Techno', 'Baroque'] },
+  { t: 'Jazz × Drum & bass fusion', tags: ['Jazz', 'Techno'] },
+  { t: 'Ambient × Metal fusion', tags: ['Metal', 'Techno'] },
+];
+---
+
+<Fig title="Listener matchmaking" badge="Interactive · illustrative scores" class="matchmaking" data-battles={JSON.stringify(battles)} caption="Familiarity is self-reported and only routes battles to listeners. It never changes the weight of a vote, and it is compared with the prompt's intended genres, never with a model's identity.">
+  <div class="mix">
+    <div class="mix-sliders">
+      <span class="mono-label">Your familiarity</span>
+      {
+        genres.map((g, i) => (
+          <label class="mix-row">
+            <span>{g}</span>
+            <input type="range" min="0" max="100" value={start[i]} data-g={g} aria-label={`Familiarity with ${g}`} />
+            <output data-o={g}>{start[i]}</output>
+          </label>
+        ))
+      }
+    </div>
+    <div>
+      <span class="mono-label">Recommended battles</span>
+      <ul class="recs" style="margin-top:8px"></ul>
+    </div>
+  </div>
+</Fig>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.matchmaking').forEach((root) => {
+    const battles: { t: string; tags: string[] }[] = JSON.parse(root.dataset.battles!);
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input[type=range]')];
+    const list = root.querySelector('.recs')!;
+    const draw = () => {
+      const fam: Record<string, number> = {};
+      inputs.forEach((i) => {
+        fam[i.dataset.g!] = Number(i.value);
+        root.querySelector(`[data-o="${i.dataset.g}"]`)!.textContent = i.value;
+      });
+      const scored = battles
+        .map((b) => {
+          const vals = b.tags.map((t) => fam[t]);
+          const score = Math.round(vals.reduce((a, v) => a + v, 0) / vals.length);
+          const weakest = b.tags.length > 1 ? b.tags.reduce((m, t) => (fam[t] < fam[m] ? t : m)) : null;
+          return { ...b, score, weak: weakest && fam[weakest] < 40 ? weakest : null };
+        })
+        .sort((a, b) => b.score - a.score);
+      list.innerHTML = scored
+        .map(
+          (b) => `<li class="rec">
+            <span class="rec-title">${b.t}</span>
+            <span class="rec-score">${b.score}</span>
+            <span class="rec-tags">${b.tags.join(' + ')}${b.weak ? ` · <span class="warn">low familiarity with ${b.weak}</span>` : ''}</span>
+            <span class="rec-bar"><span style="width:${b.score}%"></span></span>
+          </li>`,
+        )
+        .join('');
+    };
+    inputs.forEach((i) => i.addEventListener('input', draw));
+    draw();
+  });
+</script>

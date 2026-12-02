@@ -1,0 +1,60 @@
+---
+// Roadmap phases as columns, with what launches in each one.
+import Fig from './Fig.astro';
+
+type Item = { t: string; tone?: string };
+const phases: { n: string; t: string; now?: boolean; items: Item[] }[] = [
+  { n: '0', t: 'Foundation', items: [{ t: 'Task contracts & adapters' }, { t: 'Provenance & storage' }, { t: 'Rights review' }, { t: 'Pre-registered statistics' }] },
+  {
+    n: '1', t: 'Flagship', now: true,
+    items: [
+      { t: 'F1 music generation arena', tone: 'create' },
+      { t: 'Instruction challenges', tone: 'create' },
+      { t: 'Separator validation', tone: 'manipulate' },
+      { t: 'Perception pilot', tone: 'understand' },
+      { t: 'Judge calibration set', tone: 'understand' },
+      { t: 'Genre matchmaking' },
+    ],
+  },
+  { n: '2', t: 'Voice & sound', items: [{ t: 'F2 voice & singing', tone: 'create' }, { t: 'F3 sound generation', tone: 'create' }, { t: 'Specialist panels' }] },
+  {
+    n: '3', t: 'Manipulate & understand',
+    items: [
+      { t: 'F4 separation leaderboard', tone: 'manipulate' },
+      { t: 'F5 editing', tone: 'manipulate' },
+      { t: 'F6 production', tone: 'manipulate' },
+      { t: 'F7 full understanding suite', tone: 'understand' },
+    ],
+  },
+  {
+    n: '4', t: 'Advanced',
+    items: [
+      { t: 'F8 agentic production', tone: 'interact' },
+      { t: 'F9 real-time', tone: 'interact' },
+      { t: 'Originality & robustness' },
+      { t: 'Collaboration studies' },
+    ],
+  },
+  { n: '5', t: 'Ongoing', items: [{ t: 'Community tasks' }, { t: 'Frontier reports' }, { t: 'Open datasets & API' }] },
+];
+---
+
+<Fig title="What launches when" badge="Plan · subject to release gates">
+  <div class="tl">
+    {
+      phases.map((p) => (
+        <div class:list={['tl-col', { now: p.now }]}>
+          <div class="tl-head">
+            <span class="mono-label">Phase {p.n}</span>
+            <b>{p.t}</b>
+          </div>
+          {p.items.map((it) => (
+            <div class="tl-item" style={it.tone ? `--c:var(--${it.tone})` : undefined}>
+              {it.t}
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</Fig>

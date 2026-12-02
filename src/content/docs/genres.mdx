@@ -6,6 +6,10 @@ order: 31
 phase: Phase 1
 ---
 
+import GenreGraph from '../../components/fig/GenreGraph.astro';
+import GenreMixer from '../../components/fig/GenreMixer.astro';
+import Matchmaking from '../../components/fig/Matchmaking.astro';
+
 Genres are **overlapping musical and cultural categories**, not mutually exclusive boxes. Prompts, generated tracks and listeners can all belong to several genres, which matters most when fusion is the creative goal.
 
 Genre metadata is shared across families where it is meaningful (songs, loops, stem mixtures, edits, production tasks) and optional where it is not (isolated sounds, reference tasks).
@@ -13,6 +17,8 @@ Genre metadata is shared across families where it is meaningful (songs, loops, s
 ## A genre graph, not a tree
 
 Genres are stored as a graph with typed, many-to-many links: *parent*, *influence*, *related style*, *fusion*. Electroclash, for example, relates to techno, synth-pop, electro, EBM and new wave at the same time.
+
+<GenreGraph />
 
 ## Intended vs observed genres
 
@@ -26,6 +32,8 @@ Genres are stored as a graph with typed, many-to-many links: *parent*, *influenc
 
 Intended weights describe stylistic emphasis, not measured proportions of the audio.
 
+<GenreMixer />
+
 ## Listener matchmaking
 
 Listeners select genres they know and enjoy and optionally describe their familiarity. Two modes:
@@ -36,6 +44,8 @@ Listeners select genres they know and enjoy and optionally describe their famili
 Matching compares the listener's familiarity with the battle's **intended** tags, never with a model's identity or observed output. A simple starting score is the familiarity-weighted mean across intended genres. For fusion challenges, the listener must also know **each** core style: a high average can hide unfamiliarity with one component.
 
 Results from different listener populations stay distinguishable.
+
+<Matchmaking />
 
 ## Beyond genre
 

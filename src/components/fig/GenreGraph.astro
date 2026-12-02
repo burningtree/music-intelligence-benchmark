@@ -1,0 +1,85 @@
+---
+// Genre graph with typed, many-to-many links. Hover or focus a genre to highlight its neighbours.
+import Fig from './Fig.astro';
+
+const nodes: Record<string, [number, number]> = {
+  Disco: [80, 50],
+  House: [80, 160],
+  Techno: [230, 210],
+  'Synth-pop': [250, 60],
+  'New Wave': [420, 40],
+  Electro: [400, 150],
+  Electroclash: [330, 270],
+  EBM: [560, 130],
+  Industrial: [540, 250],
+};
+const edges: [string, string, 'parent' | 'influence' | 'related' | 'fusion'][] = [
+  ['Disco', 'House', 'parent'],
+  ['House', 'Techno', 'related'],
+  ['Disco', 'Synth-pop', 'influence'],
+  ['Synth-pop', 'New Wave', 'related'],
+  ['Synth-pop', 'Electroclash', 'fusion'],
+  ['Electro', 'Electroclash', 'fusion'],
+  ['Techno', 'Electroclash', 'fusion'],
+  ['New Wave', 'Electroclash', 'influence'],
+  ['Industrial', 'EBM', 'parent'],
+  ['EBM', 'Electro', 'related'],
+  ['Industrial', 'Techno', 'influence'],
+  ['Synth-pop', 'Electro', 'related'],
+];
+const w = (n: string) => n.length * 7.4 + 22;
+---
+
+<Fig title="A genre graph, not a tree" badge="Interactive · illustrative relations" class="genregraph" caption="Hover or tap a genre to see its links. Electroclash has several parents at once, which a strict tree cannot express. Relations are illustrative, not a definitive genealogy.">
+  <svg class="chart gg" viewBox="0 0 640 310" role="img" aria-label="Genre graph centred on electroclash">
+    {
+      edges.map(([a, b, type]) => (
+        <line class={`edge ${type}`} data-a={a} data-b={b} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} />
+      ))
+    }
+    {
+      Object.entries(nodes).map(([name, [x, y]]) => (
+        <g class="node" data-n={name} tabindex="0">
+          <rect x={x - w(name) / 2} y={y - 15} width={w(name)} height="30" rx="15" stroke-width="1.5" />
+          <text x={x} y={y + 4} text-anchor="middle">{name}</text>
+        </g>
+      ))
+    }
+  </svg>
+  <div class="legend">
+    <span style="--c:var(--line-strong)"><i></i>Parent / related</span>
+    <span style="--c:var(--line-strong)"><i class="dash"></i>Influence</span>
+    <span style="--c:var(--signal)"><i></i>Fusion component</span>
+  </div>
+</Fig>
+
+<script>
+  document.querySelectorAll<SVGElement>('.genregraph .gg').forEach((svg) => {
+    const nodes = svg.querySelectorAll<SVGGElement>('.node');
+    const edges = svg.querySelectorAll<SVGLineElement>('.edge');
+    const clear = () => {
+      svg.classList.remove('focus');
+      svg.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
+    };
+    const focus = (n: string) => {
+      clear();
+      svg.classList.add('focus');
+      const on = new Set([n]);
+      edges.forEach((e) => {
+        if (e.dataset.a === n || e.dataset.b === n) {
+          e.classList.add('on');
+          on.add(e.dataset.a!);
+          on.add(e.dataset.b!);
+        }
+      });
+      nodes.forEach((g) => on.has(g.dataset.n!) && g.classList.add('on'));
+    };
+    nodes.forEach((g) => {
+      g.addEventListener('mouseenter', () => focus(g.dataset.n!));
+      g.addEventListener('focus', () => focus(g.dataset.n!));
+      g.addEventListener('click', () => focus(g.dataset.n!));
+      g.addEventListener('mouseleave', clear);
+      g.addEventListener('blur', clear);
+    });
+  });
+</script>

@@ -42,13 +42,42 @@ Callouts use GitHub-style alert syntax, so the files also read well on GitHub:
 
 Kinds: `NOTE`, `PRINCIPLE`, `EXAMPLE`, `WARNING`, `MVP` (shown as “First release”).
 
+### Diagrams and interactive prototypes
+
+Chapters that contain figures are `.mdx` files. Import a component from `src/components/fig/` and use it like a tag:
+
+```mdx
+import Flow from '../../components/fig/Flow.astro';
+
+<Flow
+  title="How a separation test works"
+  rows={[
+    { boxes: [{ t: 'Reference stems → controlled mix', style: 'hl' }] },
+    { boxes: [{ t: 'Separation system' }] },
+    { boxes: [{ t: 'Compare with references', style: 'ink' }] },
+  ]}
+/>
+```
+
+| Component | What it shows |
+| --- | --- |
+| `Flow` | Top-to-bottom diagram from rows of boxes (tones: `create`, `manipulate`, `understand`, `interact`, `signal`) |
+| `Battle` | A/B listening battle with task switcher, fake playback, votes and reason tags |
+| `Checklist` | Instruction-adherence constraints with a live compliance score |
+| `ParamChart` | Parameter sweep with a slider |
+| `Diversity`, `EditQuadrant`, `RatingDist`, `Frontier`, `Windows`, `Modality` | Illustrative charts |
+| `GenreGraph`, `GenreMixer`, `Matchmaking` | Interactive genre tools |
+| `Profile`, `Leaderboard`, `Timeline` | Community, results and roadmap prototypes |
+
 ## Structure
 
 | Path | Contents |
 | --- | --- |
-| `src/content/docs/` | Specification chapters (Markdown) |
+| `src/content/docs/` | Specification chapters (Markdown, MDX where figures are used) |
+| `src/components/fig/` | Diagrams and interactive prototypes |
 | `src/pages/index.astro` | Home page |
 | `src/pages/spec/[...slug].astro` | Chapter layout: sidebar, contents, previous/next |
 | `src/layouts/Base.astro` | Header, footer, theme toggle |
-| `src/styles/global.css` | Design tokens and all styles |
+| `src/styles/global.css` | Design tokens and page styles |
+| `src/styles/figures.css` | Figure and prototype styles |
 | `src/lib/` | Navigation helpers and Markdown plugins |

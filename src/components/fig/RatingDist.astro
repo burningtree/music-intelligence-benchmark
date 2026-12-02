@@ -1,0 +1,38 @@
+---
+// Two rating distributions with the same mean: broad appeal vs polarising.
+import Fig from './Fig.astro';
+
+const sets = [
+  { t: 'Broad appeal', s: 'Mostly 3s and 4s', v: [2, 8, 30, 48, 12], c: 'var(--manipulate)' },
+  { t: 'Polarising', s: 'Loved or disliked', v: [18, 10, 12, 14, 46], c: 'var(--signal)' },
+];
+const mean = (v: number[]) => v.reduce((a, n, i) => a + n * (i + 1), 0) / 100;
+const max = 50;
+---
+
+<Fig title="Same average, different audiences" badge="Illustrative · fictional data" caption="Both systems have a mean rating of 3.6 out of 5. Publishing only the mean would hide that one of them is a favourite for nearly half its listeners. MIB publishes the full distribution and cohort differences.">
+  <div class="panels" style="--n:2">
+    {
+      sets.map((d) => (
+        <div class="panel">
+          <h4>{d.t}</h4>
+          <p>{d.s} · mean {mean(d.v).toFixed(1)}</p>
+          <svg class="chart" viewBox="0 0 240 150" role="img" aria-label={`${d.t} rating distribution`}>
+            {d.v.map((n, i) => {
+              const h = (n / max) * 110;
+              return (
+                <g>
+                  <rect x={14 + i * 45} y={120 - h} width="32" height={h} rx="4" fill={d.c} opacity={0.35 + (n / max) * 0.65} />
+                  <text class="lbl" x={30 + i * 45} y={114 - h} text-anchor="middle">{n}%</text>
+                  <text class="lbl" x={30 + i * 45} y="138" text-anchor="middle">{i + 1}★</text>
+                </g>
+              );
+            })}
+            <line x1={14 + (mean(d.v) - 1) * 45 + 16} x2={14 + (mean(d.v) - 1) * 45 + 16} y1="8" y2="122" stroke="var(--ink)" stroke-dasharray="3 3" />
+          </svg>
+        </div>
+      ))
+    }
+  </div>
+  <div class="legend"><span style="--c:var(--ink)"><i class="dash"></i>Mean rating</span></div>
+</Fig>

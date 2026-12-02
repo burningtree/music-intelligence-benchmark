@@ -1,0 +1,40 @@
+---
+// Listening windows on one track timeline: what each excerpt length can reveal.
+import Fig from './Fig.astro';
+
+const total = 210; // seconds, a 3:30 song
+const wins = [
+  { from: 8, to: 16, t: '1–10 s', s: 'Timbre, artefacts', c: 'var(--manipulate)' },
+  { from: 40, to: 70, t: '15–30 s', s: 'Appeal, groove, vocal character', c: 'var(--understand)' },
+  { from: 95, to: 180, t: '60–90 s', s: 'Arrangement, transitions', c: 'var(--interact)' },
+  { from: 0, to: 210, t: 'Whole piece', s: 'Structure, arc, repetition', c: 'var(--signal)' },
+];
+const X = (s: number) => 10 + (s / total) * 580;
+const sections = [
+  { t: 'Intro', a: 0, b: 30 },
+  { t: 'Verse', a: 30, b: 70 },
+  { t: 'Chorus', a: 70, b: 100 },
+  { t: 'Verse', a: 100, b: 135 },
+  { t: 'Chorus', a: 135, b: 165 },
+  { t: 'Bridge', a: 165, b: 185 },
+  { t: 'Outro', a: 185, b: 210 },
+];
+---
+
+<Fig title="Listening windows" badge="Protocol" caption="Excerpts are chosen by a rule fixed in advance, never the best moment of one model. Excerpt and full-song results are separate leaderboards.">
+  <svg class="chart" viewBox="0 0 600 190" role="img" aria-label="Excerpt lengths placed on a song timeline">
+    {sections.map((s, i) => (
+      <g>
+        <rect x={X(s.a)} y="10" width={X(s.b) - X(s.a) - 2} height="26" rx="5" fill={i % 2 ? 'var(--surface-2)' : 'var(--bg)'} stroke="var(--line)" />
+        <text class="lbl" x={(X(s.a) + X(s.b)) / 2} y="27" text-anchor="middle">{s.t}</text>
+      </g>
+    ))}
+    {wins.map((w, i) => (
+      <g>
+        <rect x={X(w.from)} y={52 + i * 34} width={X(w.to) - X(w.from)} height="8" rx="4" fill={w.c} />
+        <text class="lbl-strong" x={X(w.from) + (i === 3 ? 0 : 0)} y={76 + i * 34} style={`fill:${w.c}`}>{w.t}</text>
+        <text class="lbl" x={X(w.from) + w.t.length * 7 + 10} y={76 + i * 34}>{w.s}</text>
+      </g>
+    ))}
+  </svg>
+</Fig>

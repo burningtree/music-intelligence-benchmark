@@ -6,6 +6,8 @@ order: 34
 phase: Phase 4
 ---
 
+import Flow from '../../components/fig/Flow.astro';
+
 The question here is not *can AI replace musicians?* but *does AI make people better, faster or more satisfied creators?* The shared protocol spans composition, vocal production, sound design, editing, mastering and live performance.
 
 ## Study design
@@ -17,6 +19,19 @@ The same creative brief is completed under three conditions:
 | **Human only** | Conventional tools |
 | **AI only** | A declared automated workflow with predefined prompts and selection rules |
 | **Human + AI** | An interactive workflow |
+
+<Flow
+  title="Study design"
+  rows={[
+    { boxes: [{ t: 'Identical creative brief', s: 'Matched time budget and output requirements', style: 'hl' }] },
+    { boxes: [
+      { t: 'Human only', s: 'Conventional tools', tone: 'manipulate' },
+      { t: 'AI only', s: 'Declared automated workflow', tone: 'interact' },
+      { t: 'Human + AI', s: 'Interactive workflow', tone: 'signal' },
+    ] },
+    { boxes: [{ t: 'Blind output evaluation + workflow study', s: 'Quality · originality · time · agency · editability · learning', style: 'ink' }] },
+  ]}
+/>
 
 Outputs then go through blind evaluation, and the workflow itself is studied.
 

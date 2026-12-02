@@ -7,6 +7,8 @@ code: F2
 phase: Phase 2
 ---
 
+import Battle from '../../components/fig/Battle.astro';
+
 Benchmarks systems that create or transform a **standalone vocal performance**. Here the vocal stem is the output itself, not a component extracted from a finished song (that is covered by [component evaluation in F1](/spec/music-generation#component-evaluation)). The two protocols are never pooled.
 
 > [!PRINCIPLE] Separate input contracts
@@ -30,6 +32,18 @@ Benchmarks systems that create or transform a **standalone vocal performance**. 
 1. **Solo A/B:** same task, lyrics and conditioning; isolated vocals, loudness-matched without altering dynamics.
 2. **In-context A/B:** each vocal mixed with the identical backing track at a fixed gain; musical fit judged separately.
 3. **Reference-aware:** for score or conversion tasks, evaluators get the same score or reference, and fidelity is judged separately from preference.
+
+<Battle
+  title="Vocal battle prototype"
+  brief="Score-to-singing: the same MusicXML melody and Czech lyrics, rendered by two systems in the same matched voice category (breathy alto)."
+  seed={23}
+  tasks={[
+    { label: 'Solo A/B', question: 'Which vocal performance do you prefer?', sub: 'Dry vocal, loudness-matched', reasons: ['Phrasing', 'Expression', 'Timbre', 'Pronunciation', 'Artefacts'] },
+    { label: 'In context', question: 'Which vocal fits the backing track better?', sub: 'Mixed at a fixed gain', reasons: ['Timing', 'Blend', 'Intelligibility', 'Character'] },
+    { label: 'Reference-aware', question: 'Which performance follows the score more faithfully?', sub: 'Score shown to the listener', reasons: ['Pitch', 'Rhythm', 'Lyrics', 'Dynamics'] },
+  ]}
+  caption="Pronunciation tasks are offered only to listeners who declared native or fluent Czech."
+/>
 
 Native speakers evaluate pronunciation; vocalists assess technique; genre enthusiasts judge artistic fit. Results are sliced by language, technique, range, task and voicebank where samples allow.
 

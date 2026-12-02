@@ -5,9 +5,36 @@ part: overview
 order: 2
 ---
 
+import Flow from '../../components/fig/Flow.astro';
+
 MIB is organised as **nine benchmark families**. They share an experiment protocol, an evaluation engine and a contributor community. Each family defines its own task tracks, eligible configurations, datasets and scoring.
 
 Music generation is the **flagship**, launched first. It is not the parent category of the other families.
+
+<Flow
+  title="How the suite fits together"
+  rows={[
+    { boxes: [{ t: 'Music Intelligence Benchmark', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
+    { label: 'Nine benchmark families', cols: 3, boxes: [
+      { code: 'F1', t: 'Music & composition', s: 'Songs · instrumentals · MIDI · scores', tone: 'create' },
+      { code: 'F2', t: 'Voice & vocals', s: 'Singing · a cappella · conversion', tone: 'create' },
+      { code: 'F3', t: 'Sound generation', s: 'Samples · instruments · loops · SFX', tone: 'create' },
+      { code: 'F4', t: 'Source separation', s: 'Demixing · stems · extraction', tone: 'manipulate' },
+      { code: 'F5', t: 'Music editing', s: 'Remixing · continuation · transformation', tone: 'manipulate' },
+      { code: 'F6', t: 'Audio production', s: 'Mixing · mastering · restoration', tone: 'manipulate' },
+      { code: 'F7', t: 'Music understanding', s: 'Transcription · classification · reasoning', tone: 'understand' },
+      { code: 'F8', t: 'Agentic production', s: 'DAW projects · tools · workflows', tone: 'interact' },
+      { code: 'F9', t: 'Real-time & collaboration', s: 'Live generation · accompaniment', tone: 'interact' },
+    ] },
+    { label: 'Evidence', cols: 4, boxes: [
+      { t: 'Reference-based', s: 'Known targets · objective metrics' },
+      { t: 'Human listening', s: 'Blind preferences · specialist review' },
+      { t: 'Calibrated judges', s: 'Validated audio and model metrics' },
+      { t: 'Efficiency', s: 'Latency · resources · cost' },
+    ] },
+    { boxes: [{ t: 'Task-specific leaderboards & public evidence', s: 'Results · uncertainty · samples · historical progress', style: 'ink' }] },
+  ]}
+/>
 
 ## The nine families
 
