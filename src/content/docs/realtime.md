@@ -39,4 +39,15 @@ It is the youngest area, with few systems and no established benchmarks, which i
 
 ## Candidates
 
-[Magenta RealTime](https://github.com/magenta/magenta-realtime), interactive synthesis and accompaniment systems, live-coding environments and conventional beat-following baselines. Offline renderers are compared only in compatible tracks.
+| System | Access | Tracks |
+| --- | --- | --- |
+| [Magenta RealTime](https://github.com/magenta/magenta-realtime) | Open weights | Streaming generation, live style control |
+| [RAVE](https://github.com/acids-ircam/RAVE) | Open source | Interactive synthesis, live timbre transformation |
+| Somax2 | Research software | Improvisation and co-creative interaction |
+| BeatNet and other real-time beat trackers | Open source | Synchronisation baselines |
+| Lyria RealTime | Proprietary | Streaming generation, live steering |
+| Neutone FX and real-time plugin hosts | Host software; model licences vary | Live style and timbre transformation |
+| Live-coding environments with agents ([Strudel](https://strudel.cc/), TidalCycles, Sonic Pi) | Open source | Interactive collaboration |
+| Conventional accompaniment software | Proprietary | Non-AI accompaniment baseline |
+
+Offline renderers are compared only in compatible tracks.

@@ -1,6 +1,6 @@
 ---
 import Docs from '../layouts/Docs.astro';
-import { getDocs, href } from '../lib/nav';
+import { getDocs, href, VERSION, VERSION_DATE } from '../lib/nav';
 
 const docs = await getDocs();
 const families = docs.filter((d) => d.data.part === 'families');
@@ -43,6 +43,17 @@ const toc = [
       because composing a song, separating stems and transcribing a melody are different skills.
     </p>
 
+    <aside class="callout callout-principle">
+      <p class="callout-title">On the side of open weights</p>
+      <p>
+        We are fans of open models. Music AI that can be downloaded, studied and run offline is better
+        for musicians and researchers, so MIB runs open-weight models itself, publishes everything
+        needed to reproduce their results, and shows the open-weight frontier on every leaderboard.
+        Scoring stays the same for everyone: openness earns visibility, not points.{' '}
+        <a href={link('governance')}>Read more about openness</a>.
+      </p>
+    </aside>
+
     <h2 id="where-to-start">Where to start</h2>
     <ul>
       <li>
@@ -54,8 +65,8 @@ const toc = [
         counts as one entry.
       </li>
       <li>
-        <a href={link('evaluation-framework')}>Evaluation framework</a>: which kind of evidence is
-        used for which claim.
+        <a href={link('evaluation')}>Evaluation method</a>: which kind of evidence is used
+        for which claim, and how results become rankings.
       </li>
       <li>
         <a href={link('music-generation')}>Music & symbolic composition</a>: the first family to
@@ -66,6 +77,9 @@ const toc = [
       </li>
       <li>
         <a href={link('roadmap')}>Roadmap</a>: what launches when.
+      </li>
+      <li>
+        <a href={link('changelog')}>Changelog</a>: what changed in each version of this specification.
       </li>
     </ul>
 
@@ -99,7 +113,7 @@ const toc = [
 
     <h2 id="status">Status</h2>
     <p>
-      This is a draft (v0.10, December 2026). Nothing has been measured yet. Model names, example
+      This is a draft ({VERSION}, {VERSION_DATE}). Nothing has been measured yet. Model names, example
       scores and interface sketches in these pages are illustrative. Feedback on the methodology is
       welcome before the first pilot runs.
     </p>

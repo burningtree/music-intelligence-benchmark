@@ -66,12 +66,26 @@ Use original or licensed lyrics, melodies, backing tracks and **consenting voice
 
 ## Candidates
 
-| System | Type | Eligible tasks |
-| --- | --- | --- |
-| [ACE Studio Vocal Synth](https://docs.acestudio.ai/ai-vocal-synth/creating-ai-vocals) | Commercial | MIDI + lyrics → singing; voice and expression controls |
-| [Synthesizer V Studio 2 Pro](https://dreamtonics.com/synthesizerv/) | Commercial | Score + lyrics → singing; per-voicebank configurations |
-| [DiffSinger](https://github.com/MoonInTheRiver/DiffSinger) | Research | Score-conditioned singing; specify checkpoint and singer |
-| [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) | Research | Zero-shot singing synthesis; separate SVC variant |
-| [Seed-VC](https://github.com/Plachtaa/seed-vc) | Research | Singing voice conversion (not composition) |
+### Open-weight and open-source
 
-Starting candidates only. Verify weights, licences, versions and output rights before enrolment.
+| System | Eligible tasks |
+| --- | --- |
+| [DiffSinger](https://github.com/MoonInTheRiver/DiffSinger) | Score-to-singing; specify checkpoint and singer |
+| [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) | Zero-shot singing synthesis; separate SVC variant |
+| [Seed-VC](https://github.com/Plachtaa/seed-vc) | Singing voice conversion |
+| [RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) | Singing voice conversion; licensed target voices only |
+| [so-vits-svc](https://github.com/svc-develop-team/so-vits-svc) | Singing voice conversion; licensed target voices only |
+| CosyVoice, Fish Speech | Musical spoken voice: narration, chant, rhythmic speech |
+
+### Proprietary
+
+| System | Eligible tasks |
+| --- | --- |
+| [ACE Studio Vocal Synth](https://docs.acestudio.ai/ai-vocal-synth/creating-ai-vocals) | MIDI + lyrics → singing; voice and expression controls |
+| [Synthesizer V Studio 2 Pro](https://dreamtonics.com/synthesizerv/) | Score + lyrics → singing; per-voicebank configurations |
+| Yamaha VOCALOID6 | Score + lyrics → singing; VOCALO CHANGER for conversion |
+| Kits.ai | Voice conversion with licensed voice models |
+| ElevenLabs | Musical spoken voice; voice changer as a conversion baseline |
+| Song generators with vocal-only modes (Suno, Mureka, Eleven Music) | Free a cappella, where a vocal-only output is officially supported |
+
+Starting candidates only. Verify weights, licences, versions and output rights before enrolment. Voice conversion is only run with consenting, licensed or synthetic target voices.

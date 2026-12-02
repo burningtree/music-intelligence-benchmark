@@ -6,7 +6,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/figures.css';
 import Logo from '../components/Logo.astro';
-import { url, BASE } from '../lib/nav';
+import { url, BASE, VERSION, REPO } from '../lib/nav';
 
 interface Props {
   title: string;
@@ -36,7 +36,7 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
         <a href={url('/')} class="brand">
           <Logo />
           <span class="brand-name">Music Intelligence <em>Benchmark</em></span>
-          <span class="version">v0.10 draft</span>
+          <span class="version">{VERSION} draft</span>
         </a>
         <nav class="top-nav" aria-label="Primary">
           <a href={url('/spec/introduction')} aria-current={path.startsWith('/spec') && path !== '/spec/roadmap' ? 'page' : undefined}>Specification</a>
@@ -53,6 +53,20 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
     <main id="main">
       <slot />
     </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <Logo />
+          <span>Music Intelligence Benchmark · {VERSION} draft · an open specification</span>
+        </div>
+        <ul class="footer-links">
+          <li><a href={url('/spec/changelog')}>Changelog</a></li>
+          <li><a href={url('/spec/roadmap')}>Roadmap</a></li>
+          <li><a href={url('/spec/governance')}>Openness</a></li>
+          <li><a href={REPO}>Source on GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
     <script is:inline>
       document.querySelector('.theme-toggle')?.addEventListener('click', () => {
         const root = document.documentElement;

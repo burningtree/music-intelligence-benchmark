@@ -44,8 +44,26 @@ Paired dry/processed datasets such as [ToneTwist](https://github.com/mcomunita/t
 
 ## Candidates
 
-| System | Type | Eligible tasks |
-| --- | --- | --- |
-| [LANDR Mastering](https://www.landr.com/online-audio-mastering) | Commercial | Automatic or reference mastering, modes separated |
-| [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler) | Open implementation | Amp emulation; specify capture and hardware reference |
-| [Matchering](https://github.com/sergree/matchering) | Non-neural baseline | Reference mastering baseline, not an AI model |
+### Open-source
+
+| System | Eligible tasks |
+| --- | --- |
+| [Matchering](https://github.com/sergree/matchering) | Reference mastering baseline (non-neural, not an AI model) |
+| [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler) | Amp emulation; specify capture and hardware reference |
+| [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Noise removal |
+| [AudioSR](https://github.com/haoheliu/versatile_audio_super_resolution) | Super-resolution |
+| [RAVE](https://github.com/acids-ircam/RAVE) | Creative timbre effects |
+
+### Proprietary
+
+| System | Eligible tasks |
+| --- | --- |
+| [LANDR Mastering](https://www.landr.com/online-audio-mastering) | Automatic or reference mastering, modes separated |
+| iZotope Ozone (Master Assistant) | Mastering |
+| iZotope RX | Noise removal, restoration, dereverberation |
+| Logic Pro Mastering Assistant | Mastering, as built into the DAW |
+| BandLab Mastering, eMastered | Automatic mastering |
+| RoEx Automix | Automatic mixing |
+| IK Multimedia TONEX | Amp and pedal modelling |
+
+Human engineers working on the same multitracks are the reference stratum for mixing and mastering.

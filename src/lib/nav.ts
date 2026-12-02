@@ -24,6 +24,11 @@ export const AREA: Record<string, 'create' | 'manipulate' | 'understand' | 'inte
   F9: 'interact',
 };
 
+/** Current specification version. Bump the patch number and add a changelog entry with every change. */
+export const VERSION = 'v0.11';
+export const VERSION_DATE = 'December 2026';
+export const REPO = 'https://github.com/burningtree/music-intelligence-benchmark';
+
 /** Site base path without trailing slash, e.g. '/music-intelligence-benchmark'. */
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 

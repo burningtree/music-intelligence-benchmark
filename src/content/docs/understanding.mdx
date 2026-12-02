@@ -9,7 +9,7 @@ phase: Phase 1 pilot · Phase 3 full
 
 import Modality from '../../components/fig/Modality.astro';
 
-Evaluates how well systems **interpret existing music**. Understanding models may later serve as judges for other families, but only after [independent calibration](/spec/evaluators).
+Evaluates how well systems **interpret existing music**. Understanding models may later serve as judges for other families, but only after [independent calibration](/spec/integrity#ai-judges).
 
 ## Why this family
 
@@ -17,7 +17,7 @@ Every other family needs to know what is in the music: tempo, key, chords, struc
 
 It is separate because its output is **information, not audio**, and most tasks have a reference answer, so results can be scored precisely and cheaply at scale. It also faces a new question. General multimodal models now claim to "listen" to music. MIB tests whether they actually perceive the audio or reason from text and metadata, by separating knowledge, symbolic reasoning and auditory perception.
 
-Finally, understanding models are candidates to become automated judges in other families. That makes this family a gate: a model serves as an evaluator only after its accuracy is measured here and [calibrated](/spec/evaluators) against human listeners.
+Finally, understanding models are candidates to become automated judges in other families. That makes this family a gate: a model serves as an evaluator only after its accuracy is measured here and [calibrated](/spec/integrity#ai-judges) against human listeners.
 
 ## Task tracks
 
@@ -71,14 +71,32 @@ Controlled items cover intervals, inversions, meter, syncopation, polyrhythm, mo
 
 ## Candidates
 
-| Family | Role | Enrolment conditions |
+### General models
+
+| Family | Access | Role | Enrolment conditions |
+| --- | --- | --- | --- |
+| Qwen Omni and Qwen audio models | Open weights | Native audio and multimodal reasoning | Checkpoint, audio encoder, settings, licence |
+| Kimi-Audio | Open weights | Native audio understanding | Checkpoint, input length |
+| Other open LLMs (DeepSeek, Llama, Mistral, Gemma) | Open weights | Knowledge and symbolic tracks; tool-assisted tracks | Exact checkpoint, quantisation, harness |
+| [Claude](https://www.anthropic.com/claude) reasoning models | Proprietary | Text/score reasoning, symbolic composition, tool-assisted analysis | Exact endpoint and modalities; native audio not assumed |
+| [Gemini](https://ai.google.dev/gemini-api/docs/audio) Pro / Flash | Proprietary | Multimodal reasoning, native audio where supported | Model, reasoning mode, audio preprocessing, limits |
+| [GPT](https://platform.openai.com/docs/models) / audio-capable endpoints | Proprietary | Knowledge, symbolic, audio and tool-enabled tracks | Per-endpoint capability; speech support is not music perception |
+
+### Music specialists
+
+| System | Access | Tasks |
 | --- | --- | --- |
-| [Claude](https://www.anthropic.com/claude) reasoning models | Text/score reasoning, symbolic composition, tool-assisted analysis, DAW agents | Exact endpoint and modalities; native audio not assumed |
-| [Gemini](https://ai.google.dev/gemini-api/docs/audio) Pro / Flash | Multimodal reasoning, native audio where supported | Model, reasoning mode, audio preprocessing, limits |
-| [GPT](https://platform.openai.com/docs/models) / audio-capable endpoints | Knowledge, symbolic, audio and tool-enabled tracks | Per-endpoint capability; speech support is not music perception |
-| Qwen Omni & open multimodal models | Native audio and multimodal reasoning | Checkpoint, audio encoder, settings, licence |
-| [MOSS-Music](https://www.moss-ai.com/models/moss-music), [Music Flamingo](https://musicflamingo.github.io/) | Specialised understanding; candidate judges | Pinned checkpoint, validated input duration |
-| DSP/MIR + reasoning agent | Tool-assisted baseline ([Essentia](https://essentia.upf.edu/), [Basic Pitch](https://github.com/spotify/basic-pitch), separation, [Whisper](https://github.com/openai/whisper)) | Every component pinned; tools and budget disclosed |
+| [MOSS-Music](https://www.moss-ai.com/models/moss-music), [Music Flamingo](https://musicflamingo.github.io/) | Open weights | Captioning, reasoning; candidate judges |
+| MT3, YourMT3 | Open weights | Multi-instrument transcription |
+| [Basic Pitch](https://github.com/spotify/basic-pitch) | Open source | Audio-to-MIDI |
+| [All-In-One](https://github.com/mir-aidj/all-in-one), BeatNet, madmom | Open source | Beats, downbeats, structure |
+| MERT, CLAP | Open weights | Representations for tagging, genre and similarity |
+| [Whisper](https://github.com/openai/whisper) | Open weights | Lyrics transcription baseline |
+| Klangio, Chordify | Proprietary | Transcription and chord recognition |
+
+### Baselines
+
+DSP/MIR toolchains plus a reasoning agent form the tool-assisted baseline ([Essentia](https://essentia.upf.edu/), [Basic Pitch](https://github.com/spotify/basic-pitch), separation, [Whisper](https://github.com/openai/whisper)). Every component is pinned, and tools and budget are disclosed.
 
 ## Evaluation
 

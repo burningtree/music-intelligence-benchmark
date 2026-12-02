@@ -36,19 +36,55 @@ Generation has no correct answer, which is what makes it hard to benchmark. MIB 
 
 Shared tasks run only across configurations with compatible inputs. Score- and reference-conditioned generation are separate tracks.
 
-## Candidate configurations
+## Candidate systems
 
-| System | Configuration | Access |
+The starting list covers **every system on the public [Artificial Analysis](https://artificialanalysis.ai/) music arenas** (AA-Music-Vocal and AA-Music-Instrumental v1.1, as of December 2026) plus the open-weight systems those arenas do not yet include. Listing a system here is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run.
+
+### Open-weight systems
+
+Open-weight systems are listed first because MIB runs them itself, on published hardware and settings, so anyone can reproduce the result (see [openness](/spec/governance)).
+
+| System | Configurations | Tracks | Notes |
+| --- | --- | --- | --- |
+| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Turbo · Standard | Songs, instrumentals | Also enters [editing](/spec/editing) with cover and repaint modes |
+| YuE2 | Standard · Best-of-8 · Q4 quantised | Songs, lyrics-to-song | Quantised and best-of-N are separate entries |
+| HeartMuLa | Standard | Songs | |
+| DiffRhythm | Standard | Songs | Full-length song generation |
+| SongGeneration (LeVo) | Standard | Songs | |
+| [MusicGen](https://github.com/facebookresearch/audiocraft) | Small · Medium · Large · Melody | Instrumentals | Long-standing open baseline; non-commercial weight licence |
+| [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | 1.0 · Small | Short instrumentals, loops | Also a [sound generation](/spec/sound) candidate |
+| ACE Music v1 Flash | Standard | Songs | Weights announced; ranked only once downloadable |
+
+### Proprietary systems
+
+| System | Versions | Tracks |
 | --- | --- | --- |
-| Suno v6 | Standard · Max mode | Proprietary |
-| ACE Music v1 | Standard · v1.1 preview | Proprietary |
-| ACE Music v1 Flash | Standard | Open weights (announced) |
-| YuE2 | Standard · Best-of-8 · Q4 quantised | Open weights |
-| HeartMuLa | Standard | Open weights |
-| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Turbo | Open weights |
+| ACE Music | v1 · v1.1 preview | Songs, instrumentals |
+| Suno | v6 · v6-mini · v6 Max mode | Songs, instrumentals |
+| Mureka | V9.5 · V9 | Songs, instrumentals |
+| Migu Music | v1.0 | Songs |
+| Google Lyria | 3.5 · 3 Pro · 2 | Songs (3.x), instrumentals |
+| Eleven Music | v2.5 · v2 · v1 | Songs, instrumentals |
+| MiniMax Music | 3.0 · 2.6 · 2.5+ | Songs, instrumentals |
+| Melodia | v3 | Songs, instrumentals |
+| Stable Audio | 3 Large · 3 Medium · 3 Small · 2.5 | Instrumentals |
+
+Stable Audio 3 sizes and Melodia v3 are listed under proprietary until weight availability is confirmed. If weights are released, they move to the open-weight table.
+
+### Symbolic composition
+
+| System | Access | Output |
+| --- | --- | --- |
+| NotaGen | Open weights | ABC notation, classical styles |
+| Text2midi | Open weights | MIDI from text |
+| [Anticipatory Music Transformer](https://github.com/jthickstun/anticipation) | Open weights | MIDI infilling and accompaniment |
+| Open-weight LLMs (Qwen, DeepSeek, Llama, Mistral, Gemma) | Open weights | ABC, MusicXML or MIDI written as text |
+| Claude, GPT, Gemini | Proprietary | ABC, MusicXML or MIDI written as text |
+
+Symbolic outputs are judged as notation (validity, constraint adherence) and as audio rendered by one fixed, shared renderer, so the renderer never decides the ranking.
 
 > [!NOTE]
-> Illustrative candidates, not verified enrolments. Announced weights are not ranked until they are accessible.
+> Version names follow the providers' own naming as listed by the public arenas. Announced weights are not ranked until they can be downloaded.
 
 ## Component evaluation
 

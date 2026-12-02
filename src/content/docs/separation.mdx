@@ -70,10 +70,26 @@ The flagship's vocal and accompaniment battles depend on a fixed separator. F4 p
 
 ## Candidates
 
-| System | Type | Eligible tasks |
-| --- | --- | --- |
-| [HTDemucs / htdemucs_ft / htdemucs_6s](https://github.com/facebookresearch/demucs) | Open weights | Four- or six-stem; report checkpoint |
-| [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) | Architecture / checkpoints | Vocal and instrument separation; specify weights |
-| [Mel-Band RoFormer, SCNet, MDX23C](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Model families | Compare individual target-specific checkpoints |
-| [Moises](https://moises.ai/features/stem-separation/) | Commercial | Stem splitting; exact mode and test date |
-| [MVSEP](https://www.mvsep.com/en/algorithms) | Hosted models & ensembles | Named algorithms compared separately; ensemble composition recorded |
+### Open-weight and open-source
+
+| System | Eligible tasks |
+| --- | --- |
+| [HTDemucs / htdemucs_ft / htdemucs_6s](https://github.com/facebookresearch/demucs) | Four- or six-stem; report checkpoint |
+| [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) | Vocal and instrument separation; specify weights |
+| [Mel-Band RoFormer, SCNet, MDX23C](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Compare individual target-specific checkpoints |
+| [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch) | Four-stem reference baseline |
+| [Spleeter](https://github.com/deezer/spleeter) | Two-, four- and five-stem historical baseline |
+| [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) | Harness for open models; each model and ensemble entered separately |
+
+### Proprietary and hosted
+
+| System | Eligible tasks |
+| --- | --- |
+| [Moises](https://moises.ai/features/stem-separation/) / Music.AI | Stem splitting; exact mode and test date |
+| LALAL.AI | Stem and target extraction; named model version |
+| AudioShake | Multi-stem and target extraction |
+| iZotope RX (Music Rebalance) | Vocal, bass and percussion rebalancing |
+| Logic Pro Stem Splitter | Four- and six-stem, as built into the DAW |
+| [MVSEP](https://www.mvsep.com/en/algorithms) | Named algorithms compared separately; ensemble composition recorded |
+
+Many hosted services run open models such as RoFormer variants. Where a service discloses this, the result is linked to the open model it uses.

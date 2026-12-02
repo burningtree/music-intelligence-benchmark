@@ -29,11 +29,12 @@ These rules apply to every family, task and leaderboard in the suite.
 1. **No universal winner.** Quality, correctness, creative control and efficiency are separate capabilities. Fundamentally different tasks are never forced into a single score.
 2. **Taste is plural.** Musical preference depends on genre, culture and individual listeners. Rankings are differentiated by genre, task and listener cohort, and disagreement is reported, not averaged away.
 3. **Compare exact systems.** A result belongs to a specific version and configuration, tested under declared conditions, whatever its access type.
-4. **Match the method to the claim.** Preferences, objectively correct answers and resource costs are different kinds of evidence (see the [evaluation framework](/spec/evaluation-framework)).
+4. **Match the method to the claim.** Preferences, objectively correct answers and resource costs are different kinds of evidence (see the [evaluation framework](/spec/evaluation#choosing-the-evidence)).
 5. **Judges are tested too.** Automated evaluators are models under test, not ground truth. No model judges its own outputs.
 6. **Show failures.** Refusals, broken outputs and retries are published alongside successful results.
 7. **Open by default.** Methodology, code, datasets, results and permitted audio are published, along with limitations.
-8. **No paid placement.** Funding and provider involvement are disclosed; nobody can buy a rank.
+8. **On the side of open weights.** MIB openly favours open-weight models and open research. Every leaderboard tracks the open-weight frontier next to the overall one, and MIB runs open models itself so anyone can reproduce the result. Openness is never added to a quality score: an open model earns its rank like any other (see [openness](/spec/governance)).
+9. **No paid placement.** Funding and provider involvement are disclosed; nobody can buy a rank.
 
 ## Music as a lens on general intelligence
 

@@ -58,8 +58,13 @@ For continuation and large style transfers, the task specifies which musical pro
 
 ## Candidates
 
-| System | Type | Eligible tasks |
+| System | Access | Eligible tasks |
 | --- | --- | --- |
 | [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Open weights | Cover, repaint, vocal-to-accompaniment, each mode separately |
-| [MusicGen-Style](https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN_STYLE.md) | Open weights | Reference-conditioned generation; not guaranteed targeted editing |
-| Commercial song editors | Commercial | Continuation and local editing; verify each mode before enrolment |
+| [MusicGen-Style](https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN_STYLE.md), MusicGen-Melody | Open weights | Reference- and melody-conditioned generation; not guaranteed targeted editing |
+| JASCO | Open weights | Chord-, melody- and drum-conditioned generation |
+| [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Open weights | Audio-to-audio variation and style transformation |
+| Suno | Proprietary | Extend, replace section, cover; each mode separately |
+| Eleven Music | Proprietary | Section editing and continuation |
+| Stable Audio 2.5 and 3 | Proprietary | Audio-to-audio and inpainting |
+| Other song generators with edit modes | Proprietary | Continuation and local editing; verify each mode before enrolment |

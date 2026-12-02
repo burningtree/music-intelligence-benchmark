@@ -16,8 +16,8 @@ MIB does not start from zero. Many tasks already have mature datasets, metrics a
 | Source separation | [MUSDB18-HQ](https://sigsep.github.io/datasets/musdb.html), [MoisesDB](https://github.com/moises-ai/moises-db), Sound Demixing Challenge | Reference datasets and scoring for [F4](/spec/separation) |
 | Audio-language understanding | [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MUSE](https://arxiv.org/abs/2510.19055) | Question-answering and perception benchmarks; MIB adds paired symbolic/audio items |
 | Sound generation | [TTA-Bench](https://nku-hlt.github.io/tta-bench/), [NSynth](https://magenta.withgoogle.com/datasets/nsynth) | Starting points for [F3](/spec/sound) |
-| Song aesthetics | Song-level aesthetic datasets and learned scorers (e.g. SongEval) | Candidates for the [judge benchmark](/spec/evaluators), not ground truth |
-| Generation preference | Public text-to-music preference arenas | Closest neighbour of the flagship arena |
+| Song aesthetics | Song-level aesthetic datasets and learned scorers (e.g. SongEval) | Candidates for the [judge benchmark](/spec/integrity#ai-judges), not ground truth |
+| Generation preference | Public text-to-music preference arenas, such as the [Artificial Analysis](https://artificialanalysis.ai/) music arenas (separate vocal and instrumental leaderboards) | Closest neighbour of the flagship arena, and the source of the [F1 starting candidate list](/spec/music-generation#candidate-systems). MIB adds open-weight systems that hosted arenas do not include, component and genre-level results, and reproducible runs |
 | Listening tests | [ITU-R BS.1534 (MUSHRA)](https://www.itu.int/rec/R-REC-BS.1534/en) | Formal protocol for fidelity listening tests |
 
 > [!NOTE]
@@ -35,3 +35,4 @@ Most existing work covers **one task** or **one modality**. MIB's contribution i
 6. **Generalist vs specialist.** The same musical item presented as text, score, audio and audio-plus-tools, to separate knowledge, perception and reasoning.
 7. **Human references and collaboration.** Human musicians as reference strata, and controlled studies of whether AI makes people better creators.
 8. **Practical accessibility.** Cost, hardware, offline use, openness and interoperability reported beside quality, never mixed into it.
+9. **A home for open weights.** Open-weight systems are enrolled without waiting for their authors, run reproducibly by MIB itself, and always shown as their own frontier next to proprietary systems (see [openness](/spec/governance)).

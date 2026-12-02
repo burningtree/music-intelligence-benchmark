@@ -11,6 +11,14 @@ export default defineConfig({
   site: 'https://burningtree.github.io',
   base,
   integrations: [mdx()],
+  // Methodology pages merged in v0.11: keep the old addresses working.
+  redirects: {
+    '/spec/evaluation-framework': `${base}/spec/evaluation`,
+    '/spec/experiment-protocol': `${base}/spec/evaluation#experiment-protocol`,
+    '/spec/statistics': `${base}/spec/evaluation#statistics`,
+    '/spec/efficiency-accessibility': `${base}/spec/systems-and-access#efficiency--accessibility`,
+    '/spec/evaluators': `${base}/spec/integrity#ai-judges`,
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkCallouts],

@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Docs from '../../layouts/Docs.astro';
-import { getDocs, href, PARTS, AREA, type Doc } from '../../lib/nav';
+import { getDocs, href, url, PARTS, AREA, REPO, type Doc } from '../../lib/nav';
 
 export async function getStaticPaths() {
   const docs = await getDocs();
@@ -20,6 +20,7 @@ const { doc, prev, next } = Astro.props;
 const { Content, headings } = await render(doc);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const part = PARTS.find((p) => p.id === doc.data.part)!;
+const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//, '')}` : REPO;
 ---
 
 <Docs
@@ -54,6 +55,11 @@ const part = PARTS.find((p) => p.id === doc.data.part)!;
   <div class="prose">
     <Content />
   </div>
+  <p class="doc-edit">
+    <a href={editUrl}>Suggest a change to this page on GitHub</a>
+    <span aria-hidden="true">·</span>
+    <a href={url('/spec/changelog')}>Changelog</a>
+  </p>
   <nav class="pager" aria-label="Previous and next">
     {
       prev ? (

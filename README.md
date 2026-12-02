@@ -18,6 +18,10 @@ npm run build
 
 The built site is written to `dist/`. Pushing to `main` deploys it to GitHub Pages via `.github/workflows/deploy.yml`.
 
+## Versions and changelog
+
+Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry at the top of `src/content/docs/changelog.md`. The version shown on the site comes from `VERSION` in `src/lib/nav.ts`.
+
 ## Editing the specification
 
 Every chapter is a Markdown file in `src/content/docs/`. Frontmatter controls where it appears:

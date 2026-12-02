@@ -54,4 +54,16 @@ A sandboxed, reproducible DAW environment with licensed plug-ins and assets, fix
 
 ## Candidates
 
-Tool-enabled general models with a fixed DAW adapter, dedicated DAW assistants, live-coding agents, scripted MIDI/DAW workflows and human producers as reference. Entries identify the underlying model (when disclosed), orchestration, tool versions and environment.
+An entry is a **model + harness + tools** stack. The same harness and DAW adapter are offered to every model, so differences come from the model.
+
+| Layer | Candidates |
+| --- | --- |
+| Open-weight models | Qwen, DeepSeek, Kimi, GLM, Llama, Mistral; exact checkpoint and quantisation recorded |
+| Proprietary models | Claude, GPT, Gemini; exact endpoint and reasoning mode recorded |
+| DAWs (reference environment) | [Ardour](https://ardour.org/) and other open-source DAWs, so anyone can reproduce the environment |
+| DAWs (additional tracks) | Ableton Live, REAPER, Bitwig Studio, Logic Pro, through official scripting or MCP adapters |
+| Live coding and notation | [Strudel](https://strudel.cc/), Sonic Pi, SuperCollider, MuseScore |
+| Dedicated assistants | DAW copilots shipped by DAW vendors, entered as complete products |
+| Baselines | Scripted MIDI/DAW workflows; human producers as reference |
+
+Entries identify the underlying model (when disclosed), orchestration, tool versions and environment. The reference harness and adapters are open source.

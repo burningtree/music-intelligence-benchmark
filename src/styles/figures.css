@@ -194,6 +194,10 @@
 }
 .proto-btn:hover {
   border-color: var(--ink);
+  background: var(--surface-2);
+}
+.proto-btn[aria-pressed='true']:hover {
+  background: var(--ink);
 }
 .proto-btn[aria-pressed='true'] {
   background: var(--ink);
@@ -218,6 +222,13 @@
   color: var(--ink-2);
   cursor: pointer;
 }
+.seg button {
+  transition: background 0.12s, color 0.12s;
+}
+.seg button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 50%, transparent);
+}
 .seg button[aria-pressed='true'] {
   background: var(--bg);
   color: var(--ink);
@@ -233,6 +244,13 @@
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
+}
+.tag-btn {
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.tag-btn:hover {
+  border-color: var(--ink-2);
+  color: var(--ink);
 }
 .tag-btn[aria-pressed='true'] {
   border-style: solid;
@@ -295,6 +313,16 @@
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+.play {
+  transition: transform 0.12s, background 0.12s;
+}
+.play:hover {
+  background: var(--signal);
+  color: #fff;
+}
+.play:active {
+  transform: scale(0.94);
 }
 .play svg {
   width: 12px;
@@ -389,6 +417,13 @@
   background: var(--bg);
   color: var(--ink);
   cursor: pointer;
+}
+.check-item {
+  transition: border-color 0.12s, background 0.12s;
+}
+.check-item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
 }
 .check-item .mark {
   width: 20px;
