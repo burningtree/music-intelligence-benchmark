@@ -2,14 +2,12 @@
 title: Real-time music & collaboration
 description: Live accompaniment, streaming generation and interactive systems, where latency and continuity matter as much as sound.
 part: families
-order: 28
-code: F9
+order: 29
+code: F10
 phase: Phase 4
 ---
 
 Evaluates systems that respond **continuously** to a performer or to changing controls. A system that renders a great song offline may still fail live latency, timing or continuity requirements.
-
-## Why this family
 
 Music is performed, not only rendered. Live accompaniment, jamming, interactive instruments and streaming generation need a system that responds within milliseconds to a person who is responding to it in turn. Latency, timing and continuity become pass-or-fail conditions, not refinements.
 
@@ -39,15 +37,17 @@ It is the youngest area, with few systems and no established benchmarks, which i
 
 ## Candidates
 
-| System | Access | Tracks |
-| --- | --- | --- |
-| [Magenta RealTime](https://github.com/magenta/magenta-realtime) | Open weights | Streaming generation, live style control |
-| [RAVE](https://github.com/acids-ircam/RAVE) | Open source | Interactive synthesis, live timbre transformation |
-| Somax2 | Research software | Improvisation and co-creative interaction |
-| BeatNet and other real-time beat trackers | Open source | Synchronisation baselines |
-| Lyria RealTime | Proprietary | Streaming generation, live steering |
-| Neutone FX and real-time plugin hosts | Host software; model licences vary | Live style and timbre transformation |
-| Live-coding environments with agents ([Strudel](https://strudel.cc/), TidalCycles, Sonic Pi) | Open source | Interactive collaboration |
-| Conventional accompaniment software | Proprietary | Non-AI accompaniment baseline |
+Sorted by expected capability. The order is an editorial prior, not a result.
+
+| # | System | Weights | Tracks |
+| --: | --- | --- | --- |
+| 1 | Lyria RealTime | Closed | Streaming generation, live steering |
+| 2 | [Magenta RealTime](https://github.com/magenta/magenta-realtime) | Open | Streaming generation, live style control |
+| 3 | Neutone FX and real-time plugin hosts | Varies | Live style and timbre transformation |
+| 4 | [RAVE](https://github.com/acids-ircam/RAVE) | Open | Interactive synthesis, live timbre transformation |
+| 5 | Somax2 | Open | Improvisation and co-creative interaction |
+| 6 | Live-coding environments with agents ([Strudel](https://strudel.cc/), TidalCycles, Sonic Pi) | Open | Interactive collaboration |
+| 7 | BeatNet and other real-time beat trackers | Open | Synchronisation baselines |
+| 8 | Conventional accompaniment software | Closed | Non-AI accompaniment baseline |
 
 Offline renderers are compared only in compatible tracks.

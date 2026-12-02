@@ -11,12 +11,13 @@ const area: Record<string, string> = {
   F1: 'Create',
   F2: 'Create',
   F3: 'Create',
-  F4: 'Manipulate',
+  F4: 'Create',
   F5: 'Manipulate',
   F6: 'Manipulate',
-  F7: 'Understand',
-  F8: 'Interact',
+  F7: 'Manipulate',
+  F8: 'Understand',
   F9: 'Interact',
+  F10: 'Interact',
 };
 
 const toc = [
@@ -30,7 +31,7 @@ const toc = [
   <header class="doc-head">
     <h1>Music Intelligence Benchmark</h1>
     <p class="lede">
-      A specification for an independent benchmark of music AI. It covers generation, editing,
+      A specification for an independent benchmark of music AI. It covers generation, composition, editing,
       separation, production, understanding, agents and real-time systems, and is evaluated with
       reference data, blind listening tests and validated metrics.
     </p>
@@ -43,17 +44,6 @@ const toc = [
       because composing a song, separating stems and transcribing a melody are different skills.
     </p>
 
-    <aside class="callout callout-principle">
-      <p class="callout-title">On the side of open weights</p>
-      <p>
-        We are fans of open models. Music AI that can be downloaded, studied and run offline is better
-        for musicians and researchers, so MIB runs open-weight models itself, publishes everything
-        needed to reproduce their results, and shows the open-weight frontier on every leaderboard.
-        Scoring stays the same for everyone: openness earns visibility, not points.{' '}
-        <a href={link('governance')}>Read more about openness</a>.
-      </p>
-    </aside>
-
     <h2 id="where-to-start">Where to start</h2>
     <ul>
       <li>
@@ -61,7 +51,7 @@ const toc = [
         it follows.
       </li>
       <li>
-        <a href={link('suite')}>Suite overview</a>: how the nine families are organised and what
+        <a href={link('suite')}>Suite overview</a>: how the ten families are organised and what
         counts as one entry.
       </li>
       <li>
@@ -69,7 +59,7 @@ const toc = [
         for which claim, and how results become rankings.
       </li>
       <li>
-        <a href={link('music-generation')}>Music & symbolic composition</a>: the first family to
+        <a href={link('music-generation')}>Music generation</a>: the first family to
         launch, and the most detailed chapter.
       </li>
       <li>

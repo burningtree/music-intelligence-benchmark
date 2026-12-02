@@ -2,14 +2,12 @@
 title: Audio production
 description: Mixing, mastering, restoration and effects, covering both reference-fidelity tasks and creative production.
 part: families
-order: 25
-code: F6
+order: 26
+code: F7
 phase: Phase 3
 ---
 
 Evaluates systems operating on **existing material**: tasks with a known clean or processed reference, and subjective creative production tasks.
-
-## Why this family
 
 Mixing, mastering and restoration are where AI already ships inside professional tools: online mastering services, noise reduction and plugin assistants. It often ships without independent evidence of how well it works. Users choose based on marketing and A/B demos played at unequal loudness.
 
@@ -44,26 +42,21 @@ Paired dry/processed datasets such as [ToneTwist](https://github.com/mcomunita/t
 
 ## Candidates
 
-### Open-source
+Sorted by expected capability within each task. The order is an editorial prior for scheduling, not a result.
 
-| System | Eligible tasks |
-| --- | --- |
-| [Matchering](https://github.com/sergree/matchering) | Reference mastering baseline (non-neural, not an AI model) |
-| [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler) | Amp emulation; specify capture and hardware reference |
-| [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Noise removal |
-| [AudioSR](https://github.com/haoheliu/versatile_audio_super_resolution) | Super-resolution |
-| [RAVE](https://github.com/acids-ircam/RAVE) | Creative timbre effects |
-
-### Proprietary
-
-| System | Eligible tasks |
-| --- | --- |
-| [LANDR Mastering](https://www.landr.com/online-audio-mastering) | Automatic or reference mastering, modes separated |
-| iZotope Ozone (Master Assistant) | Mastering |
-| iZotope RX | Noise removal, restoration, dereverberation |
-| Logic Pro Mastering Assistant | Mastering, as built into the DAW |
-| BandLab Mastering, eMastered | Automatic mastering |
-| RoEx Automix | Automatic mixing |
-| IK Multimedia TONEX | Amp and pedal modelling |
+| # | System | Weights | Tasks |
+| --: | --- | --- | --- |
+| 1 | iZotope Ozone (Master Assistant) | Closed | Mastering |
+| 2 | [LANDR Mastering](https://www.landr.com/online-audio-mastering) | Closed | Automatic or reference mastering, modes separated |
+| 3 | Logic Pro Mastering Assistant | Closed | Mastering, as built into the DAW |
+| 4 | BandLab Mastering, eMastered | Closed | Automatic mastering |
+| 5 | [Matchering](https://github.com/sergree/matchering) | Open | Reference mastering baseline (non-neural) |
+| 6 | RoEx Automix | Closed | Automatic mixing |
+| 7 | iZotope RX | Closed | Noise removal, restoration, dereverberation |
+| 8 | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Open | Noise removal |
+| 9 | [AudioSR](https://github.com/haoheliu/versatile_audio_super_resolution) | Open | Super-resolution |
+| 10 | IK Multimedia TONEX | Closed | Amp and pedal modelling |
+| 11 | [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler) | Open | Amp emulation; capture and hardware reference specified |
+| 12 | [RAVE](https://github.com/acids-ircam/RAVE) | Open | Creative timbre effects |
 
 Human engineers working on the same multitracks are the reference stratum for mixing and mastering.

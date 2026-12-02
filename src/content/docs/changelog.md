@@ -7,6 +7,18 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.12 · December 2026
+
+**Families**
+- [Symbolic composition](/spec/composition) is now its own family, **F2**, separate from [music generation](/spec/music-generation) (F1). Notation is judged as notation and as audio from one fixed renderer, and it launches in Phase 2. The suite now has ten families; the families after F1 moved up one code (voice is F3, real-time is F10).
+- The *Why this family* headings are gone: each family's reasoning now forms the opening of the chapter.
+
+**Candidates**
+- Candidate lists are single tables sorted by expected capability, with a *Weights* column, instead of separate open and proprietary tables. For [music generation](/spec/music-generation#candidate-systems), the order follows the Artificial Analysis arena Elo scores, with editorial estimates for systems not on the arenas.
+
+**Openness**
+- The open-weight stance is stated more briefly: a short [open weights](/spec/governance#open-weights) section, a one-line principle and no callout on the home page.
+
 ## v0.11 · December 2026
 
 **Structure**
@@ -14,7 +26,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 
 **Openness**
 - New principle: MIB is openly on the side of open-weight models and open research ([introduction](/spec/introduction#principles)).
-- New section [We are fans of open weights](/spec/governance#we-are-fans-of-open-weights): why open weights matter for music, practical commitments and four levels of openness.
+- New section [We are fans of open weights](/spec/governance#open-weights): why open weights matter for music, practical commitments and four levels of openness.
 - Positioning lists "a home for open weights" as one of MIB's contributions.
 
 **Candidates**

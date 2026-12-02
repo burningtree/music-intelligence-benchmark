@@ -1,48 +1,33 @@
 ---
 title: Openness & independence
-description: Why MIB is on the side of open-weight models, what is published, how independence is protected and how the community contributes.
+description: How MIB treats open-weight models, what is published, how independence is protected and how the community contributes.
 part: delivery
 order: 43
 ---
 
 **Music Intelligence Benchmark** is a working title for independent research infrastructure. It is not a music generation service. Name and domain availability have not yet been verified.
 
-## We are fans of open weights
+## Open weights
 
-MIB is not neutral about openness. We think music AI is healthier when models can be downloaded, studied, run locally and built upon, and the benchmark is designed to help that happen.
+MIB welcomes open-weight models. A result for an open model can be checked by anyone with the same checkpoint, settings and hardware, while a hosted product can change silently between two test dates. Open models can also run offline in a studio and be studied for questions about training data and memorisation.
 
-Open-weight models matter for music in particular:
+In practice this means:
 
-- **Reproducibility.** A result for an open model can be checked by anyone with the same checkpoint, settings and hardware. A hosted product can change silently between two test dates.
-- **Musicians' control.** Open models run offline, inside a studio, without uploading unreleased work to a third party and without depending on a service staying online.
-- **Research and teaching.** Researchers can inspect what a model learned, fine-tune it for a tradition, an instrument or a language the big services ignore, and publish what they find.
-- **Accountability.** Questions about training data, memorisation and similarity can only be studied in depth when the model is available.
+- MIB runs open-weight models itself and publishes the checkpoint hash, settings, seeds and hardware, so anyone can rerun an entry.
+- A new open-weight release can enter the queue as soon as its weights are downloadable.
+- Leaderboards can be filtered to open-weight systems, and the [gap between open and proprietary frontiers](/spec/leaderboards#historical-progress) is tracked over time.
+- Each row shows the weight licence. "Open weights" with a non-commercial licence is labelled as such.
 
-### What this means in practice
-
-| Commitment | How it shows up |
-| --- | --- |
-| **Open-weight frontier on every leaderboard** | Each task shows the best open-weight result next to the overall best, and the gap is [tracked over time](/spec/leaderboards#historical-progress) |
-| **MIB runs open models itself** | Exact checkpoint hash, settings, seeds and hardware are published so anyone can rerun the entry |
-| **Fast enrolment** | A new open-weight release enters the queue as soon as weights are downloadable, without waiting for its authors to apply |
-| **Open-only views** | Every leaderboard can be filtered to open-weight systems, and to systems that can run on consumer hardware |
-| **Licences shown, not hidden** | Each row shows the weight licence. "Open weights" with a non-commercial licence is labelled as such |
-| **Open tooling** | The harness, adapters, metrics and reference environments are open source; agentic tasks use an open-source DAW as the reference environment |
-| **Community compute** | Volunteers can run open-model entries on their own hardware; results are verified by a second independent run before publication |
-
-### Levels of openness
-
-Not every "open" release is equally open. The registry records which level applies:
+The registry records the level of openness:
 
 | Level | What is available |
 | --- | --- |
 | **Fully open** | Weights, inference and training code, training-data documentation and a permissive licence |
-| **Open weights** | Downloadable weights and inference code; licence may restrict use; training data undocumented |
-| **Announced** | Weights promised but not yet downloadable; listed, never ranked |
+| **Open weights** | Downloadable weights and inference code; licence may restrict use |
+| **Announced** | Weights promised but not yet downloadable; listed, not ranked |
 | **Hosted** | Access only through an API, MCP server or product |
 
-> [!PRINCIPLE] Fans, not referees with a thumb on the scale
-> Being on the side of openness changes *what MIB measures and publishes*, never *how a system is scored*. Proprietary systems are welcome, are tested on the same tasks under the same rules, and can rank first. An open model gets no bonus points for being open.
+Openness never changes how a system is scored. Proprietary and open systems are tested on the same tasks under the same rules.
 
 ## What is open in MIB itself
 

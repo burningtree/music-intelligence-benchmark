@@ -1,6 +1,6 @@
 ---
-title: Music & symbolic composition
-description: The flagship family. Full songs, native instrumentals, vocal performances, symbolic composition, creative control, diversity and originality.
+title: Music generation
+description: The flagship family. Full songs, native instrumentals, vocal performances, creative control, diversity and originality.
 part: families
 order: 20
 code: F1
@@ -13,15 +13,13 @@ import Checklist from '../../components/fig/Checklist.astro';
 import ParamChart from '../../components/fig/ParamChart.astro';
 import Diversity from '../../components/fig/Diversity.astro';
 
-Evaluates systems that create compositions or performances from text, lyrics, scores or reference audio. The same configuration can appear in several tracks and earn different results in each.
+Evaluates systems that create music as audio, from text, lyrics, scores or reference audio: full songs, instrumentals and the vocal performances inside them. The same configuration can appear in several tracks and earn different results in each.
 
-## Why this family
+Song generation is what most people mean by "music AI", and it is the area changing fastest. Commercial systems ship new versions every few months and open-weight models are catching up. Yet public comparison still happens through hand-picked demos and social media. There is no shared, blind, versioned way to answer the simplest question: *given the same brief, which system makes music people prefer, and does it do what was asked?*
 
-Song and composition generation is what most people mean by "music AI", and it is the area changing fastest. Commercial systems ship new versions every few months and open-weight models are catching up. Yet public comparison still happens through hand-picked demos and social media. There is no shared, blind, versioned way to answer the simplest question: *given the same brief, which system makes music people prefer, and does it do what was asked?*
+It is the **flagship** for two reasons. The gap is largest here, and anyone can judge whether a song works, so a listening community forms easily. It also uses the whole stack: briefs, configurations, the listening arena, genre experts and the statistics. Building it first builds most of what the other families need.
 
-It is the **flagship** for two reasons. First, the gap is largest here, and anyone can judge whether a song works, so a listening community forms easily. Second, it uses the whole stack: briefs, configurations, the listening arena, genre experts and the statistics. Building it first builds most of what the other families need.
-
-Generation has no correct answer, which is what makes it hard to benchmark. MIB therefore never reduces it to a single number. Preference, adherence to the brief, structure, diversity and novelty are measured separately. Symbolic outputs (MIDI, scores) are judged both as notation and as rendered audio.
+Generation has no correct answer, which is what makes it hard to benchmark. MIB therefore never reduces it to a single number: preference, adherence to the brief, structure, diversity and novelty are measured separately. Music written as notation (MIDI, scores) is a separate family, [symbolic composition](/spec/composition).
 
 ## Task tracks
 
@@ -31,60 +29,49 @@ Generation has no correct answer, which is what makes it hard to benchmark. MIB 
 | **Lyrics-to-song** | Perform supplied lyrics in a specified style | Vocal preference, lyric accuracy, pronunciation |
 | **Native instrumental** | Compose without vocals | Instrumental preference; no unwanted vocals |
 | **Component evaluation** | Vocals, accompaniment and integration of generated songs | Separate listening tasks, stem-quality checks |
-| **Score-to-music** | Render supplied MIDI or ABC | Musical fidelity, timing, production quality |
+| **Score-to-music** | Render supplied MIDI or ABC as audio | Musical fidelity, timing, production quality |
 | **Reference-conditioned** | Create music from a supplied reference | Conditioning fidelity and creative quality |
 
 Shared tasks run only across configurations with compatible inputs. Score- and reference-conditioned generation are separate tracks.
 
 ## Candidate systems
 
-The starting list covers **every system on the public [Artificial Analysis](https://artificialanalysis.ai/) music arenas** (AA-Music-Vocal and AA-Music-Instrumental v1.1, as of December 2026) plus the open-weight systems those arenas do not yet include. Listing a system here is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run.
+The starting list covers every system on the public [Artificial Analysis](https://artificialanalysis.ai/) music arenas (AA-Music-Vocal and AA-Music-Instrumental v1.1, December 2026), plus open-weight systems those arenas do not include. It is sorted by **expected capability**: the mean of the two arena Elo scores where available, otherwise an editorial estimate (marked *est.*). The order is a prior for scheduling and matchmaking, not a result.
 
-### Open-weight systems
+| # | System | Weights | Vocal Elo | Instr. Elo | Tracks |
+| --: | --- | --- | --: | --: | --- |
+| 1 | ACE Music v1 | Closed | 1158 | | Songs, instrumentals |
+| 2 | Suno v6 | Closed | 1144 | 1148 | Songs, instrumentals |
+| 3 | Suno v6-mini | Closed | 1135 | 1114 | Songs, instrumentals |
+| 4 | Mureka V9.5 | Closed | 1106 | 1084 | Songs, instrumentals |
+| 5 | Migu Music v1.0 | Closed | 1093 | | Songs |
+| 6 | Mureka V9 | Closed | 1060 | 1083 | Songs, instrumentals |
+| 7 | Google Lyria 3.5 | Closed | 1052 | 1078 | Songs, instrumentals |
+| 8 | Google Lyria 3 Pro | Closed | 1049 | 1080 | Songs, instrumentals |
+| 9 | Stable Audio 3 Large | Pending | | 1014 | Instrumentals |
+| 10 | Eleven Music v1 | Closed | 1000 | 1021 | Songs, instrumentals |
+| 11 | Eleven Music v2.5 | Closed | 1019 | 1001 | Songs, instrumentals |
+| 12 | Eleven Music v2 | Closed | 1007 | 1011 | Songs, instrumentals |
+| 13 | ACE Music v1 Flash | Announced | *est.* | *est.* | Songs |
+| 14 | MiniMax Music 3.0 | Closed | 1000 | 1000 | Songs, instrumentals |
+| 15 | MiniMax Music 2.5+ | Closed | 990 | 1007 | Songs, instrumentals |
+| 16 | MiniMax Music 2.6 | Closed | 994 | 1001 | Songs, instrumentals |
+| 17 | Stable Audio 3 Medium | Pending | | 996 | Instrumentals |
+| 18 | [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Open | *est.* | *est.* | Songs, instrumentals |
+| 19 | Stable Audio 2.5 | Closed | | 984 | Instrumentals |
+| 20 | Melodia v3 | Pending | 967 | 986 | Songs, instrumentals |
+| 21 | YuE2 | Open | *est.* | | Songs, lyrics-to-song |
+| 22 | SongGeneration (LeVo) | Open | *est.* | | Songs |
+| 23 | HeartMuLa | Open | *est.* | | Songs |
+| 24 | Stable Audio 3 Small | Pending | | 946 | Instrumentals |
+| 25 | DiffRhythm | Open | *est.* | | Full-length songs |
+| 26 | Google Lyria 2 | Closed | | 926 | Instrumentals |
+| 27 | [MusicGen](https://github.com/facebookresearch/audiocraft) | Open | | 868 | Instrumentals |
+| 28 | [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Open | | *est.* | Short instrumentals |
 
-Open-weight systems are listed first because MIB runs them itself, on published hardware and settings, so anyone can reproduce the result (see [openness](/spec/governance)).
+*Weights*: **Open** means downloadable weights; **Announced** means a release is announced but weights are not yet available, so the system is not ranked until they are; **Pending** means weight availability is still being confirmed.
 
-| System | Configurations | Tracks | Notes |
-| --- | --- | --- | --- |
-| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Turbo · Standard | Songs, instrumentals | Also enters [editing](/spec/editing) with cover and repaint modes |
-| YuE2 | Standard · Best-of-8 · Q4 quantised | Songs, lyrics-to-song | Quantised and best-of-N are separate entries |
-| HeartMuLa | Standard | Songs | |
-| DiffRhythm | Standard | Songs | Full-length song generation |
-| SongGeneration (LeVo) | Standard | Songs | |
-| [MusicGen](https://github.com/facebookresearch/audiocraft) | Small · Medium · Large · Melody | Instrumentals | Long-standing open baseline; non-commercial weight licence |
-| [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | 1.0 · Small | Short instrumentals, loops | Also a [sound generation](/spec/sound) candidate |
-| ACE Music v1 Flash | Standard | Songs | Weights announced; ranked only once downloadable |
-
-### Proprietary systems
-
-| System | Versions | Tracks |
-| --- | --- | --- |
-| ACE Music | v1 · v1.1 preview | Songs, instrumentals |
-| Suno | v6 · v6-mini · v6 Max mode | Songs, instrumentals |
-| Mureka | V9.5 · V9 | Songs, instrumentals |
-| Migu Music | v1.0 | Songs |
-| Google Lyria | 3.5 · 3 Pro · 2 | Songs (3.x), instrumentals |
-| Eleven Music | v2.5 · v2 · v1 | Songs, instrumentals |
-| MiniMax Music | 3.0 · 2.6 · 2.5+ | Songs, instrumentals |
-| Melodia | v3 | Songs, instrumentals |
-| Stable Audio | 3 Large · 3 Medium · 3 Small · 2.5 | Instrumentals |
-
-Stable Audio 3 sizes and Melodia v3 are listed under proprietary until weight availability is confirmed. If weights are released, they move to the open-weight table.
-
-### Symbolic composition
-
-| System | Access | Output |
-| --- | --- | --- |
-| NotaGen | Open weights | ABC notation, classical styles |
-| Text2midi | Open weights | MIDI from text |
-| [Anticipatory Music Transformer](https://github.com/jthickstun/anticipation) | Open weights | MIDI infilling and accompaniment |
-| Open-weight LLMs (Qwen, DeepSeek, Llama, Mistral, Gemma) | Open weights | ABC, MusicXML or MIDI written as text |
-| Claude, GPT, Gemini | Proprietary | ABC, MusicXML or MIDI written as text |
-
-Symbolic outputs are judged as notation (validity, constraint adherence) and as audio rendered by one fixed, shared renderer, so the renderer never decides the ranking.
-
-> [!NOTE]
-> Version names follow the providers' own naming as listed by the public arenas. Announced weights are not ranked until they can be downloaded.
+Each configuration is a separate entry, for example Suno v6 Max mode, or YuE2 best-of-8 and Q4 quantised. ACE-Step 1.5 also enters [editing](/spec/editing), and Stable Audio Open [sound generation](/spec/sound). Listing a system is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run. Open-weight systems are run by MIB on published hardware and settings (see [openness](/spec/governance)).
 
 ## Component evaluation
 
@@ -184,7 +171,7 @@ The overall song rating is **measured directly**, never computed as an average o
 ### Controls
 
 - Randomise models and A/B order; match prompt, budget and playback conditions.
-- Audit the separator for leakage, distortion and failed extraction, and validate it across genres using [F4](/spec/separation). Native stems, extracted stems and native instrumentals stay distinct.
+- Audit the separator for leakage, distortion and failed extraction, and validate it across genres using [F5](/spec/separation). Native stems, extracted stems and native instrumentals stay distinct.
 - Match loudness while preserving dynamics.
 - Choose excerpts by a predeclared rule (e.g. matched-length vocal-active passages), never each model's best moment. Full-song sessions cover long-range structure.
 - Avoid showing the same song pair in several tasks to the same listener, to limit halo effects.
@@ -241,22 +228,6 @@ Models generate repeatedly from identical prompts. Diversity is measured across 
 <Diversity />
 
 Diversity counts **only when quality and adherence hold**: random noise is diverse but useless.
-
-## Symbolic composition
-
-Evaluates musical planning independently of audio rendering. Outputs are MIDI, ABC, MusicXML, chord charts, executable musical code or synthesizer patches. Scores are rendered with a fixed, versioned instrument engine; native audio remains a separate task.
-
-| Task | Output & evidence |
-| --- | --- |
-| Melody | MIDI/ABC; constraints, motif development, blind preference |
-| Harmony | Chord sequences; constraints, voice leading, preference |
-| Rhythm | Patterns; meter, timing, groove, polyrhythm |
-| Polyphony | Multiple voices; counterpoint, independence, coherence |
-| Orchestration | Multitrack scores; ranges, instrumentation, structure |
-| Algorithmic composition | Executable code; validity, reproducibility, musical output |
-| Synthesizer programming | Patch parameters; target timbre, playability |
-
-Entrants include score-capable music models, general-purpose models with structured output, and rule-based composition baselines. Only documented output modes are tested.
 
 ## Originality & creativity
 

@@ -2,16 +2,14 @@
 title: Source separation
 description: Demixing recordings into stems, measured against known references and by producers who would actually use the stems.
 part: families
-order: 23
-code: F4
+order: 24
+code: F5
 phase: Phase 1 validation · Phase 3 public
 ---
 
 import Flow from '../../components/fig/Flow.astro';
 
 Uses recordings with **known source stems** to measure separation objectively, alongside blind listening by producers and remixers. Demixing here means source separation, not extracting channels from a container file.
-
-## Why this family
 
 Source separation is the most mature corner of music AI. It has public datasets with real stems, long-standing metrics such as SDR, and community challenges such as MUSDB18 and the Sound Demixing Challenge. It is also used every day for karaoke, remixing, sampling and restoration, as a preprocessing step for transcription, and as a component inside other music AI systems.
 
@@ -21,7 +19,7 @@ It earns its own family because **it has ground truth**. The original stems exis
 - listening tests by producers, because metrics alone miss audible artefacts;
 - efficiency measurements.
 
-Separation also anchors the rest of the suite. Separated stems feed [component evaluation](/spec/music-generation) in F1 and analysis in [F7](/spec/understanding), so a trustworthy separation benchmark makes other measurements more trustworthy too.
+Separation also anchors the rest of the suite. Separated stems feed [component evaluation](/spec/music-generation) in F1 and analysis in [F8](/spec/understanding), so a trustworthy separation benchmark makes other measurements more trustworthy too.
 
 <Flow
   title="How a separation test works"
@@ -63,33 +61,27 @@ Start with [MUSDB18-HQ](https://sigsep.github.io/datasets/musdb.html), [MoisesDB
 
 ## Why this starts early
 
-The flagship's vocal and accompaniment battles depend on a fixed separator. F4 picks that separator and audits it across genres, so **separator validation begins in Phase 1**, before the public separation leaderboard.
+The flagship's vocal and accompaniment battles depend on a fixed separator. F5 picks that separator and audits it across genres, so **separator validation begins in Phase 1**, before the public separation leaderboard.
 
 > [!NOTE]
 > A strong separator reduces but does not remove confounding. Native stems, extracted stems and native instrumentals stay distinct everywhere.
 
 ## Candidates
 
-### Open-weight and open-source
+Sorted by expected capability on standard multi-stem separation. The order is an editorial prior, not a result.
 
-| System | Eligible tasks |
-| --- | --- |
-| [HTDemucs / htdemucs_ft / htdemucs_6s](https://github.com/facebookresearch/demucs) | Four- or six-stem; report checkpoint |
-| [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) | Vocal and instrument separation; specify weights |
-| [Mel-Band RoFormer, SCNet, MDX23C](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Compare individual target-specific checkpoints |
-| [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch) | Four-stem reference baseline |
-| [Spleeter](https://github.com/deezer/spleeter) | Two-, four- and five-stem historical baseline |
-| [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) | Harness for open models; each model and ensemble entered separately |
+| # | System | Weights | Notes |
+| --: | --- | --- | --- |
+| 1 | [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) | Open | Vocal and instrument separation; weights specified |
+| 2 | [Mel-Band RoFormer, SCNet, MDX23C](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Open | Target-specific checkpoints compared individually |
+| 3 | [MVSEP](https://www.mvsep.com/en/algorithms) | Closed | Named algorithms compared separately; ensemble composition recorded |
+| 4 | AudioShake | Closed | Multi-stem and target extraction |
+| 5 | [Moises](https://moises.ai/features/stem-separation/) / Music.AI | Closed | Stem splitting; exact mode and test date |
+| 6 | LALAL.AI | Closed | Stem and target extraction; named model version |
+| 7 | [HTDemucs / htdemucs_ft / htdemucs_6s](https://github.com/facebookresearch/demucs) | Open | Four- or six-stem; checkpoint reported |
+| 8 | Logic Pro Stem Splitter | Closed | Four- and six-stem, as built into the DAW |
+| 9 | iZotope RX (Music Rebalance) | Closed | Vocal, bass and percussion rebalancing |
+| 10 | [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch) | Open | Four-stem reference baseline |
+| 11 | [Spleeter](https://github.com/deezer/spleeter) | Open | Two-, four- and five-stem historical baseline |
 
-### Proprietary and hosted
-
-| System | Eligible tasks |
-| --- | --- |
-| [Moises](https://moises.ai/features/stem-separation/) / Music.AI | Stem splitting; exact mode and test date |
-| LALAL.AI | Stem and target extraction; named model version |
-| AudioShake | Multi-stem and target extraction |
-| iZotope RX (Music Rebalance) | Vocal, bass and percussion rebalancing |
-| Logic Pro Stem Splitter | Four- and six-stem, as built into the DAW |
-| [MVSEP](https://www.mvsep.com/en/algorithms) | Named algorithms compared separately; ensemble composition recorded |
-
-Many hosted services run open models such as RoFormer variants. Where a service discloses this, the result is linked to the open model it uses.
+[Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) serves as a harness for open models; each model and ensemble run through it is a separate entry. Many hosted services run open models such as RoFormer variants. Where a service discloses this, the result is linked to the open model it uses.

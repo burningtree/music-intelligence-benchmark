@@ -16,16 +16,17 @@ export const AREA: Record<string, 'create' | 'manipulate' | 'understand' | 'inte
   F1: 'create',
   F2: 'create',
   F3: 'create',
-  F4: 'manipulate',
+  F4: 'create',
   F5: 'manipulate',
   F6: 'manipulate',
-  F7: 'understand',
-  F8: 'interact',
+  F7: 'manipulate',
+  F8: 'understand',
   F9: 'interact',
+  F10: 'interact',
 };
 
 /** Current specification version. Bump the patch number and add a changelog entry with every change. */
-export const VERSION = 'v0.11';
+export const VERSION = 'v0.12';
 export const VERSION_DATE = 'December 2026';
 export const REPO = 'https://github.com/burningtree/music-intelligence-benchmark';
 

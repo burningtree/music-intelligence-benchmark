@@ -1,0 +1,69 @@
+---
+title: Symbolic composition
+description: "Music written as notation: melodies, harmony, rhythm, counterpoint, orchestration, algorithmic composition and synthesizer patches."
+part: families
+order: 21
+code: F2
+phase: Phase 2
+---
+
+Evaluates systems that write music as **notation rather than sound**. The outputs are MIDI, ABC, MusicXML, chord charts, executable musical code or synthesizer patches. The family measures musical planning (melody, harmony, form, voice leading) independently of audio rendering.
+
+Symbolic composition is separate from [music generation](/spec/music-generation) for three reasons:
+
+- **The evidence differs.** Notation can be checked exactly. A requested key, meter, range or cadence either is in the score or is not, so much of the evaluation is automatic and cheap.
+- **The entrants differ.** Most audio song generators cannot write a score, while general language models, score models and rule-based systems can. Pooling them with audio generators would compare different skills.
+- **Sound would hide the music.** In an audio battle, production quality and vocals dominate listener preference. Rendering every score through one fixed renderer removes that advantage, so listeners judge the composition itself.
+
+Symbolic output is also what composers, arrangers and educators can edit. A good score is useful even when its first rendering is plain.
+
+## Task tracks
+
+| Track | Output | Evidence |
+| --- | --- | --- |
+| **Melody** | MIDI or ABC | Constraints, motif development, blind preference |
+| **Harmony** | Chord sequences, harmonisations | Constraints, voice leading, preference |
+| **Rhythm** | Patterns and grooves | Meter, timing, groove, polyrhythm |
+| **Polyphony** | Several independent voices | Counterpoint, independence, coherence |
+| **Orchestration** | Multitrack scores | Instrument ranges, playability, structure |
+| **Lead sheets** | Melody with chords and lyrics | Prosody, form, singability |
+| **Algorithmic composition** | Executable code | Validity, reproducibility, musical output |
+| **Synthesizer programming** | Patch parameters | Target timbre, playability |
+
+Rendering a supplied score to audio is the opposite direction and belongs to the *score-to-music* track of [music generation](/spec/music-generation#task-tracks). Reading and analysing a score is [music understanding](/spec/understanding).
+
+## How outputs are judged
+
+Every output is judged in two ways, and the two are reported separately:
+
+| View | Method |
+| --- | --- |
+| **As notation** | Parsing and validity; adherence to each constraint (key, meter, length, range, instrumentation, form); rule checks such as voice leading and playability; expert review for style tasks |
+| **As music** | Blind A/B listening on audio rendered by **one fixed, versioned renderer** with the same instruments for every system, so the renderer never decides the ranking |
+
+Invalid or unparseable output is a **failure**, counted in the success rate, not silently repaired. Formats are converted only with published, deterministic tools.
+
+> [!PRINCIPLE] Notation is not a lesser output
+> A score with a plain rendering can win. Listeners are told the audio is a reference rendering and are asked about the composition, not the sound.
+
+Instruction challenges, counterfactual prompts and diversity analysis follow the same protocols as [music generation](/spec/music-generation#creative-instruction-adherence), applied to notation. Originality screening compares outputs with symbolic corpora (melodic and harmonic n-grams, motif matching) before human review.
+
+## Candidate systems
+
+There is no public arena for symbolic composition yet, so the order below is an **editorial estimate** of expected capability, used for scheduling and matchmaking, not a result.
+
+| # | System | Weights | Output | Notes |
+| --: | --- | --- | --- | --- |
+| 1 | [Claude](https://www.anthropic.com/claude) reasoning models | Closed | ABC, MusicXML, MIDI as text, code | Exact model and settings recorded |
+| 2 | GPT reasoning models | Closed | ABC, MusicXML, MIDI as text, code | |
+| 3 | Gemini reasoning models | Closed | ABC, MusicXML, MIDI as text, code | |
+| 4 | NotaGen | Open | ABC, classical styles | Specialist score model |
+| 5 | Qwen and DeepSeek (largest open checkpoints) | Open | ABC, MusicXML, MIDI as text, code | Exact checkpoint and quantisation |
+| 6 | [Anticipatory Music Transformer](https://github.com/jthickstun/anticipation) | Open | MIDI | Infilling and accompaniment tracks |
+| 7 | Aria | Open | MIDI | Piano continuation and generation |
+| 8 | MusicLang | Open | MIDI | Controllable chord-conditioned generation |
+| 9 | Text2midi | Open | MIDI from text | |
+| 10 | Llama, Mistral, Gemma | Open | ABC, MIDI as text | Smaller general models |
+| 11 | Rule-based baseline | Open | MIDI | Clearly labelled non-AI baseline |
+
+General language models enter only through documented output modes. Each system is verified (version, interface, terms, output rights) before its first run.

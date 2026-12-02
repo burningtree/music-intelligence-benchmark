@@ -2,8 +2,8 @@
 title: Voice & vocal generation
 description: Standalone singing synthesis, a cappella generation, voice conversion and vocal arrangement, each with its own input contract.
 part: families
-order: 21
-code: F2
+order: 22
+code: F3
 phase: Phase 2
 ---
 
@@ -13,8 +13,6 @@ Benchmarks systems that create or transform a **standalone vocal performance**. 
 
 > [!PRINCIPLE] Separate input contracts
 > Free composition, score rendering, accompaniment-conditioned singing and voice conversion are different tasks. One system is never given a reference melody that another must invent.
-
-## Why this family
 
 Listeners notice the voice first and forgive it least. Singing synthesis, voice conversion and vocal tools are also an industry of their own, with their own users: producers who need a topline, composers rendering demos, game and film work, and accessibility. Research has its own tradition too, with long-running singing-synthesis and conversion challenges.
 
@@ -66,26 +64,21 @@ Use original or licensed lyrics, melodies, backing tracks and **consenting voice
 
 ## Candidates
 
-### Open-weight and open-source
+Sorted by expected capability within each task. The order is an editorial prior for scheduling, not a result.
 
-| System | Eligible tasks |
-| --- | --- |
-| [DiffSinger](https://github.com/MoonInTheRiver/DiffSinger) | Score-to-singing; specify checkpoint and singer |
-| [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) | Zero-shot singing synthesis; separate SVC variant |
-| [Seed-VC](https://github.com/Plachtaa/seed-vc) | Singing voice conversion |
-| [RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) | Singing voice conversion; licensed target voices only |
-| [so-vits-svc](https://github.com/svc-develop-team/so-vits-svc) | Singing voice conversion; licensed target voices only |
-| CosyVoice, Fish Speech | Musical spoken voice: narration, chant, rhythmic speech |
+| # | System | Weights | Tasks |
+| --: | --- | --- | --- |
+| 1 | [Synthesizer V Studio 2 Pro](https://dreamtonics.com/synthesizerv/) | Closed | Score + lyrics → singing; per-voicebank configurations |
+| 2 | [ACE Studio Vocal Synth](https://docs.acestudio.ai/ai-vocal-synth/creating-ai-vocals) | Closed | MIDI + lyrics → singing; voice and expression controls |
+| 3 | [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer) | Open | Zero-shot singing synthesis; separate conversion variant |
+| 4 | Yamaha VOCALOID6 | Closed | Score + lyrics → singing; VOCALO CHANGER for conversion |
+| 5 | [DiffSinger](https://github.com/MoonInTheRiver/DiffSinger) | Open | Score-to-singing; checkpoint and singer specified |
+| 6 | Song generators with vocal-only modes (Suno, Mureka, Eleven Music) | Closed | Free a cappella, where officially supported |
+| 7 | Kits.ai | Closed | Voice conversion with licensed voice models |
+| 8 | [Seed-VC](https://github.com/Plachtaa/seed-vc) | Open | Singing voice conversion |
+| 9 | [RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) | Open | Singing voice conversion |
+| 10 | [so-vits-svc](https://github.com/svc-develop-team/so-vits-svc) | Open | Singing voice conversion |
+| 11 | ElevenLabs | Closed | Musical spoken voice; voice changer as a conversion baseline |
+| 12 | CosyVoice, Fish Speech | Open | Musical spoken voice: narration, chant, rhythmic speech |
 
-### Proprietary
-
-| System | Eligible tasks |
-| --- | --- |
-| [ACE Studio Vocal Synth](https://docs.acestudio.ai/ai-vocal-synth/creating-ai-vocals) | MIDI + lyrics → singing; voice and expression controls |
-| [Synthesizer V Studio 2 Pro](https://dreamtonics.com/synthesizerv/) | Score + lyrics → singing; per-voicebank configurations |
-| Yamaha VOCALOID6 | Score + lyrics → singing; VOCALO CHANGER for conversion |
-| Kits.ai | Voice conversion with licensed voice models |
-| ElevenLabs | Musical spoken voice; voice changer as a conversion baseline |
-| Song generators with vocal-only modes (Suno, Mureka, Eleven Music) | Free a cappella, where a vocal-only output is officially supported |
-
-Starting candidates only. Verify weights, licences, versions and output rights before enrolment. Voice conversion is only run with consenting, licensed or synthetic target voices.
+Starting candidates only. Weights, licences, versions and output rights are verified before enrolment. Voice conversion runs only with consenting, licensed or synthetic target voices.

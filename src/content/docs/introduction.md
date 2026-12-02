@@ -33,7 +33,7 @@ These rules apply to every family, task and leaderboard in the suite.
 5. **Judges are tested too.** Automated evaluators are models under test, not ground truth. No model judges its own outputs.
 6. **Show failures.** Refusals, broken outputs and retries are published alongside successful results.
 7. **Open by default.** Methodology, code, datasets, results and permitted audio are published, along with limitations.
-8. **On the side of open weights.** MIB openly favours open-weight models and open research. Every leaderboard tracks the open-weight frontier next to the overall one, and MIB runs open models itself so anyone can reproduce the result. Openness is never added to a quality score: an open model earns its rank like any other (see [openness](/spec/governance)).
+8. **Open weights welcome.** MIB runs open-weight models itself so anyone can reproduce the result; openness is reported, never scored (see [openness](/spec/governance#open-weights)).
 9. **No paid placement.** Funding and provider involvement are disclosed; nobody can buy a rank.
 
 ## Music as a lens on general intelligence

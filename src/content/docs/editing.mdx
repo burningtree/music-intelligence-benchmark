@@ -2,8 +2,8 @@
 title: Music editing
 description: Inpainting, continuation, remixing and transformation, measuring both the requested change and what must stay the same.
 part: families
-order: 24
-code: F5
+order: 25
+code: F6
 phase: Phase 3
 ---
 
@@ -11,11 +11,9 @@ import EditQuadrant from '../../components/fig/EditQuadrant.astro';
 
 Tests systems on **existing audio** with controlled inputs and explicit edit requests. Two things are measured independently: **did the requested change happen**, and **was everything else preserved**.
 
-## Why this family
-
 Generating from nothing and changing something that already exists are different jobs. A producer who likes 90% of a track wants the other 10% changed without anything else moving. Editing tools (inpainting, continuation, remixing, style transfer) are increasingly how people actually use generative models. They fail in a way generation benchmarks cannot see: they change too much, or too little.
 
-That is why editing has its own family and a **two-axis evaluation**: did the requested change happen, and was everything else preserved? A system that quietly regenerates the whole track scores high on change and low on preservation, which is not a precise edit.
+That is why editing has its own family and scores the two axes separately. A system that quietly regenerates the whole track scores high on change and low on preservation, which is not a precise edit.
 
 Editing sits between generation and production. Unlike [audio production](/spec/production), it creates new musical content. Unlike [F1](/spec/music-generation), it works on given material. Every system receives the same source audio and the same edit request.
 
@@ -58,13 +56,15 @@ For continuation and large style transfers, the task specifies which musical pro
 
 ## Candidates
 
-| System | Access | Eligible tasks |
-| --- | --- | --- |
-| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Open weights | Cover, repaint, vocal-to-accompaniment, each mode separately |
-| [MusicGen-Style](https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN_STYLE.md), MusicGen-Melody | Open weights | Reference- and melody-conditioned generation; not guaranteed targeted editing |
-| JASCO | Open weights | Chord-, melody- and drum-conditioned generation |
-| [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Open weights | Audio-to-audio variation and style transformation |
-| Suno | Proprietary | Extend, replace section, cover; each mode separately |
-| Eleven Music | Proprietary | Section editing and continuation |
-| Stable Audio 2.5 and 3 | Proprietary | Audio-to-audio and inpainting |
-| Other song generators with edit modes | Proprietary | Continuation and local editing; verify each mode before enrolment |
+Sorted by expected capability. Each edit mode is a separate entry. The order is an editorial prior, not a result.
+
+| # | System | Weights | Eligible tasks |
+| --: | --- | --- | --- |
+| 1 | Suno | Closed | Extend, replace section, cover |
+| 2 | Eleven Music | Closed | Section editing and continuation |
+| 3 | [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Open | Cover, repaint, vocal-to-accompaniment |
+| 4 | Stable Audio 2.5 and 3 | Closed | Audio-to-audio and inpainting |
+| 5 | Other song generators with edit modes | Closed | Continuation and local editing, verified per mode |
+| 6 | JASCO | Open | Chord-, melody- and drum-conditioned generation |
+| 7 | [MusicGen-Style](https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN_STYLE.md), MusicGen-Melody | Open | Reference- and melody-conditioned generation; not targeted editing |
+| 8 | [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Open | Audio-to-audio variation and style transformation |

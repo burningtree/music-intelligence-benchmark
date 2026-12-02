@@ -2,16 +2,14 @@
 title: Sound generation
 description: "Instruments, one-shots, loops, textures, effects and playable instruments: the building blocks of music."
 part: families
-order: 22
-code: F3
+order: 23
+code: F4
 phase: Phase 2
 ---
 
 import Battle from '../../components/fig/Battle.astro';
 
 Evaluates musical **building blocks** rather than complete compositions. Synthesising a new sound is separate from applying an effect to existing audio, which belongs to [audio production](/spec/production).
-
-## Why this family
 
 Most production work is not prompting for whole songs. It is assembling sounds: browsing sample libraries, designing patches, building drum kits. Generative sound tools serve that workflow, and their value depends on whether the output drops straight into a session: correct pitch, a clean tail, loops that loop and a kit that sounds consistent.
 
@@ -56,24 +54,20 @@ Sounds are heard both **in isolation** and in a **standardised musical context**
 
 ## Candidates
 
-### Open-weight
+Sorted by expected capability within each task. The order is an editorial prior for scheduling, not a result.
 
-| System | Eligible tasks |
-| --- | --- |
-| [Stable Audio Open](https://stability.ai/news-updates/introducing-stable-audio-open) 1.0 and Small | Text → short sounds, samples, loops; Small also as an on-device entry |
-| [AudioGen](https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md) | Text → sound effects |
-| [AudioLDM 2](https://huggingface.co/docs/diffusers/api/pipelines/audioldm2) | Text → audio, relevant sound tasks |
-| Tango 2, TangoFlux | Text → audio, sound effects and textures |
-| [MusicGen](https://github.com/facebookresearch/audiocraft) | Melodic and percussion loops |
-| [RAVE](https://github.com/acids-ircam/RAVE) | Timbre models and playable instruments (trained per instrument) |
-
-### Proprietary
-
-| System | Eligible tasks |
-| --- | --- |
-| [ElevenLabs Sound Effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Prompt → effects and musical components |
-| Stable Audio 2.5 and 3 | Samples, loops, textures |
-| [ACE Studio AI Instruments](https://acestudio.ai/) | Score-controlled instrument rendering (separate from text-to-sample) |
-| Song generators with loop or sample modes | Loops and stems, where officially supported |
+| # | System | Weights | Tasks |
+| --: | --- | --- | --- |
+| 1 | [ElevenLabs Sound Effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Closed | Effects and musical components from a prompt |
+| 2 | Stable Audio 3 (Large · Medium · Small) | Pending | Samples, loops, textures |
+| 3 | Stable Audio 2.5 | Closed | Samples, loops, textures |
+| 4 | TangoFlux, Tango 2 | Open | Sound effects and textures |
+| 5 | [Stable Audio Open](https://stability.ai/news-updates/introducing-stable-audio-open) 1.0 and Small | Open | Short sounds, samples, loops; Small also as an on-device entry |
+| 6 | [AudioLDM 2](https://huggingface.co/docs/diffusers/api/pipelines/audioldm2) | Open | Text-to-audio sound tasks |
+| 7 | [AudioGen](https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md) | Open | Sound effects |
+| 8 | Song generators with loop or sample modes | Closed | Loops and stems, where officially supported |
+| 9 | [MusicGen](https://github.com/facebookresearch/audiocraft) | Open | Melodic and percussion loops |
+| 10 | [ACE Studio AI Instruments](https://acestudio.ai/) | Closed | Score-controlled instrument rendering |
+| 11 | [RAVE](https://github.com/acids-ircam/RAVE) | Open | Timbre models and playable instruments, trained per instrument |
 
 Sample-library baselines (curated human-made one-shots and loops) are included as a non-AI reference.

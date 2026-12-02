@@ -2,16 +2,14 @@
 title: Music understanding
 description: Transcription, analysis and musical reasoning, including how frontier generalist models compare with music specialists across modalities.
 part: families
-order: 26
-code: F7
+order: 27
+code: F8
 phase: Phase 1 pilot · Phase 3 full
 ---
 
 import Modality from '../../components/fig/Modality.astro';
 
 Evaluates how well systems **interpret existing music**. Understanding models may later serve as judges for other families, but only after [independent calibration](/spec/integrity#ai-judges).
-
-## Why this family
 
 Every other family needs to know what is in the music: tempo, key, chords, structure, lyrics. Understanding is the capability beneath all of them. It is also a product in its own right, used for transcription, tagging, recommendation, search, education and musicology.
 
@@ -71,28 +69,30 @@ Controlled items cover intervals, inversions, meter, syncopation, polyrhythm, mo
 
 ## Candidates
 
+Both tables are sorted by expected capability. The order is an editorial prior, not a result.
+
 ### General models
 
-| Family | Access | Role | Enrolment conditions |
-| --- | --- | --- | --- |
-| Qwen Omni and Qwen audio models | Open weights | Native audio and multimodal reasoning | Checkpoint, audio encoder, settings, licence |
-| Kimi-Audio | Open weights | Native audio understanding | Checkpoint, input length |
-| Other open LLMs (DeepSeek, Llama, Mistral, Gemma) | Open weights | Knowledge and symbolic tracks; tool-assisted tracks | Exact checkpoint, quantisation, harness |
-| [Claude](https://www.anthropic.com/claude) reasoning models | Proprietary | Text/score reasoning, symbolic composition, tool-assisted analysis | Exact endpoint and modalities; native audio not assumed |
-| [Gemini](https://ai.google.dev/gemini-api/docs/audio) Pro / Flash | Proprietary | Multimodal reasoning, native audio where supported | Model, reasoning mode, audio preprocessing, limits |
-| [GPT](https://platform.openai.com/docs/models) / audio-capable endpoints | Proprietary | Knowledge, symbolic, audio and tool-enabled tracks | Per-endpoint capability; speech support is not music perception |
+| # | System | Weights | Role and enrolment conditions |
+| --: | --- | --- | --- |
+| 1 | [Gemini](https://ai.google.dev/gemini-api/docs/audio) Pro / Flash | Closed | Multimodal reasoning, native audio; model, reasoning mode and audio preprocessing recorded |
+| 2 | [GPT](https://platform.openai.com/docs/models) / audio-capable endpoints | Closed | Knowledge, symbolic, audio and tool tracks; speech support is not music perception |
+| 3 | [Claude](https://www.anthropic.com/claude) reasoning models | Closed | Text and score reasoning, tool-assisted analysis; native audio not assumed |
+| 4 | Qwen Omni and Qwen audio models | Open | Native audio and multimodal reasoning; checkpoint and audio encoder recorded |
+| 5 | Kimi-Audio | Open | Native audio understanding; checkpoint and input length recorded |
+| 6 | DeepSeek, Llama, Mistral, Gemma | Open | Knowledge, symbolic and tool-assisted tracks; checkpoint and quantisation recorded |
 
 ### Music specialists
 
-| System | Access | Tasks |
-| --- | --- | --- |
-| [MOSS-Music](https://www.moss-ai.com/models/moss-music), [Music Flamingo](https://musicflamingo.github.io/) | Open weights | Captioning, reasoning; candidate judges |
-| MT3, YourMT3 | Open weights | Multi-instrument transcription |
-| [Basic Pitch](https://github.com/spotify/basic-pitch) | Open source | Audio-to-MIDI |
-| [All-In-One](https://github.com/mir-aidj/all-in-one), BeatNet, madmom | Open source | Beats, downbeats, structure |
-| MERT, CLAP | Open weights | Representations for tagging, genre and similarity |
-| [Whisper](https://github.com/openai/whisper) | Open weights | Lyrics transcription baseline |
-| Klangio, Chordify | Proprietary | Transcription and chord recognition |
+| # | System | Weights | Tasks |
+| --: | --- | --- | --- |
+| 1 | [MOSS-Music](https://www.moss-ai.com/models/moss-music), [Music Flamingo](https://musicflamingo.github.io/) | Open | Captioning, reasoning; candidate judges |
+| 2 | MT3, YourMT3 | Open | Multi-instrument transcription |
+| 3 | [All-In-One](https://github.com/mir-aidj/all-in-one), BeatNet, madmom | Open | Beats, downbeats, structure |
+| 4 | [Whisper](https://github.com/openai/whisper) | Open | Lyrics transcription baseline |
+| 5 | MERT, CLAP | Open | Representations for tagging, genre and similarity |
+| 6 | Klangio, Chordify | Closed | Transcription and chord recognition |
+| 7 | [Basic Pitch](https://github.com/spotify/basic-pitch) | Open | Audio-to-MIDI |
 
 ### Baselines
 

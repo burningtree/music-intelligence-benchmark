@@ -2,14 +2,12 @@
 title: Agentic music production
 description: AI agents that operate DAWs and tools to produce editable projects, not just rendered audio.
 part: families
-order: 27
-code: F8
+order: 28
+code: F9
 phase: Phase 4
 ---
 
 Evaluates AI that **operates tools and creates editable musical projects**. Entrants may be a model plus agent harness, a DAW copilot or a scripted workflow. The environment is fixed and the complete stack is disclosed.
-
-## Why this family
 
 Musicians do not work with audio files alone. They work in DAWs, with tracks, instruments, plugins, automation and many revisions. A rendered WAV cannot be reopened and changed; a project can. Language-model agents can now operate software through tool calls and MCP, so the question shifts from *can it make a song?* to *can it do the work inside my project?*
 
@@ -58,8 +56,7 @@ An entry is a **model + harness + tools** stack. The same harness and DAW adapte
 
 | Layer | Candidates |
 | --- | --- |
-| Open-weight models | Qwen, DeepSeek, Kimi, GLM, Llama, Mistral; exact checkpoint and quantisation recorded |
-| Proprietary models | Claude, GPT, Gemini; exact endpoint and reasoning mode recorded |
+| Models (by expected capability) | Claude, GPT, Gemini, Qwen, DeepSeek, Kimi, GLM, Llama, Mistral; exact checkpoint or endpoint, reasoning mode and quantisation recorded |
 | DAWs (reference environment) | [Ardour](https://ardour.org/) and other open-source DAWs, so anyone can reproduce the environment |
 | DAWs (additional tracks) | Ableton Live, REAPER, Bitwig Studio, Logic Pro, through official scripting or MCP adapters |
 | Live coding and notation | [Strudel](https://strudel.cc/), Sonic Pi, SuperCollider, MuseScore |

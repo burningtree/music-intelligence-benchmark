@@ -1,13 +1,13 @@
 ---
 title: Suite overview
-description: Nine benchmark families grouped into four capability areas, sharing one protocol, one evaluation engine and one listening community.
+description: Ten benchmark families grouped into four capability areas, sharing one protocol, one evaluation engine and one listening community.
 part: overview
 order: 2
 ---
 
 import Flow from '../../components/fig/Flow.astro';
 
-MIB is organised as **nine benchmark families**. They share an experiment protocol, an evaluation engine and a contributor community. Each family defines its own task tracks, eligible configurations, datasets and scoring.
+MIB is organised as **ten benchmark families**. They share an experiment protocol, an evaluation engine and a contributor community. Each family defines its own task tracks, eligible configurations, datasets and scoring.
 
 Music generation is the **flagship**, launched first. It is not the parent category of the other families.
 
@@ -15,23 +15,24 @@ Music generation is the **flagship**, launched first. It is not the parent categ
   title="How the suite fits together"
   rows={[
     { boxes: [{ t: 'Music Intelligence Benchmark', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
-    { label: 'Nine benchmark families in four areas', groups: [
+    { label: 'Ten benchmark families in four areas', groups: [
       { label: 'Create', tone: 'create', boxes: [
-        { code: 'F1', t: 'Music & composition', s: 'Songs · instrumentals · MIDI · scores' },
-        { code: 'F2', t: 'Voice & vocals', s: 'Singing · a cappella · conversion' },
-        { code: 'F3', t: 'Sound generation', s: 'Samples · instruments · loops · SFX' },
+        { code: 'F1', t: 'Music generation', s: 'Songs · instrumentals · vocals' },
+        { code: 'F2', t: 'Symbolic composition', s: 'MIDI · scores · chords · patches' },
+        { code: 'F3', t: 'Voice & vocals', s: 'Singing · a cappella · conversion' },
+        { code: 'F4', t: 'Sound generation', s: 'Samples · instruments · loops · SFX' },
       ] },
       { label: 'Manipulate', tone: 'manipulate', boxes: [
-        { code: 'F4', t: 'Source separation', s: 'Demixing · stems · extraction' },
-        { code: 'F5', t: 'Music editing', s: 'Remixing · continuation · transformation' },
-        { code: 'F6', t: 'Audio production', s: 'Mixing · mastering · restoration' },
+        { code: 'F5', t: 'Source separation', s: 'Demixing · stems · extraction' },
+        { code: 'F6', t: 'Music editing', s: 'Remixing · continuation · transformation' },
+        { code: 'F7', t: 'Audio production', s: 'Mixing · mastering · restoration' },
       ] },
       { label: 'Understand', tone: 'understand', boxes: [
-        { code: 'F7', t: 'Music understanding', s: 'Transcription · classification · reasoning' },
+        { code: 'F8', t: 'Music understanding', s: 'Transcription · classification · reasoning' },
       ] },
       { label: 'Interact', tone: 'interact', boxes: [
-        { code: 'F8', t: 'Agentic production', s: 'DAW projects · tools · workflows' },
-        { code: 'F9', t: 'Real-time & collaboration', s: 'Live generation · accompaniment' },
+        { code: 'F9', t: 'Agentic production', s: 'DAW projects · tools · workflows' },
+        { code: 'F10', t: 'Real-time & collaboration', s: 'Live generation · accompaniment' },
       ] },
     ] },
     { label: 'Evidence', cols: 4, boxes: [
@@ -44,19 +45,20 @@ Music generation is the **flagship**, launched first. It is not the parent categ
   ]}
 />
 
-## The nine families
+## The ten families
 
 | Area | Code | Family | Examples |
 | --- | --- | --- | --- |
-| **Create** | F1 | [Music & symbolic composition](/spec/music-generation) | Full songs, instrumentals, MIDI, scores |
-| | F2 | [Voice & vocal generation](/spec/voice) | Singing synthesis, a cappella, voice conversion |
-| | F3 | [Sound generation](/spec/sound) | Samples, instruments, loops, effects |
-| **Manipulate** | F4 | [Source separation](/spec/separation) | Demixing, stems, target extraction |
-| | F5 | [Music editing](/spec/editing) | Remixing, continuation, inpainting, transformation |
-| | F6 | [Audio production](/spec/production) | Mixing, mastering, effects, restoration |
-| **Understand** | F7 | [Music understanding](/spec/understanding) | Transcription, classification, musical reasoning |
-| **Interact** | F8 | [Agentic music production](/spec/agentic) | DAW projects, tool use, creative workflows |
-| | F9 | [Real-time music & collaboration](/spec/realtime) | Live generation, accompaniment, interaction |
+| **Create** | F1 | [Music generation](/spec/music-generation) | Full songs, instrumentals, vocal performances |
+| | F2 | [Symbolic composition](/spec/composition) | Melodies, harmony, MIDI, scores, orchestration |
+| | F3 | [Voice & vocal generation](/spec/voice) | Singing synthesis, a cappella, voice conversion |
+| | F4 | [Sound generation](/spec/sound) | Samples, instruments, loops, effects |
+| **Manipulate** | F5 | [Source separation](/spec/separation) | Demixing, stems, target extraction |
+| | F6 | [Music editing](/spec/editing) | Remixing, continuation, inpainting, transformation |
+| | F7 | [Audio production](/spec/production) | Mixing, mastering, effects, restoration |
+| **Understand** | F8 | [Music understanding](/spec/understanding) | Transcription, classification, musical reasoning |
+| **Interact** | F9 | [Agentic music production](/spec/agentic) | DAW projects, tool use, creative workflows |
+| | F10 | [Real-time music & collaboration](/spec/realtime) | Live generation, accompaniment, interaction |
 
 [Human–AI collaboration studies](/spec/collaboration) can run across any family.
 
@@ -86,14 +88,15 @@ Some lines between families are not obvious. These are the deliberate ones:
 
 | Question | Decision | Reason |
 | --- | --- | --- |
-| Why is voice not part of F1? | Standalone vocals are F2; vocals inside a generated song are F1 component evaluation | The mix hides pitch, pronunciation and timbre problems, and voice carries its own consent risks |
-| Why is sound generation not part of F1? | Samples, one-shots and loops are F3 | Precise specifications allow objective checks, and the human question is usefulness, not liking a song |
-| Editing or production? | New musical content on given audio is F5; improving the sound without changing the music is F6 | Editing is judged on change versus preservation; production on fidelity and loudness-matched preference |
-| Generation or agentic? | A rendered file is F1; an editable project built through tools is F8 | Agentic results depend on the whole stack and must be reproducible in a fixed environment |
-| Offline or real-time? | Anything with a live latency budget is F9 | An excellent offline render can still fail on stage |
+| Why is symbolic composition not part of F1? | Notation as output is F2; rendering a supplied score to audio stays in F1 | Notation can be checked exactly and judged apart from sound quality, and its entrants (language models, score models) are mostly different systems |
+| Why is voice not part of F1? | Standalone vocals are F3; vocals inside a generated song are F1 component evaluation | The mix hides pitch, pronunciation and timbre problems, and voice carries its own consent risks |
+| Why is sound generation not part of F1? | Samples, one-shots and loops are F4 | Precise specifications allow objective checks, and the human question is usefulness, not liking a song |
+| Editing or production? | New musical content on given audio is F6; improving the sound without changing the music is F7 | Editing is judged on change versus preservation; production on fidelity and loudness-matched preference |
+| Generation or agentic? | A rendered file is F1; an editable project built through tools is F9 | Agentic results depend on the whole stack and must be reproducible in a fixed environment |
+| Offline or real-time? | Anything with a live latency budget is F10 | An excellent offline render can still fail on stage |
 | Is collaboration a family? | No, it is a [study design](/spec/collaboration) that runs across families | It measures people working with a system, not the system alone |
 
-Each family chapter opens with a *Why this family* section that explains its purpose in more detail.
+Each family chapter opens by explaining its purpose in more detail.
 
 ## Four sources of evidence
 
