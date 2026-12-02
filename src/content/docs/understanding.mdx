@@ -11,6 +11,14 @@ import Modality from '../../components/fig/Modality.astro';
 
 Evaluates how well systems **interpret existing music**. Understanding models may later serve as judges for other families, but only after [independent calibration](/spec/evaluators).
 
+## Why this family
+
+Every other family needs to know what is in the music: tempo, key, chords, structure, lyrics. Understanding is the capability beneath all of them. It is also a product in its own right, used for transcription, tagging, recommendation, search, education and musicology.
+
+It is separate because its output is **information, not audio**, and most tasks have a reference answer, so results can be scored precisely and cheaply at scale. It also faces a new question. General multimodal models now claim to "listen" to music. MIB tests whether they actually perceive the audio or reason from text and metadata, by separating knowledge, symbolic reasoning and auditory perception.
+
+Finally, understanding models are candidates to become automated judges in other families. That makes this family a gate: a model serves as an evaluator only after its accuracy is measured here and [calibrated](/spec/evaluators) against human listeners.
+
 ## Task tracks
 
 | Track | Task | Metric |

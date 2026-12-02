@@ -11,6 +11,14 @@ import EditQuadrant from '../../components/fig/EditQuadrant.astro';
 
 Tests systems on **existing audio** with controlled inputs and explicit edit requests. Two things are measured independently: **did the requested change happen**, and **was everything else preserved**.
 
+## Why this family
+
+Generating from nothing and changing something that already exists are different jobs. A producer who likes 90% of a track wants the other 10% changed without anything else moving. Editing tools (inpainting, continuation, remixing, style transfer) are increasingly how people actually use generative models. They fail in a way generation benchmarks cannot see: they change too much, or too little.
+
+That is why editing has its own family and a **two-axis evaluation**: did the requested change happen, and was everything else preserved? A system that quietly regenerates the whole track scores high on change and low on preservation, which is not a precise edit.
+
+Editing sits between generation and production. Unlike [audio production](/spec/production), it creates new musical content. Unlike [F1](/spec/music-generation), it works on given material. Every system receives the same source audio and the same edit request.
+
 ## Task tracks
 
 | Track | Example |

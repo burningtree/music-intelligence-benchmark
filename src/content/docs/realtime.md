@@ -9,6 +9,14 @@ phase: Phase 4
 
 Evaluates systems that respond **continuously** to a performer or to changing controls. A system that renders a great song offline may still fail live latency, timing or continuity requirements.
 
+## Why this family
+
+Music is performed, not only rendered. Live accompaniment, jamming, interactive instruments and streaming generation need a system that responds within milliseconds to a person who is responding to it in turn. Latency, timing and continuity become pass-or-fail conditions, not refinements.
+
+Offline benchmarks cannot capture this. A model that takes thirty seconds to render a beautiful track is useless on stage. This family therefore measures timing under declared hardware and buffer settings, and it asks **performers**, not only listeners, whether the system was a good musical partner.
+
+It is the youngest area, with few systems and no established benchmarks, which is why it comes in Phase 4. Defining the tasks now gives early systems a clear target and keeps live use in view while the rest of the suite is built.
+
 ## Task tracks
 
 | Task | Evidence |

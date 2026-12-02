@@ -11,6 +11,18 @@ import Flow from '../../components/fig/Flow.astro';
 
 Uses recordings with **known source stems** to measure separation objectively, alongside blind listening by producers and remixers. Demixing here means source separation, not extracting channels from a container file.
 
+## Why this family
+
+Source separation is the most mature corner of music AI. It has public datasets with real stems, long-standing metrics such as SDR, and community challenges such as MUSDB18 and the Sound Demixing Challenge. It is also used every day for karaoke, remixing, sampling and restoration, as a preprocessing step for transcription, and as a component inside other music AI systems.
+
+It earns its own family because **it has ground truth**. The original stems exist, so systems can be compared objectively against them, which generation never allows. MIB adds what existing leaderboards lack:
+- commercial tools tested on the same material;
+- stem sets beyond the classic four;
+- listening tests by producers, because metrics alone miss audible artefacts;
+- efficiency measurements.
+
+Separation also anchors the rest of the suite. Separated stems feed [component evaluation](/spec/music-generation) in F1 and analysis in [F7](/spec/understanding), so a trustworthy separation benchmark makes other measurements more trustworthy too.
+
 <Flow
   title="How a separation test works"
   rows={[

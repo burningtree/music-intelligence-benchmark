@@ -9,6 +9,20 @@ phase: Phase 4
 
 Evaluates AI that **operates tools and creates editable musical projects**. Entrants may be a model plus agent harness, a DAW copilot or a scripted workflow. The environment is fixed and the complete stack is disclosed.
 
+## Why this family
+
+Musicians do not work with audio files alone. They work in DAWs, with tracks, instruments, plugins, automation and many revisions. A rendered WAV cannot be reopened and changed; a project can. Language-model agents can now operate software through tool calls and MCP, so the question shifts from *can it make a song?* to *can it do the work inside my project?*
+
+This family evaluates the **process and the artefact together**:
+- Did the agent use its tools correctly?
+- Did it recover from errors?
+- Did it leave a valid project that a person can open and continue?
+- Did it change only what was asked?
+
+None of this is visible in an audio-only benchmark.
+
+It is separate because the system under test is a whole stack: model, harness, tools and environment. Results depend on all of it. MIB fixes the environment and requires the full stack to be disclosed, so results can be reproduced and compared.
+
 ## Task tracks
 
 | Task | Deliverable |
