@@ -10,7 +10,9 @@ type Box = {
   style?: 'hl' | 'ink'; // highlighted or inverted box
   span?: number; // columns to span
 };
-type Row = { label?: string; cols?: number; boxes: Box[] };
+type Group = { label: string; tone?: Box['tone']; boxes: Box[] };
+// A row has either plain boxes, or groups (e.g. capability areas) that each stack their boxes.
+type Row = { label?: string; cols?: number; boxes?: Box[]; groups?: Group[] };
 
 interface Props {
   title?: string;
@@ -35,23 +37,45 @@ const { title, badge, caption, rows } = Astro.props;
           )}
           <div>
             {row.label && <p class="flow-label">{row.label}</p>}
-            <div
-              class="flow-row"
-              style={`grid-template-columns: repeat(${row.cols ?? Math.min(row.boxes.length, 4)}, minmax(0, 1fr))`}
-            >
-              {row.boxes.map((b) => (
-                <div
-                  class:list={['flow-box', b.tone && `tone-${b.tone}`, b.style]}
-                  style={b.span ? `grid-column: span ${b.span}` : undefined}
-                >
-                  <span class="flow-t">
-                    {b.code && <span class="flow-code">{b.code}</span>}
-                    {b.t}
-                  </span>
-                  {b.s && <span class="flow-s">{b.s}</span>}
-                </div>
-              ))}
-            </div>
+            {row.groups ? (
+              <div class="flow-groups" style={`--n: ${row.groups.length}`}>
+                {row.groups.map((g) => (
+                  <div class:list={['flow-group', g.tone && `tone-${g.tone}`]}>
+                    <p class="flow-group-label">
+                      {g.label}
+                      <span>{g.boxes.length}</span>
+                    </p>
+                    {g.boxes.map((b) => (
+                      <div class:list={['flow-box', 'tone-' + (b.tone ?? g.tone)]}>
+                        <span class="flow-t">
+                          {b.code && <span class="flow-code">{b.code}</span>}
+                          {b.t}
+                        </span>
+                        {b.s && <span class="flow-s">{b.s}</span>}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                class="flow-row"
+                style={`grid-template-columns: repeat(${row.cols ?? Math.min(row.boxes!.length, 4)}, minmax(0, 1fr))`}
+              >
+                {row.boxes!.map((b) => (
+                  <div
+                    class:list={['flow-box', b.tone && `tone-${b.tone}`, b.style]}
+                    style={b.span ? `grid-column: span ${b.span}` : undefined}
+                  >
+                    <span class="flow-t">
+                      {b.code && <span class="flow-code">{b.code}</span>}
+                      {b.t}
+                    </span>
+                    {b.s && <span class="flow-s">{b.s}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       ))

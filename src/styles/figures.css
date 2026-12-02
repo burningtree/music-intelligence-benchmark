@@ -135,6 +135,51 @@
   }
 }
 
+/* Flow rows grouped by area: one column per group, boxes stacked inside */
+.flow-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 10px;
+}
+.flow-group {
+  --c: var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+  min-width: 0;
+}
+.flow-group-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 2px 6px 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+.flow-group-label span {
+  color: var(--muted);
+}
+.flow-group .flow-box {
+  padding: 10px 12px;
+}
+@media (max-width: 860px) {
+  .flow-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .flow-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── Buttons used by prototypes ── */
 .proto-btn {
   font: inherit;

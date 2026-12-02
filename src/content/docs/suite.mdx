@@ -15,16 +15,24 @@ Music generation is the **flagship**, launched first. It is not the parent categ
   title="How the suite fits together"
   rows={[
     { boxes: [{ t: 'Music Intelligence Benchmark', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
-    { label: 'Nine benchmark families', cols: 3, boxes: [
-      { code: 'F1', t: 'Music & composition', s: 'Songs · instrumentals · MIDI · scores', tone: 'create' },
-      { code: 'F2', t: 'Voice & vocals', s: 'Singing · a cappella · conversion', tone: 'create' },
-      { code: 'F3', t: 'Sound generation', s: 'Samples · instruments · loops · SFX', tone: 'create' },
-      { code: 'F4', t: 'Source separation', s: 'Demixing · stems · extraction', tone: 'manipulate' },
-      { code: 'F5', t: 'Music editing', s: 'Remixing · continuation · transformation', tone: 'manipulate' },
-      { code: 'F6', t: 'Audio production', s: 'Mixing · mastering · restoration', tone: 'manipulate' },
-      { code: 'F7', t: 'Music understanding', s: 'Transcription · classification · reasoning', tone: 'understand' },
-      { code: 'F8', t: 'Agentic production', s: 'DAW projects · tools · workflows', tone: 'interact' },
-      { code: 'F9', t: 'Real-time & collaboration', s: 'Live generation · accompaniment', tone: 'interact' },
+    { label: 'Nine benchmark families in four areas', groups: [
+      { label: 'Create', tone: 'create', boxes: [
+        { code: 'F1', t: 'Music & composition', s: 'Songs · instrumentals · MIDI · scores' },
+        { code: 'F2', t: 'Voice & vocals', s: 'Singing · a cappella · conversion' },
+        { code: 'F3', t: 'Sound generation', s: 'Samples · instruments · loops · SFX' },
+      ] },
+      { label: 'Manipulate', tone: 'manipulate', boxes: [
+        { code: 'F4', t: 'Source separation', s: 'Demixing · stems · extraction' },
+        { code: 'F5', t: 'Music editing', s: 'Remixing · continuation · transformation' },
+        { code: 'F6', t: 'Audio production', s: 'Mixing · mastering · restoration' },
+      ] },
+      { label: 'Understand', tone: 'understand', boxes: [
+        { code: 'F7', t: 'Music understanding', s: 'Transcription · classification · reasoning' },
+      ] },
+      { label: 'Interact', tone: 'interact', boxes: [
+        { code: 'F8', t: 'Agentic production', s: 'DAW projects · tools · workflows' },
+        { code: 'F9', t: 'Real-time & collaboration', s: 'Live generation · accompaniment' },
+      ] },
     ] },
     { label: 'Evidence', cols: 4, boxes: [
       { t: 'Reference-based', s: 'Known targets · objective metrics' },
