@@ -1,0 +1,107 @@
+---
+import Docs from '../layouts/Docs.astro';
+import { getDocs, href } from '../lib/nav';
+
+const docs = await getDocs();
+const families = docs.filter((d) => d.data.part === 'families');
+const byId = Object.fromEntries(docs.map((d) => [d.id, d]));
+const link = (id: string) => href(byId[id]);
+
+const area: Record<string, string> = {
+  F1: 'Create',
+  F2: 'Create',
+  F3: 'Create',
+  F4: 'Manipulate',
+  F5: 'Manipulate',
+  F6: 'Manipulate',
+  F7: 'Understand',
+  F8: 'Interact',
+  F9: 'Interact',
+};
+
+const toc = [
+  { depth: 2, slug: 'where-to-start', text: 'Where to start' },
+  { depth: 2, slug: 'benchmark-families', text: 'Benchmark families' },
+  { depth: 2, slug: 'status', text: 'Status' },
+];
+---
+
+<Docs title="Music Intelligence Benchmark" current="" toc={toc}>
+  <header class="doc-head">
+    <h1>Music Intelligence Benchmark</h1>
+    <p class="lede">
+      A specification for an independent benchmark of music AI. It covers generation, editing,
+      separation, production, understanding, agents and real-time systems, and is evaluated with
+      reference data, blind listening tests and validated metrics.
+    </p>
+  </header>
+
+  <div class="prose">
+    <p>
+      The benchmark compares proprietary and open-weight systems on the same tasks under declared
+      conditions. Each task has its own leaderboard. There is no overall "best music AI" score,
+      because composing a song, separating stems and transcribing a melody are different skills.
+    </p>
+
+    <h2 id="where-to-start">Where to start</h2>
+    <ul>
+      <li>
+        <a href={link('introduction')}>Introduction</a>: what the benchmark measures and the rules
+        it follows.
+      </li>
+      <li>
+        <a href={link('suite')}>Suite overview</a>: how the nine families are organised and what
+        counts as one entry.
+      </li>
+      <li>
+        <a href={link('evaluation-framework')}>Evaluation framework</a>: which kind of evidence is
+        used for which claim.
+      </li>
+      <li>
+        <a href={link('music-generation')}>Music & symbolic composition</a>: the first family to
+        launch, and the most detailed chapter.
+      </li>
+      <li>
+        <a href={link('arena')}>Listening arena</a>: how blind A/B listening tests work.
+      </li>
+      <li>
+        <a href={link('roadmap')}>Roadmap</a>: what launches when.
+      </li>
+    </ul>
+
+    <h2 id="benchmark-families">Benchmark families</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Family</th>
+            <th>Area</th>
+            <th>Planned</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            families.map((f) => (
+              <tr>
+                <td class="mono">{f.data.code}</td>
+                <td>
+                  <a href={href(f)}>{f.data.title}</a>
+                </td>
+                <td>{area[f.data.code!]}</td>
+                <td>{f.data.phase}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="status">Status</h2>
+    <p>
+      This is a draft (v0.10, December 2026). Nothing has been measured yet. Model names, example
+      scores and interface sketches in these pages are illustrative. Feedback on the methodology is
+      welcome before the first pilot runs.
+    </p>
+  </div>
+</Docs>

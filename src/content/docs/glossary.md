@@ -1,0 +1,44 @@
+---
+title: Glossary
+description: Short definitions of terms used throughout the specification.
+part: appendix
+order: 50
+---
+
+**Anchor configuration**: A system kept fixed across benchmark versions so that ratings stay comparable over time.
+
+**Battle**: One blind pairwise comparison in the listening arena, with one primary question.
+
+**Both bad**: An arena response meaning neither output is acceptable. An absolute-quality signal, not a vote for either side.
+
+**Bradley–Terry model**: A statistical model that turns pairwise comparisons into ratings with uncertainty. MIB uses tie-aware variants, fitted per task.
+
+**Cannot judge**: An abstention, for example when audio fails to play or the listener lacks the context.
+
+**Completion rate**: The share of attempts that produced a usable output. Reported separately from quality.
+
+**Configuration**: A system plus its exact settings, budget and selection policy. The unit that is ranked.
+
+**Counterfactual prompt**: A prompt that changes exactly one musical parameter, used to test whether a model responds to it.
+
+**Development set / test set**: Public items for building and tuning; private, frozen items for official results.
+
+**Extracted stem**: A stem obtained by separating a finished mix, as opposed to a *native stem* generated directly.
+
+**Intended / observed genre**: Genres the brief asked for vs genres actually detected in the output.
+
+**Judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Judges are validated before use.
+
+**Modality gap**: The difference in accuracy between symbolic and audio versions of the same musical question.
+
+**MUSHRA**: A multi-stimulus listening test with a hidden reference and anchors (ITU-R BS.1534).
+
+**Observed revision**: A registry entry created when a commercial endpoint's behaviour changes without a disclosed version change.
+
+**Publication gate**: Predeclared conditions (connectivity, coverage, precision) a ranking must meet before it is shown.
+
+**SDR / SI-SDR**: Signal-to-distortion ratio metrics for source separation.
+
+**Sentinel prompt**: A fixed prompt run on a schedule to detect silent model updates.
+
+**XP**: Experience points earned by contributors. A record of participation that never affects vote weight.

@@ -1,0 +1,113 @@
+---
+import Base from './Base.astro';
+import { getNav, href, url, AREA } from '../lib/nav';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** id of the current doc, or '' for the home page */
+  current: string;
+  toc?: { depth: number; slug: string; text: string }[];
+  crumbs?: string[];
+}
+const { title, description, current, toc = [], crumbs = [] } = Astro.props;
+const nav = await getNav();
+---
+
+<Base title={title} description={description}>
+  <div class="doc-shell">
+    <aside class="sidebar" aria-label="Documentation">
+      <details class="sidebar-mobile">
+        <summary>Menu</summary>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <ul>
+              <li>
+                <a href={url('/')} aria-current={current === '' ? 'page' : undefined}>Home</a>
+              </li>
+            </ul>
+          </div>
+          {
+            nav.map((p) => (
+              <div class="nav-group">
+                <p class="nav-part">{p.label}</p>
+                <ul>
+                  {p.docs.map((d) => (
+                    <li>
+                      <a href={href(d)} aria-current={d.id === current ? 'page' : undefined}>
+                        {d.data.code && (
+                          <span class:list={['code', AREA[d.data.code]]}>{d.data.code}</span>
+                        )}
+                        <span>{d.data.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </nav>
+      </details>
+    </aside>
+
+    <article class="doc">
+      {
+        crumbs.length > 0 && (
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href={url('/')}>Docs</a>
+            {crumbs.map((c) => (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>{c}</span>
+              </>
+            ))}
+          </nav>
+        )
+      }
+      <slot />
+    </article>
+
+    <aside class="toc" aria-label="On this page">
+      {
+        toc.length > 0 && (
+          <div class="toc-inner">
+            <p class="toc-title">On this page</p>
+            <ul>
+              {toc.map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </div>
+
+  <script is:inline>
+    const d = document.querySelector('.sidebar-mobile');
+    const mq = matchMedia('(min-width: 1024px)');
+    const sync = () => d && (d.open = mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    // Keep the current page visible in a long sidebar without moving the window.
+    const cur = document.querySelector('.sidebar-nav [aria-current="page"]');
+    const sb = document.querySelector('.sidebar');
+    if (cur && sb && mq.matches) sb.scrollTop = Math.max(0, cur.offsetTop - sb.clientHeight / 2);
+
+    const links = [...document.querySelectorAll('.toc a')];
+    const targets = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            links.forEach((a) => a.classList.toggle('active', a.hash === '#' + e.target.id));
+          }
+        });
+      },
+      { rootMargin: '0px 0px -75% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  </script>
+</Base>

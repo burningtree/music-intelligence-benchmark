@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+import { getDocs, href, PARTS, AREA, type Doc } from '../../lib/nav';
+
+export async function getStaticPaths() {
+  const docs = await getDocs();
+  return docs.map((doc, i) => ({
+    params: { slug: doc.id },
+    props: { doc, prev: docs[i - 1], next: docs[i + 1] },
+  }));
+}
+
+interface Props {
+  doc: Doc;
+  prev?: Doc;
+  next?: Doc;
+}
+const { doc, prev, next } = Astro.props;
+const { Content, headings } = await render(doc);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const part = PARTS.find((p) => p.id === doc.data.part)!;
+---
+
+<Docs
+  title={`${doc.data.title} · Music Intelligence Benchmark`}
+  description={doc.data.description}
+  current={doc.id}
+  toc={toc}
+  crumbs={[part.label]}
+>
+  <header class="doc-head">
+    <h1>{doc.data.title}</h1>
+    <p class="lede">{doc.data.description}</p>
+    {
+      (doc.data.code || doc.data.phase) && (
+        <dl class="meta">
+          {doc.data.code && (
+            <div>
+              <dt class="sr-only">Family</dt>
+              <dd class:list={['chip', AREA[doc.data.code]]}>{doc.data.code}</dd>
+            </div>
+          )}
+          {doc.data.phase && (
+            <div>
+              <dt class="sr-only">Planned</dt>
+              <dd class="chip phase">{doc.data.phase}</dd>
+            </div>
+          )}
+        </dl>
+      )
+    }
+  </header>
+  <div class="prose">
+    <Content />
+  </div>
+  <nav class="pager" aria-label="Previous and next">
+    {
+      prev ? (
+        <a class="prev" href={href(prev)}>
+          <span class="pager-label">Previous</span>
+          <span>{prev.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a class="next" href={href(next)}>
+          <span class="pager-label">Next</span>
+          <span>{next.data.title}</span>
+        </a>
+      )
+    }
+  </nav>
+</Docs>

@@ -1,0 +1,43 @@
+---
+title: Human references & disagreement
+description: Human musicians as reference strata, and how MIB reports the fact that listeners legitimately disagree.
+part: human
+order: 33
+phase: Phase 1 pilot
+---
+
+## Human musicians as reference points
+
+Consented human-made work is created under **comparable briefs, time limits, tools and output requirements**, then evaluated blind with the same playback and questions as AI outputs. Human references are **several strata**, not one universal "human level".
+
+| Reference group | Protocol |
+| --- | --- |
+| Professional musicians / producers | Several creators per task stratum; tools and time budget declared |
+| Experienced amateurs | Same briefs, constraints and blind evaluation; experience recorded |
+| Beginners | Comparable tasks; experience and training reported |
+| Conventional algorithmic baseline | Versioned non-AI system with defined inputs and resources |
+
+- Recruit across genres and experience levels; compensate musicians fairly where possible.
+- Obtain permission for anonymous listening and redistribution.
+- Report fixed-time and unrestricted workflows separately.
+- Document provenance, including whether any AI tools were used. Authorship is never inferred from sound.
+
+On leaderboards, human strata appear as **reference bands** with uncertainty, on the same task-specific scale as AI systems.
+
+## Listener disagreement
+
+Preference is not a universal musical truth. A **polarising** system, loved by some and disliked by others, may be exactly right for a niche audience, while a **broad-appeal** system may be nobody's favourite.
+
+MIB therefore reports:
+
+- the full distribution of ratings, not only the mean;
+- dispersion and the share of high and low ratings;
+- differences between specialist and general cohorts;
+- uncertainty for every slice.
+
+> [!EXAMPLE] Same average, different audiences
+> System A collects mostly 3s and 4s. System B collects many 1s and many 5s. Their means can be identical; their audiences are not. Both distributions are published.
+
+Repeated blinded comparisons measure each listener's consistency, but legitimate individual differences are never penalised and agreement with majority taste is never rewarded.
+
+Geographic, cultural and language differences are reported only from consented data with sufficient samples. Sensitive traits are never inferred. Cohorts are voluntary, and their selection limits are stated.

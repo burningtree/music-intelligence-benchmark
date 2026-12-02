@@ -1,0 +1,45 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export type Doc = CollectionEntry<'docs'>;
+
+export const PARTS = [
+  { id: 'overview', label: 'Overview', num: 'I' },
+  { id: 'method', label: 'Shared methodology', num: 'II' },
+  { id: 'families', label: 'Benchmark families', num: 'III' },
+  { id: 'human', label: 'Human evaluation', num: 'IV' },
+  { id: 'delivery', label: 'Results & delivery', num: 'V' },
+  { id: 'appendix', label: 'Appendix', num: 'A' },
+] as const;
+
+/** Capability area of each family code, used for colour coding. */
+export const AREA: Record<string, 'create' | 'manipulate' | 'understand' | 'interact'> = {
+  F1: 'create',
+  F2: 'create',
+  F3: 'create',
+  F4: 'manipulate',
+  F5: 'manipulate',
+  F6: 'manipulate',
+  F7: 'understand',
+  F8: 'interact',
+  F9: 'interact',
+};
+
+/** Site base path without trailing slash, e.g. '/music-intelligence-benchmark'. */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+/** Prefix an absolute site path with the base path. */
+export const url = (path: string) => BASE + path;
+
+export const href = (doc: Doc) => url(`/spec/${doc.id}`);
+
+export async function getDocs() {
+  const docs = await getCollection('docs');
+  return docs.sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getNav() {
+  const docs = await getDocs();
+  return PARTS.map((p) => ({ ...p, docs: docs.filter((d) => d.data.part === p.id) })).filter(
+    (p) => p.docs.length,
+  );
+}

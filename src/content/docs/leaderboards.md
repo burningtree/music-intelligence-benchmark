@@ -1,0 +1,61 @@
+---
+title: Leaderboards & progress
+description: How results are published (family, then task, then metric) and how progress is tracked over time without false continuity.
+part: delivery
+order: 40
+---
+
+There is no global ranking of music AI. Results are navigated **family → task → metric**, and one system can hold many independent results.
+
+## Navigation
+
+| Family | Example result views |
+| --- | --- |
+| Music & composition | Full-song, instrumental, vocal and integration preference; controllability; diversity; originality |
+| Voice | Singing preference, score fidelity, conversion |
+| Sound | Usability, adherence, fidelity |
+| Separation | SDR, leakage, preference |
+| Editing | Change accuracy vs preservation |
+| Production | Quality, target adherence |
+| Understanding | Accuracy by task and by input modality |
+| Agentic | Task completion, editability, preference |
+| Real-time | Latency, responsiveness, musical quality |
+
+Cross-cutting views: evaluator validation and the AI judge leaderboard, human reference bands, robustness, collaboration studies and the practical accessibility profile.
+
+## What every result row shows
+
+- Rank **with ties shown** where intervals overlap
+- System, configuration and weights availability
+- Score with 95% interval
+- Listeners, prompts, outputs, valid votes
+- Completion rate (separately from quality)
+- Benchmark version and test date
+- Links to methodology, generation parameters and permitted audio samples
+
+**Filters:** access type, intended genres and fusion, listener cohort, language, vocal style, native vs extracted audio, configuration, release date, generation mode and inference budget. Unavailable or unsupported results are shown explicitly, not left blank.
+
+## Separation rules
+
+- Standalone vocal rankings (F2) are separate from vocal-stem preference in F1.
+- Score renderers rank against score renderers; conversion systems on conversion tasks.
+- Understanding results are split by modality: knowledge, symbolic, native audio, tool-assisted, cross-modal.
+- AI-judge preferences are **never** merged into the human arena rating.
+- Accessibility is a profile beside quality, never part of it.
+
+## Historical progress
+
+Tracking progress over time is one of the project's most important long-term outputs:
+
+- the **gap between proprietary and open-weight frontiers**,
+- quality improvement between model generations,
+- falling inference costs,
+- growth in human creative control,
+- generalist vs specialist progress on matched perception tasks,
+- tool-assisted gains under fixed tool budgets,
+- judge agreement on stable anchor sets.
+
+> [!WARNING] Comparing across versions
+> A frontier gap is meaningful only on a common scale, with a fixed task distribution and shared anchor systems. Anchors are retested after benchmark version changes. Separation SDR, transcription accuracy and song preference are never combined into one curve, and none of these is presented as a general intelligence score.
+
+Where equivalent protocols exist, human reference bands are plotted alongside the proprietary and open-weight frontiers.
