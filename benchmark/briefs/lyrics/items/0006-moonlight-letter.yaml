@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Mandarin: tones and diction in a ballad that grows from piano to strings.
+id: lyrics-0006
+title: 月光信 (Moonlight Letter)
+prompt: >-
+  Can you make this a classic Mandopop ballad? Think piano on its own at the
+  start, strings coming in for the second chorus, and a clear male voice that
+  gets bigger and more emotional toward the end. Slow and very heartfelt.
+prompt_style: conversational
+lyrics: |
+  [verse]
+  窗外的月光 照在旧书桌
+  你写的信 还放在角落
+  那些年 我们说好的承诺
+  像风一样 轻轻地走过
+
+  [chorus]
+  如果月光 能替我说
+  我还在等 你回来的时刻
+  每一个夜 每一首歌
+  都是我 没寄出的寂寞
+
+  [verse]
+  城市的灯 一盏一盏亮
+  人来人往 没有你的方向
+  我学会了 一个人去远方
+  却忘不了 你笑的模样
+
+  [chorus]
+  如果月光 能替我说
+  我还在等 你回来的时刻
+  每一个夜 每一首歌
+  都是我 没寄出的寂寞
+
+  [bridge]
+  就算时间 带走一切
+  我也会 记得这一夜
+
+  [chorus]
+  如果月光 能替我说
+  我还在等 你回来的时刻
+  每一个夜 每一首歌
+  都是我 没寄出的寂寞
+vocals: required
+language: zh
+genres: [pop]
+constraints:
+  dynamics: piano alone at first, strings from the second chorus, building to the end
+difficulty: intermediate
+focus: [Mandarin pronunciation and tones, ballad dynamics, string arrangement]
+license: CC-BY-4.0
+author: mib-editors

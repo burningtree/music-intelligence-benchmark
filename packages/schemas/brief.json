@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/brief.json",
+  "title": "Brief",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-[0-9]{4}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_style": {
+      "enum": [
+        "descriptive",
+        "tag-based",
+        "instructional",
+        "technical",
+        "narrative",
+        "emotional",
+        "structural",
+        "conversational",
+        "minimal",
+        "conceptual"
+      ],
+      "description": "How the prompt is phrased, varied across a pool so no prompting convention is favoured. Independent of musical difficulty."
+    },
+    "lyrics": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vocals": {
+      "enum": [
+        "required",
+        "none",
+        "optional"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+      },
+      "minItems": 1
+    },
+    "constraints": {
+      "type": "object"
+    },
+    "difficulty": {
+      "enum": [
+        "baseline",
+        "intermediate",
+        "advanced"
+      ],
+      "description": "Editorial estimate of how hard the brief is, not a measured result."
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What the brief is designed to expose (editorial; never shown to systems or voters)."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+      }
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where an imported brief came from.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "id": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "prompt",
+    "vocals",
+    "genres",
+    "license"
+  ]
+}

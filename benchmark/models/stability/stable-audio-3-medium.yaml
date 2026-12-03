@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: stability/stable-audio-3-medium
+vendor: stability
+name: Stable Audio 3 Medium
+weights: open
+url: https://github.com/Stability-AI/stable-audio-3
+licence: Stability AI Community License
+description: >-
+  A 1.4B text-to-audio diffusion transformer for music, with the SAME-L
+  autoencoder decoding to 44.1 kHz stereo. It is made for instrumental music:
+  it does not write lyrics or sing intelligible vocals. It cannot choose a
+  length or an ending; every piece is generated at a requested length.
+links:
+  - { label: Technical report, url: https://arxiv.org/abs/2605.17991 }

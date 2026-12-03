@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/task.json",
+  "title": "Task contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^F[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "protocol": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+@v[0-9]+$",
+          "description": "brief pool @ release"
+        },
+        "supplied": {
+          "description": "Brief fields the systems receive. Nothing else from the brief is passed to a model or shown to voters as part of the request. Lyrics supplied makes it lyrics-to-song; without them the system writes its own.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "prompt",
+              "lyrics",
+              "title",
+              "language",
+              "vocals",
+              "genres",
+              "duration_s"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "brief",
+        "supplied"
+      ]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "requested_duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The length, in seconds, asked of systems that cannot choose their own (duration: requested). Systems that choose their own get no length."
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loudness_lufs": {
+          "type": "number",
+          "maximum": 0
+        },
+        "peak_dbfs": {
+          "type": "number",
+          "maximum": 0
+        },
+        "excerpt": {
+          "enum": [
+            "full_song",
+            "fixed_window"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "family",
+    "title",
+    "capability",
+    "protocol",
+    "inputs"
+  ]
+}

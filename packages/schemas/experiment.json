@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/experiment.json",
+  "title": "Experiment",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "closed"
+      ]
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+      }
+    },
+    "outputs_per_brief": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "takes_by_system": {
+      "type": "object",
+      "description": "Takes per brief for particular systems, overriding outputs_per_brief (e.g. a system whose published outputs have one take per brief)",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "selection": {
+      "enum": [
+        "all",
+        "first"
+      ]
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "task",
+    "status",
+    "systems",
+    "outputs_per_brief"
+  ]
+}

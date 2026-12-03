@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: tencent/songgeneration
+vendor: tencent
+name: SongGeneration (LeVo)
+weights: open
+url: https://github.com/tencent-ailab/SongGeneration
+description: >-
+  Tencent AI Lab's open-weight song generation model (LeVo), which makes
+  full songs with vocals and accompaniment.

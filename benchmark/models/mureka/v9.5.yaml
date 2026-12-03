@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: mureka/v9.5
+vendor: mureka
+name: Mureka V9.5
+weights: closed
+url: https://www.mureka.ai
+description: >-
+  Mureka's V9.5 song model, available in the Mureka web app and API.

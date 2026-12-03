@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: minimax
+name: MiniMax
+url: https://www.minimax.io
+description: >-
+  Builds foundation models across text, speech, video and music. Its music
+  models are offered through the MiniMax API, and Music 3 is also released
+  with open weights.

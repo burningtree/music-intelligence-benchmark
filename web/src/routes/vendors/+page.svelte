@@ -1,0 +1,59 @@
+<script lang="ts">
+	let { data } = $props();
+</script>
+
+<svelte:head><title>Vendors · MIB</title></svelte:head>
+
+<div class="wrap page">
+	<p class="eyebrow">Vendors</p>
+	<h1>Who makes the models</h1>
+	<p class="lede">The companies, labs and communities whose models MIB rates. Each has a page with its models and their variants.</p>
+
+	<div class="vendors">
+		{#each data.vendors as v (v.id)}
+			<a class="vendor card" href="/vendors/{v.id}">
+				<h3>{v.name}</h3>
+				{#if v.meta.description}<p class="desc">{v.meta.description}</p>{/if}
+				<p class="foot">{v.models} {v.models === 1 ? 'model' : 'models'}</p>
+			</a>
+		{/each}
+	</div>
+</div>
+
+<style>
+	.page {
+		padding-top: 40px;
+	}
+	.vendors {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 14px;
+		margin-top: 24px;
+	}
+	.vendor {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+	}
+	.vendor:hover {
+		border-color: var(--ink-2);
+	}
+	h3 {
+		margin: 0;
+	}
+	.desc {
+		color: var(--ink-2);
+		margin: 8px 0 0;
+		font-size: 0.92rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.foot {
+		margin: 10px 0 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+</style>

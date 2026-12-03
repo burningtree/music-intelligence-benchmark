@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ace-studio/ace-step-1.5-turbo
+vendor: ace-studio
+name: ACE-Step 1.5 Turbo
+weights: open
+url: https://github.com/ACE-Music/ACE-Step-1.5
+licence: Apache-2.0
+description: >-
+  An open-weight music foundation model built from two parts: a language model
+  that plans the song (it can write the caption and lyrics from a short
+  description and lays out the structure) and a diffusion transformer that
+  renders the audio. Turbo is the distilled diffusion transformer that needs
+  only 8 steps. It sings in 50+ languages, makes songs from 10 seconds to 10
+  minutes and chooses their length itself. Its variants pair the turbo
+  renderer with planners of different sizes (0.6B, 1.7B, 4B).
+links:
+  - { label: Model on Hugging Face, url: https://huggingface.co/ACE-Step }

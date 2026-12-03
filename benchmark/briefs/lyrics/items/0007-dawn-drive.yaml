@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Japanese city pop with exact tempo and key, and a solo in a set place.
+id: lyrics-0007
+title: 夜明けのドライブ (Dawn Drive)
+prompt: >-
+  City pop, 112 BPM, E-flat major. Syncopated slap bass, clean funk guitar
+  cutting, Rhodes, lush synth pads and synth brass, tight drums. Bright female
+  lead vocal. 1980s Japanese production with modern clarity. Alto saxophone solo
+  after the second chorus, then the final chorus.
+prompt_style: technical
+lyrics: |
+  [verse]
+  眠らない街を 抜け出して
+  ふたりだけの 海へ向かう
+  ラジオから 流れるメロディー
+  窓をあけて 風を感じて
+
+  [chorus]
+  夜明けのドライブ 君と走る
+  光る海が 待っている
+  このままずっと 止まらないで
+  夢の続きへ 連れて行って
+
+  [verse]
+  信号が 青に変わるたび
+  少しずつ 近づく未来
+  言葉より 君の横顔が
+  すべてを 教えてくれる
+
+  [chorus]
+  夜明けのドライブ 君と走る
+  光る海が 待っている
+  このままずっと 止まらないで
+  夢の続きへ 連れて行って
+
+  [chorus]
+  夜明けのドライブ 君と走る
+  光る海が 待っている
+  このままずっと 止まらないで
+  夢の続きへ 連れて行って
+vocals: required
+language: ja
+genres: [city-pop]
+constraints:
+  tempo_bpm: 112
+  key: E-flat major
+  structure: saxophone solo after the second chorus, before the final chorus
+difficulty: intermediate
+focus: [tempo and key adherence, era-specific production, Japanese diction]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: minimax/music-3.0
+vendor: minimax
+name: MiniMax Music 3.0 (API)
+weights: closed
+url: https://www.minimax.io
+description: >-
+  MiniMax's Music 3.0 as offered through the MiniMax API.

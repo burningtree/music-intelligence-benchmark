@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Spanish reggaeton with two voices: dembow groove and who sings which part.
+id: lyrics-0009
+title: Bailando en la Azotea
+prompt: >-
+  It's the last night of summer on a rooftop above the city. The song is a
+  romantic reggaeton on a dembow beat around 95 BPM, with a soft nylon-string
+  guitar figure and warm synth bass. A man sings the verses smoothly, and a
+  woman joins him to sing the choruses together.
+prompt_style: narrative
+lyrics: |
+  [verse]
+  La ciudad se apaga y tú subes a la azotea
+  Con la luna encima y la música que suena
+  Me miras despacio, me dices ven acá
+  Esta noche es nuestra, nadie más está
+
+  [chorus]
+  Bailando en la azotea
+  Bajo las estrellas, tú y yo
+  Que el verano no se vaya
+  Que no termine esta canción
+
+  [verse]
+  Mañana es septiembre y todo va a cambiar
+  Pero en este momento no quiero pensar
+  Mi mano en tu cintura, el ritmo nos lleva
+  Que se quede quieta la noche entera
+
+  [chorus]
+  Bailando en la azotea
+  Bajo las estrellas, tú y yo
+  Que el verano no se vaya
+  Que no termine esta canción
+vocals: required
+language: es
+genres: [reggaet-n]
+constraints:
+  tempo_bpm: 95
+  vocal_style: male verses, male and female voices together in the chorus
+difficulty: intermediate
+focus: [dembow groove, Spanish diction, two voices]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Odd meter against a 4/4 chorus, two vocal techniques, a solo in a set place.
+id: songs-0005
+title: The Weight of Silence
+prompt: >-
+  Progressive metal, sung in English, about obedience versus freedom. Verses in 7/8
+  with heavy distorted guitars, intricate bass and acoustic drums, sung with
+  controlled harsh vocals. Each chorus switches to 4/4 and opens up into clean,
+  melodic singing. After the second chorus, an expressive guitar solo leads into the
+  final chorus.
+prompt_style: structural
+vocals: required
+language: en
+genres: [progressive-metal]
+constraints:
+  meter: verses 7/8, chorus 4/4
+  vocal_style: harsh verses, clean choruses
+  structure: guitar solo after the second chorus, before the final chorus
+difficulty: advanced
+focus: [meter changes, vocal techniques, instrumental complexity]
+license: CC-BY-4.0
+author: mib-editors

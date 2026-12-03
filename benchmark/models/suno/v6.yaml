@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: suno/v6
+vendor: suno
+name: Suno v6
+weights: closed
+url: https://suno.com
+description: >-
+  Suno's v6 song model. From a short description it writes the lyrics,
+  chooses the style and sings the whole song (simple mode); with lyrics and a
+  style it performs those words (custom mode). Each generation returns two
+  songs, and the model decides their length and ending.

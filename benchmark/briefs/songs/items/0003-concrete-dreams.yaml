@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Language, rhyme and rhythm have to work together.
+id: songs-0003
+title: Concrete Dreams
+prompt: >-
+  underground hip-hop, boom bap, 92 BPM, English rap, intricate internal rhymes,
+  varied flows, clear diction, dusty drums, deep bass, fragmented jazz piano, short
+  spoken hook, no sung chorus, theme: finding yourself in a city that turns everyone
+  into numbers
+prompt_style: tag-based
+vocals: required
+language: en
+genres: [boom-bap]
+constraints:
+  tempo_bpm: 92
+  vocal_style: rap
+  negative: [sung chorus]
+difficulty: intermediate
+focus: [lyrics, rhythmic flow, articulation]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,303 @@
+// Load and validate the declarative benchmark (benchmark/**/*.yaml).
+//
+// YAML files are the source of truth. Every file is checked against its JSON
+// Schema in packages/schemas, then cross-references are checked (families,
+// protocols, systems, genres, brief releases).
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import YAML from 'yaml';
+import { rel, repoRoot } from './env.ts';
+
+export type Data = Record<string, any> & { _path: string };
+
+export interface Brief {
+	id: string;
+	data: Data;
+	path: string;
+	sha256: string;
+}
+
+export interface Pool {
+	id: string;
+	data: Data;
+	dir: string;
+	items: Map<string, Brief>;
+	releases: Map<string, Data>; // "v1" → release
+}
+
+export interface Benchmark {
+	root: string;
+	families: Map<string, Data>;
+	vendors: Map<string, Data>;
+	models: Map<string, Data>;
+	systems: Map<string, Data>;
+	protocols: Map<string, Data>;
+	tasks: Map<string, Data>;
+	experiments: Map<string, Data>;
+	taxonomies: Map<string, Data>;
+	pools: Map<string, Pool>;
+	errors: string[];
+	warnings: string[];
+}
+
+export const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
+
+/** Every *.yaml below dir, sorted, recursively. */
+function yamlFiles(dir: string, recursive = true): string[] {
+	if (!existsSync(dir)) return [];
+	const out: string[] = [];
+	for (const name of readdirSync(dir).sort()) {
+		const p = join(dir, name);
+		if (statSync(p).isDirectory()) {
+			if (recursive) out.push(...yamlFiles(p));
+		} else if (name.endsWith('.yaml')) out.push(p);
+	}
+	return out;
+}
+
+class Loader {
+	b: Benchmark;
+	ajv = new Ajv2020({ allErrors: true, strict: false });
+	validators = new Map<string, ValidateFunction>();
+
+	constructor(public root: string) {
+		addFormats(this.ajv);
+		this.b = {
+			root,
+			families: new Map(),
+			vendors: new Map(),
+			models: new Map(),
+			systems: new Map(),
+			protocols: new Map(),
+			tasks: new Map(),
+			experiments: new Map(),
+			taxonomies: new Map(),
+			pools: new Map(),
+			errors: [],
+			warnings: []
+		};
+	}
+
+	validator(name: string): ValidateFunction {
+		let v = this.validators.get(name);
+		if (!v) {
+			const schema = JSON.parse(readFileSync(join(this.root, 'packages', 'schemas', `${name}.json`), 'utf8'));
+			v = this.ajv.compile(schema);
+			this.validators.set(name, v);
+		}
+		return v;
+	}
+
+	load(path: string, schema: string): Data | null {
+		const where = rel(path);
+		let data: unknown;
+		try {
+			data = YAML.parse(readFileSync(path, 'utf8'));
+		} catch (e) {
+			this.b.errors.push(`${where}: invalid YAML: ${(e as Error).message}`);
+			return null;
+		}
+		if (!data || typeof data !== 'object' || Array.isArray(data)) {
+			this.b.errors.push(`${where}: expected a mapping`);
+			return null;
+		}
+		const validate = this.validator(schema);
+		if (!validate(data)) {
+			for (const err of validate.errors ?? []) {
+				const at = err.instancePath.replace(/^\//, '') || '(root)';
+				const extra = err.keyword === 'additionalProperties' ? ` (${(err.params as any).additionalProperty})` : '';
+				this.b.errors.push(`${where}: ${at}: ${err.message}${extra}`);
+			}
+		}
+		return { ...(data as object), _path: where } as Data;
+	}
+
+	collect(sub: string, schema: string, target: Map<string, Data>, key = 'id') {
+		for (const path of yamlFiles(join(this.root, 'benchmark', sub))) {
+			const data = this.load(path, schema);
+			if (!data || !(key in data)) continue;
+			if (target.has(data[key])) this.b.errors.push(`${rel(path)}: duplicate ${key} ${JSON.stringify(data[key])}`);
+			target.set(data[key], data);
+		}
+	}
+
+	run(): Benchmark {
+		const b = this.b;
+		this.collect('families', 'family', b.families, 'code');
+		this.collect('vendors', 'vendor', b.vendors);
+		this.collect('models', 'model', b.models);
+		this.collect('systems', 'system', b.systems);
+		this.collect('protocols', 'protocol', b.protocols);
+		this.collect('tasks', 'task', b.tasks);
+		this.collect('experiments', 'experiment', b.experiments);
+		this.collect('taxonomy', 'taxonomy', b.taxonomies);
+		this.loadPools();
+		this.crossCheck();
+		return b;
+	}
+
+	loadPools() {
+		const dir = join(this.root, 'benchmark', 'briefs');
+		if (!existsSync(dir)) return;
+		for (const name of readdirSync(dir).sort()) {
+			const poolFile = join(dir, name, 'pool.yaml');
+			if (!existsSync(poolFile)) continue;
+			const data = this.load(poolFile, 'pool');
+			if (!data) continue;
+			const pool: Pool = { id: data.id, data, dir: join(dir, name), items: new Map(), releases: new Map() };
+			for (const item of yamlFiles(join(pool.dir, 'items'), false)) {
+				const bd = this.load(item, 'brief');
+				if (!bd) continue;
+				if (!String(bd.id).startsWith(pool.id + '-')) this.b.errors.push(`${rel(item)}: brief id must start with ${pool.id}-`);
+				if (pool.items.has(bd.id)) this.b.errors.push(`${rel(item)}: duplicate brief id ${bd.id}`);
+				pool.items.set(bd.id, { id: bd.id, data: bd, path: item, sha256: sha256(readFileSync(item)) });
+			}
+			for (const file of yamlFiles(join(pool.dir, 'releases'), false)) {
+				if (!basename(file).startsWith('v')) continue;
+				const rd = this.load(file, 'release');
+				if (rd) pool.releases.set(rd.version, rd);
+			}
+			this.b.pools.set(pool.id, pool);
+		}
+	}
+
+	crossCheck() {
+		const b = this.b;
+		const err = (m: string) => b.errors.push(m);
+		const warn = (m: string) => b.warnings.push(m);
+		const ids = (t: string) => new Set<string>((b.taxonomies.get(t)?.items ?? []).map((g: any) => g.id));
+		const genres = ids('genres');
+		const languages = ids('languages');
+
+		for (const pool of b.pools.values()) {
+			for (const brief of pool.items.values()) {
+				const where = rel(brief.path);
+				for (const g of brief.data.genres ?? []) {
+					if (!genres.has(g)) err(`${where}: unknown genre '${g}' (add it to benchmark/taxonomy/genres.yaml)`);
+				}
+				const lang = brief.data.language;
+				if (lang && !languages.has(lang)) err(`${where}: unknown language '${lang}'`);
+			}
+			for (const [version, rd] of pool.releases) {
+				for (const item of rd.items) {
+					const brief = pool.items.get(item.id);
+					if (!brief) err(`${rd._path}: brief ${item.id} no longer exists`);
+					else if (brief.sha256 !== item.sha256)
+						err(`${rd._path}: ${item.id} changed after release ${version}. Released briefs are immutable: add a new brief instead.`);
+				}
+			}
+		}
+
+		// Vendors → models → systems (the variants MIB rates).
+		for (const m of b.models.values()) {
+			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
+			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);
+		}
+		const variants = new Map<string, Data[]>();
+		for (const s of b.systems.values()) {
+			if (s.model && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add benchmark/models/${s.model}.yaml)`);
+			if (s.model) variants.set(s.model, [...(variants.get(s.model) ?? []), s]);
+		}
+		for (const [model, list] of variants) {
+			if (list.length > 1)
+				for (const s of list) if (!s.variant) err(`${s._path}: ${model} has ${list.length} variants, so each needs a variant label`);
+			const labels = list.map((s) => s.variant).filter(Boolean);
+			if (new Set(labels).size < labels.length) err(`${b.models.get(model)?._path ?? model}: two variants share a label`);
+		}
+		for (const m of b.models.values()) if (!variants.has(m.id)) warn(`${m._path}: no system is a variant of ${m.id}`);
+
+		for (const s of b.systems.values()) {
+			const op = s.output_policy;
+			if (op?.policy === 'best_of_n' && (!op.n || !op.rule))
+				err(`${s._path}: best_of_n needs n and the rule that picks the kept output`);
+			// Local generation runs on this machine's memory: one song per call (mib already waits
+			// for each call before the next). Two at once ran ACE-Step out of memory on 16 GB.
+			if (s.access === 'local inference' && op?.per_call != null && op.per_call !== 1)
+				err(`${s._path}: local systems make one song per call (per_call: 1, batch size 1), not ${op.per_call}`);
+		}
+
+		for (const t of b.tasks.values()) {
+			if (!b.families.has(t.family)) err(`${t._path}: unknown family ${t.family}`);
+			if (!b.protocols.has(t.protocol)) err(`${t._path}: unknown protocol ${t.protocol}`);
+			// Every brief must carry what the task supplies, and lyrics decide the track:
+			// supplied lyrics make it lyrics-to-song, briefs with lyrics cannot feed a task that withholds them.
+			const ref: string | undefined = t.inputs?.brief;
+			const supplied: string[] = t.inputs?.supplied ?? [];
+			if (!ref) continue;
+			// Before the release is frozen, check the briefs it would freeze.
+			const [poolId, version] = ref.split('@');
+			const pool = b.pools.get(poolId);
+			if (!pool) {
+				err(`${t._path}: unknown brief pool ${poolId}`);
+				continue;
+			}
+			const briefs = pool.releases.has(version) ? releaseBriefs(b, ref) : [...pool.items.values()];
+			for (const brief of briefs) {
+				if (t.capability === 'generate_instrumental' && brief.data.vocals !== 'none')
+					err(`${t._path}: ${brief.id} is not marked vocals: none; native instrumental briefs must be vocal-free`);
+				for (const f of supplied)
+					if (brief.data[f] == null || brief.data[f] === '') err(`${t._path}: supplies ${f}, but ${brief.id} has none`);
+				if (!supplied.includes('lyrics') && brief.data.lyrics)
+					err(`${t._path}: ${brief.id} has lyrics the task does not supply; a task that gives lyrics is lyrics-to-song`);
+			}
+		}
+
+		for (const e of b.experiments.values()) {
+			const task = b.tasks.get(e.task);
+			if (!task) {
+				err(`${e._path}: unknown task ${e.task}`);
+				continue;
+			}
+			const policies = new Map<string, string[]>();
+			for (const sid of e.systems) {
+				const s = b.systems.get(sid);
+				if (!s) {
+					err(`${e._path}: unknown system ${sid}`);
+					continue;
+				}
+				if (e.status === 'active' && !s.verified) warn(`${e._path}: system ${sid} is not verified yet`);
+				// A system that cannot choose its length is told one; the task decides it, the same for all.
+				if (s.duration === 'requested' && task.output?.requested_duration_s == null && !task.inputs?.supplied?.includes('duration_s'))
+					err(`${e._path}: ${sid} must be told a length (duration: requested), but task ${task.id} sets no output.requested_duration_s`);
+				// Spec: no cherry-picking. Outputs chosen by people, or by an undocumented
+				// process, cannot be compared with outputs kept under a declared policy.
+				const p = s.output_policy?.policy;
+				if (p === 'curated' || p === 'unknown')
+					err(`${e._path}: ${sid} has output policy '${p}'; only configurations with a declared policy (all, first, best_of_n) can be compared`);
+				const key = p === 'best_of_n' ? `best_of_${s.output_policy.n}` : p;
+				policies.set(key, [...(policies.get(key) ?? []), sid]);
+			}
+			if (policies.size > 1)
+				warn(`${e._path}: systems keep outputs under different policies (${[...policies].map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ')}); the leaderboard must say so`);
+			for (const sid of Object.keys(e.takes_by_system ?? {}))
+				if (!e.systems.includes(sid)) err(`${e._path}: takes_by_system names ${sid}, which is not in systems`);
+			const ref: string | undefined = task.inputs?.brief;
+			if (ref) {
+				const [poolId, version] = ref.split('@');
+				const pool = b.pools.get(poolId);
+				if (!pool) err(`${task._path}: unknown brief pool ${poolId}`);
+				else if (!pool.releases.has(version)) {
+					const msg = `${task._path}: brief release ${ref} does not exist yet (run \`mib release ${poolId}\` when the briefs are ready)`;
+					(e.status !== 'draft' ? err : warn)(msg);
+				}
+			}
+		}
+	}
+}
+
+export const load = (root = repoRoot()) => new Loader(root).run();
+
+/** Briefs of a release reference such as "lyrics@v1". */
+export function releaseBriefs(b: Benchmark, ref: string): Brief[] {
+	const [poolId, version] = ref.split('@');
+	const pool = b.pools.get(poolId);
+	const release = pool?.releases.get(version);
+	if (!pool || !release) throw new Error(`release ${ref} does not exist`);
+	return release.items.map((i: { id: string }) => pool.items.get(i.id)!);
+}
+
+/** Drop loader-only keys (_path) before storing. */
+export const strip = (d: Data) => Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith('_')));

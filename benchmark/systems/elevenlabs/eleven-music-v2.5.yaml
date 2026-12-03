@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: elevenlabs/eleven-music-v2.5
+name: Eleven Music v2.5
+model: elevenlabs/eleven-music-v2.5
+provider: ElevenLabs
+weights: closed
+url: https://elevenlabs.io/music
+access: official hosted MCP server and API
+configurations:
+  - id: default
+    description: Default settings; record exact model version and options at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+# ElevenLabs' hosted MCP server; sign in once with ./mib systems login elevenlabs/eleven-music-v2.5
+# (OAuth in the browser: ElevenLabs account, workspace, permissions). The tool
+# and its arguments are set once the server's tool list has been checked.
+generate:
+  kind: mcp
+  server:
+    url: https://api.elevenlabs.io/v1/mcp
+    auth: oauth
+    client_metadata_url: https://burningtree.github.io/music-intelligence-benchmark/oauth/mib-cli.json   # ElevenLabs has no dynamic registration
+verified: false            # set true once version, terms and output rights are checked

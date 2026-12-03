@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Fusion as integration, in a mainstream pairing: country and hip-hop at the
+# same time, not one after the other.
+id: songs-0009
+title: Dirt Road Skyline
+prompt: >-
+  ok so picture a small-town kid who moved to the big city and misses home. I want
+  country and hip-hop actually mixed together the whole way through, not taking
+  turns: banjo, acoustic guitar and pedal steel sitting on a hard trap beat with
+  808s, around 140 BPM in half time. Twangy sung chorus, rapped verses with a
+  Southern drawl, in English.
+prompt_style: conversational
+vocals: required
+language: en
+genres: [country-rap]
+constraints:
+  tempo_bpm: 140
+  vocal_style: sung chorus, rapped verses
+  structure: both styles present throughout
+difficulty: advanced
+focus: [genre fusion, vocal contrast, creative integration]
+license: CC-BY-4.0
+author: mib-editors

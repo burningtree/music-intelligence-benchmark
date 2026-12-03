@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Exact controls (tempo, key, intro length, placed breakdown) in the most common
+# electronic style, so the test is about following instructions, not niche taste.
+id: songs-0006
+title: Jusqu'à l'aube
+prompt: >-
+  House / dance-pop. 124 BPM, D minor, 4/4, four-on-the-floor kick. Instrumentation:
+  filtered piano chords, rolling bassline. Vocals: female lead, French, catchy hook;
+  no rap. Form: 16-bar instrumental intro, verse, chorus, breakdown, final chorus;
+  no dubstep-style drop. Theme: dancing with strangers until the city wakes up.
+prompt_style: technical
+vocals: required
+language: fr
+genres: [house, dance-pop]
+constraints:
+  tempo_bpm: 124
+  key: D minor
+  structure: 16-bar instrumental intro, breakdown before the final chorus
+  negative: [rap, dubstep drop]
+difficulty: intermediate
+focus: [tempo and key, structural control, hook writing]
+license: CC-BY-4.0
+author: mib-editors

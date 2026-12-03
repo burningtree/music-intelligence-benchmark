@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../packages/schemas/experiment.json
+# Lyrics-to-song on the ten basic songs (lyrics@v1): every system sings the same
+# supplied lyrics in the style the prompt describes, so YuE2, ACE-Step and Suno
+# can be compared directly. Every system runs under the same conditions: the same
+# supplied prompt and lyrics, the same number of kept takes, and its declared
+# output policy (every take is kept).
+# Status moves draft → active → closed. Open voting once at least two systems
+# have outputs: every battle compares two systems on the same brief.
+id: 2026-12-f1-lyrics-to-song
+task: f1-lyrics-to-song
+status: active
+systems:
+  - yue/yue2-q8_0                       # local, Remiqora (only the Q8_0 weights are installed)
+  - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: prompt + lyrics
+  - ace-music/v1
+  - ace-music/v1.1-preview
+  - suno/v6
+  - suno/v6-mini
+  - suno/v6-wild
+  - minimax/music3-mlx-4bit             # local, mlx-audio 4-bit: prompt + lyrics, capped at 300 s
+outputs_per_brief: 2       # every system gets the same budget: two kept takes per brief
+                           # (one call for Suno and ACE Music, which return two; two calls for YuE2)
+selection: all             # every output is used; nothing is hand-picked
+seed: 20261203

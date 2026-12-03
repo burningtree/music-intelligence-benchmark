@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: mureka
+name: Mureka
+url: https://www.mureka.ai
+description: >-
+  Makes Mureka, a song generation service available as a web app and API.

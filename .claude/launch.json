@@ -1,6 +1,47 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "mib-dev", "runtimeExecutable": "npx", "runtimeArgs": ["astro", "dev", "--port", "4321"], "port": 4321 }
+    {
+      "name": "mib-api",
+      "runtimeExecutable": "make",
+      "runtimeArgs": [
+        "api"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "mib-web",
+      "runtimeExecutable": "make",
+      "runtimeArgs": [
+        "web"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "mib-spec",
+      "runtimeExecutable": "make",
+      "runtimeArgs": [
+        "spec"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "mib-api-test",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "LISTEN=127.0.0.1:8788 make api"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "mib-web-test",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd web && API_URL=http://127.0.0.1:8788 pnpm exec vite dev --port 5174 --strictPort --bypass-lock"
+      ],
+      "port": 5174
+    }
   ]
 }

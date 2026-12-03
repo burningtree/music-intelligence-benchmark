@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: suno
+name: Suno
+url: https://suno.com
+description: >-
+  Makes Suno, an app for creating songs from a text description or from your
+  own lyrics. Its models are closed; they are available in the Suno app and
+  through Suno's official MCP server.

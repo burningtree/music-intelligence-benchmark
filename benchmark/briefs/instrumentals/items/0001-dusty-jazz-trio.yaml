@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: instrumentals-0001
+title: Dusty jazz trio
+prompt: >-
+  Late-night jazz piano trio ballad, brushed drums, upright bass solo in the middle, no vocals.
+vocals: none
+genres: ["jazz"]
+constraints:
+  instruments: ["piano", "double bass", "drums"]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../packages/schemas/release.json
+# Frozen by `mib release`. Never edit: released briefs are immutable.
+pool: instrumentals
+version: v1
+frozen: 2026-12-03
+items:
+  - { id: instrumentals-0001, sha256: 09df0100e9ee7d4589d2daf3db1d64b4a42bb242dafde726b929e3df4024a809 }
+  - { id: instrumentals-0002, sha256: 90ccefae0a7f638d387c57c433cc6cd07d95a8dca6ea54d583f2a1f061be1672 }
+  - { id: instrumentals-0003, sha256: 9eac3842654165c31589f1725721c5a209e275f3e58d872eea5d351dcb1b8786 }
+  - { id: instrumentals-0004, sha256: e399d1621d0b032ab048925bf1fe96ff4aa4620ebbadc920282333d1a4b6ca1f }

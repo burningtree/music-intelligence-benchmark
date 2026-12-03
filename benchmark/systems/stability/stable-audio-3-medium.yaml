@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: stability/stable-audio-3-medium
+name: Stable Audio 3 Medium
+model: stability/stable-audio-3-medium
+provider: Stability AI
+weights: open
+url: https://github.com/Stability-AI/stable-audio-3
+access: local inference
+licence: Stability AI Community License
+description: >-
+  Stable Audio 3 Medium run locally through the official MLX port
+  (optimized/mlx in the stable-audio-3 repository): the 1.4B ARC diffusion
+  transformer with the SAME-L decoder. Text-to-audio only: it writes no lyrics
+  and sings no intelligible vocals, so it takes part in native instrumental
+  only. It cannot choose a song's length or ending: every take is generated at
+  the task's requested length and trimmed to exactly that.
+duration: requested        # told the task's requested_duration_s; does not decide its own length
+pipeline:
+  - name: T5Gemma
+    role: text encoder for the prompt
+  - name: sa3-medium-ARC
+    role: 1.4B diffusion transformer, pingpong sampler (8 steps)
+  - name: SAME-L
+    role: decoder from latents to 44.1 kHz stereo audio
+configurations:
+  - id: default
+    description: >-
+      Medium DiT with the SAME-L decoder, 8 sampler steps, no CFG (1.0, the
+      default), fp16 DiT, a random seed per take (recorded), length from the task.
+output_policy:
+  policy: all
+  per_call: 1              # one song per run; local systems make one song at a time
+# Runs ./sa3 in the MLX checkout (it uses the checkout's own .venv through uv).
+# Missing weights are downloaded from Hugging Face on the first run (~5.9 GB).
+generate:
+  kind: command
+  run:
+    cwd: ${SA3_MLX_DIR:-/Volumes/RemiqoraData/stable-audio-3/optimized/mlx}
+    command: [./sa3, --prompt, "{{prompt}}", --dit, medium, --decoder, same-l, --seconds, "{{duration_s}}", --steps, "8", --seed, "{{seed}}", --out, "{{out}}"]
+    output: wav
+    info:
+      - [git, rev-parse, HEAD]
+      - [git, status, --porcelain]
+      - [ls, -l, models/mlx]   # symlinks into the Hugging Face cache name the weights' snapshot
+    timeout_s: 3600
+  model_version: Stable Audio 3 Medium (ARC DiT 1.4B, SAME-L, official MLX port)
+verified: false            # set true once version, terms and output rights are checked

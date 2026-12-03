@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# A living tradition, not a genre tag: clave, montuno and a mambo section.
+id: songs-0004
+title: Corazón de Papel
+prompt: >-
+  An energetic salsa song in Spanish about falling in love with someone who never
+  stays. It rides an authentic 2-3 son clave, with a syncopated piano montuno,
+  congas, timbales, bass and lively brass. An expressive lead singer trades call and
+  response with a backing coro, and an extended instrumental mambo section opens up
+  in the middle.
+prompt_style: descriptive
+vocals: required
+language: es
+genres: [salsa]
+constraints:
+  clave: 2-3 son
+  structure: includes an instrumental mambo section
+difficulty: intermediate
+focus: [cultural authenticity, syncopation, pronunciation]
+license: CC-BY-4.0
+author: mib-editors

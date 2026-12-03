@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: instrumentals-0004
+title: String quartet
+prompt: >-
+  Romantic-era style string quartet movement in D minor, dramatic dynamics, no vocals.
+vocals: none
+genres: ["classical"]
+constraints:
+  key: "D minor"
+license: CC-BY-4.0
+author: mib-editors

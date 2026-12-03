@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Two voices as two characters, ending in two independent melodic lines.
+id: songs-0007
+title: Two Different Truths
+prompt: >-
+  Two people sit down years later and tell the story of the same relationship, and
+  neither remembers it the way the other does. One sings a verse, the other cuts in
+  with their own version, they argue softly over Rhodes, warm bass, laid-back drums
+  and rich jazz chords. By the last chorus they sing at the same time, each holding
+  on to their own melody. Neo-soul, in English.
+prompt_style: narrative
+vocals: required
+language: en
+genres: [neo-soul]
+constraints:
+  voices: 2
+  structure: alternating verses, both voices in counterpoint in the final chorus
+difficulty: advanced
+focus: [voice identity, counterpoint, harmony]
+license: CC-BY-4.0
+author: mib-editors

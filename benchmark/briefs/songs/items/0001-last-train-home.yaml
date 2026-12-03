@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Can it simply write a good song when nothing unusual is asked?
+id: songs-0001
+title: The Last Train Home
+prompt: >-
+  Bittersweet guitar indie pop in English: the last train home after an unexpected
+  encounter.
+prompt_style: minimal
+vocals: required
+language: en
+genres: [indie-pop]
+constraints:
+  structure: free
+difficulty: baseline
+focus: [melody, songwriting, emotional expression]
+license: CC-BY-4.0
+author: mib-editors

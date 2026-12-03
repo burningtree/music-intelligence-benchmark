@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: elevenlabs/eleven-music-v2.5
+vendor: elevenlabs
+name: Eleven Music v2.5
+weights: closed
+url: https://elevenlabs.io/music
+description: >-
+  ElevenLabs' music model, version 2.5, for songs and instrumentals,
+  available through its API.

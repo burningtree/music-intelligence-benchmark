@@ -1,87 +1,191 @@
-# Music Intelligence Benchmark — specification site
+# Music Intelligence Benchmark
 
-The research specification for MIB, built with [Astro](https://astro.build) as a static site.
+An independent, community-powered benchmark of music AI: blind listening battles,
+reference-based tests and public leaderboards, across ten benchmark families.
 
-## Run it
+- **Specification:** https://burningtree.github.io/music-intelligence-benchmark/
+- **Status:** Phase 1. Two music generation experiments are being generated, both in draft: text-to-song (`2026-12-f1-text-to-song`, the 10 editors' briefs in `songs@v1`) and lyrics-to-song (`2026-12-f1-lyrics-to-song`, 10 basic songs with original lyrics in `lyrics@v1`, for comparing YuE2, ACE-Step and Suno). Native instrumental (`instrumentals`, 4 draft briefs) has a task but no experiment yet.
+
+## Repository
+
+| Path | What it is | Stack |
+| --- | --- | --- |
+| [`spec/`](spec) | The specification site | Astro |
+| [`web/`](web) | Public website: families, listening battles, leaderboards, profiles | SvelteKit |
+| [`api/`](api) | Backend: passkey accounts, matchmaking, votes, results, media | Go |
+| [`cli/`](cli) | `mib` command line and background jobs: sync, generation (MCP servers and local APIs), import, ratings. Run it as `./mib` | TypeScript (Bun) |
+| [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments | YAML |
+| [`packages/schemas/`](packages/schemas) | JSON Schemas for every YAML file | JSON Schema |
+| [`db/migrations/`](db/migrations) | Database schema, plain SQL | PostgreSQL |
+
+How the pieces fit:
+
+- YAML in `benchmark/` is the source of truth. `mib sync` validates it and loads it into Postgres.
+- The Go API reads Postgres and serves the web app. It never computes statistics.
+- The `mib` worker (Bun) writes ratings to Postgres: Bradley-Terry with bootstrap intervals.
+- Go and the worker share only the database, including a `jobs` table they both use as a queue.
+- Audio and avatars live in `.data/media/` locally, addressed by content hash.
+
+## Run it locally
+
+You need Go, Node with pnpm, Bun, ffmpeg and PostgreSQL 18 (Homebrew `postgresql@18`). The Makefile runs a project-local Postgres in `.data/` on port 54329, separate from any system database.
 
 ```bash
-npm install
+make setup
 ```
+
+`make setup` creates the database, installs dependencies and loads `benchmark/`. Then start everything in one terminal:
 
 ```bash
-npm run dev
+./mib server --worker
 ```
+
+It starts Postgres if it is not running, applies migrations, and runs the API (:8787), the web app (:5173) and, with `--worker`, the background jobs, each line prefixed with its name. Ctrl-C stops all of them. (`make api`, `make web` and `make worker` still run them one by one.)
+
+Open http://localhost:5173 and create an account with a passkey. Generating and importing audio is described in [Using the CLI](#using-the-cli); the brief explorer at `/admin/briefs` (editors only) shows what is generated.
+
+`make help` lists everything else: `validate`, `sync`, `ratings`, `check`, `spec`, `db-start` and `db-stop`.
+
+## Using the CLI
+
+`./mib` is the command line for everything that touches the benchmark data. Run
+`./mib` alone for the full list. Systems are named as in `benchmark/systems/`:
+`suno/v6` and `suno__v6` are the same.
+
+### 1. Briefs and tasks
+
+Briefs are YAML files in `benchmark/briefs/<pool>/items/`. A task
+(`benchmark/tasks/`) uses one frozen release of a pool and says which brief
+fields systems receive (`inputs.supplied`).
 
 ```bash
-npm run build
+./mib validate          # check every YAML file against the schemas and each other
+./mib release songs     # freeze the pool's current briefs as the next release (v1, v2, …)
+./mib sync              # load benchmark/ into the database
 ```
 
-The built site is written to `dist/`. Pushing to `main` deploys it to GitHub Pages via `.github/workflows/deploy.yml`.
+A released brief can't change any more. To fix one, add a new brief and release
+again.
 
-## Versions and changelog
+### 2. Plan an experiment
 
-Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry at the top of `src/content/docs/changelog.md`. The version shown on the site comes from `VERSION` in `src/lib/nav.ts`.
+An experiment (`benchmark/experiments/`) lists the systems and how many takes
+each gets per brief.
 
-## Editing the specification
-
-Every chapter is a Markdown file in `src/content/docs/`. Frontmatter controls where it appears:
-
-```yaml
----
-title: Source separation
-description: One-sentence summary shown under the title and on the home page.
-part: families        # overview | method | families | human | delivery | appendix
-order: 23             # position in the navigation
-code: F4              # optional family code (F1–F9), drives colour coding
-phase: Phase 3        # optional roadmap phase chip
----
+```bash
+./mib plan 2026-12-f1-text-to-song
 ```
 
-Callouts use GitHub-style alert syntax, so the files also read well on GitHub:
+This writes `generation/<experiment>/` (not in git): `manifest.yaml`, with one
+row per take and its exact file name, `prompts.md`, with what to paste for
+systems run by hand, and one folder per system.
 
-```md
-> [!PRINCIPLE] Optional title
-> Body text.
+### 3. Generate
+
+How a system is generated is declared in its YAML (`generate:`):
+
+| Systems | How | Audio |
+| --- | --- | --- |
+| `ace-music/v1`, `ace-music/v1.1-preview` | ACE Music's MCP server (sign in once) | downloaded by mib |
+| `suno/v6`, `suno/v6-mini`, `suno/v6-wild` | Suno's official MCP server (sign in once) | **saved by hand** (mib never spends download credits) |
+| `ace-step/1.5-turbo-lm0.6b`, `yue/yue2-q8_0` | Remiqora's local API (the app must be open) | downloaded by mib |
+| everything else | by hand, following `prompts.md` | saved by hand |
+
+```bash
+./mib systems login suno/v6               # once per service; opens the browser
+./mib brief generate songs-0001 --model suno/v6 --dry-run   # show the exact request, spend nothing
+./mib brief generate songs-0001 --model suno/v6             # one brief
+./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-f1-text-to-song --limit 3
 ```
 
-Kinds: `NOTE`, `PRINCIPLE`, `EXAMPLE`, `WARNING`, `MVP` (shown as “First release”).
+- `--all` takes every brief that still needs a take from that system; `--limit`
+  caps how many. Takes that are done, failed or already generated are never made
+  again. `--take <n>` replaces one take on purpose.
+- A system only gets the fields the task supplies; mib refuses one that asks for
+  more.
+- Every call keeps every song it returns, and nothing is picked. One command
+  fills every open take of a brief: Suno, ACE Music and ACE-Step return two
+  songs per call, so one call fills t1 and t2; YuE2 makes one, so it is called
+  once per missing take. A call that fails stops that brief.
+- Next to each take, mib writes `<brief>-t<n>.json`: the exact request, every
+  answer, seeds, timings and file hashes. Sign-in tokens live in
+  `~/.config/mib/oauth/`, never in the repository or the records.
+- A run that stops can be started again. A Remiqora take that was already
+  submitted picks up its job instead of submitting it twice.
 
-### Diagrams and interactive prototypes
+**Saving by hand.** For Suno, mib prints each song's title, link and file name,
+and marks the take `generated`. Download the song from suno.com and save it
+under that name in `generation/<experiment>/<system>/`, for example
+`suno__v6/songs-0001-t1.mp3`. WAV, FLAC, MP3, M4A and OGG all work; only the
+name before the extension matters. Systems with no `generate:` block work the
+same way: generate from `prompts.md`, save under the manifest's file name, and
+set `status: done` in `manifest.yaml`. A generation that failed stays in the
+record: set `status: failed` with a note, never regenerate it.
 
-Chapters that contain figures are `.mdx` files. Import a component from `src/components/fig/` and use it like a tag:
+### 4. Import
 
-```mdx
-import Flow from '../../components/fig/Flow.astro';
-
-<Flow
-  title="How a separation test works"
-  rows={[
-    { boxes: [{ t: 'Reference stems → controlled mix', style: 'hl' }] },
-    { boxes: [{ t: 'Separation system' }] },
-    { boxes: [{ t: 'Compare with references', style: 'ink' }] },
-  ]}
-/>
+```bash
+./mib import 2026-12-f1-text-to-song
 ```
 
-| Component | What it shows |
-| --- | --- |
-| `Flow` | Top-to-bottom diagram from rows of boxes (tones: `create`, `manipulate`, `understand`, `interact`, `signal`) |
-| `Battle` | A/B listening battle with task switcher, fake playback, votes and reason tags |
-| `Checklist` | Instruction-adherence constraints with a live compliance score |
-| `ParamChart` | Parameter sweep with a slider |
-| `Diversity`, `EditQuadrant`, `RatingDist`, `Frontier`, `Windows`, `Modality` | Illustrative charts |
-| `GenreGraph`, `GenreMixer`, `Matchmaking` | Interactive genre tools |
-| `Profile`, `Leaderboard`, `Timeline` | Community, results and roadmap prototypes |
+Import hashes each file, matches loudness (−16 LUFS, peaks below −1 dBFS), makes
+the web copy and waveform, and stores the take with its generation record.
+Running it again only picks up new or changed files and lists the takes still
+waiting for audio. Add `--import` to `brief generate` to import right after
+generating. Progress per brief is at http://localhost:5173/admin/briefs (editors only).
 
-## Structure
+### 5. Open voting and rank
 
-| Path | Contents |
-| --- | --- |
-| `src/content/docs/` | Specification chapters (Markdown, MDX where figures are used) |
-| `src/components/fig/` | Diagrams and interactive prototypes |
-| `src/pages/index.astro` | Home page |
-| `src/pages/spec/[...slug].astro` | Chapter layout: sidebar, contents, previous/next |
-| `src/layouts/Base.astro` | Header, footer, theme toggle |
-| `src/styles/global.css` | Design tokens and page styles |
-| `src/styles/figures.css` | Figure and prototype styles |
-| `src/lib/` | Navigation helpers and Markdown plugins |
+Once at least two systems have takes, set `status: active` in the experiment
+file and load it:
+
+```bash
+./mib sync
+```
+
+The experiment's battles go live on the site at `/battle`, which deals a battle
+from a random active experiment. "New battle" skips the current pair; skips are
+recorded in the admin log and never count. The worker (`make worker`) updates
+the leaderboards as votes come in; `./mib ratings <experiment>` recomputes them
+by hand.
+
+### 6. Admin: battle log
+
+Editors can open `/admin` on the site: every battle dealt, newest first, with
+the systems named, the listener, the vote and listening times, and whether it
+is voted, open (waiting for its listener) or abandoned (unanswered for over an
+hour). Expanding a battle plays both takes and shows what voters saw (the
+brief's own prompt and lyrics) next to what each service reports it actually
+used: Suno rewrites the style, and some systems write or change lyrics.
+Battles never show those. Admin rights are granted only from the CLI:
+
+```bash
+./mib admin <username>            # grant; --revoke to take it back
+./mib admin                       # list admins
+```
+
+The full generation rules (fair conditions, output policies, what each record
+contains) are in [benchmark/GENERATING.md](benchmark/GENERATING.md).
+
+## Common tasks
+
+- **Edit the benchmark:** change YAML in `benchmark/`, then run `make validate` and `make sync`. Editors that support `yaml-language-server` give autocompletion from the schemas.
+- **Change the database:** add `db/migrations/NNNN_name.sql`, then run `make migrate`.
+- **Edit the specification:** see [spec/README.md](spec/README.md). Every spec change gets a changelog entry and a version step.
+
+## Configuration
+
+| Variable | Used by | Default |
+| --- | --- | --- |
+| `DATABASE_URL` | api, mib | `postgres://mib@localhost:54329/mib?sslmode=disable` |
+| `MEDIA_DIR` | api, mib | `.data/media` |
+| `LISTEN` | api | `127.0.0.1:8787` |
+| `RP_ID`, `ORIGINS` | api (passkeys) | `localhost`, `http://localhost:5173` |
+| `COOKIE_SECURE` | api | `false`; set to `true` behind HTTPS |
+| `API_URL` | web | `http://127.0.0.1:8787` |
+| `PUBLIC_SPEC_URL` | web | GitHub Pages URL |
+| `REMIQORA_URL` | mib (Remiqora systems) | found automatically among local ports |
+| `MIB_OAUTH_PORT` | mib (MCP sign-in callback) | `33418` |
+| `XDG_CONFIG_HOME` | mib (where sign-in tokens are kept) | `~/.config` |
+
+In production, set `RP_ID` to the site's domain and `ORIGINS` to its HTTPS origin. Passkeys are bound to that domain.

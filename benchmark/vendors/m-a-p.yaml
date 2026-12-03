@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: m-a-p
+name: M-A-P (Multimodal Art Projection)
+url: https://github.com/multimodal-art-projection
+description: >-
+  An open research community working on music and multimodal models. It
+  publishes YuE, an open-weight lyrics-to-song model family.

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../packages/schemas/pool.json
+id: songs
+title: Song briefs
+description: >-
+  Written by the MIB editors for text-to-song: a description of a sung song and
+  nothing else. No lyrics are given, so the system writes the words as well as
+  the music. Every brief asks for vocals and states the language in the prompt itself, because the prompt is all systems receive. Each probes something different (songwriting, sparse acoustic performance, rap, a living tradition, odd meter, exact controls in a dance song, a duet, a non-European language in K-pop, country × hip-hop fusion, invented-language originality) at a baseline, intermediate or advanced level. The prompts are phrased in ten different ways (minimal, emotional, tag-based, descriptive, structural, technical, narrative, instructional, conversational, conceptual; see prompt_style), so no prompting convention is favoured, and the length of a prompt says nothing about how hard the music is. Instrumental
+  briefs live in their own pool. Brief files are immutable once released; fix a
+  brief by adding a new one.
+owner: mib-editors

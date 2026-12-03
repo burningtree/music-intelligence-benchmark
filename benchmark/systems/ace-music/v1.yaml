@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: ace-music/v1
+name: ACE Music v1
+model: ace-studio/ace-music-v1
+provider: ACE Music
+weights: closed
+configurations:
+  - id: default
+    description: Default settings; record the exact model version at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+  per_call: 2              # one generation returns two songs
+verified: false            # set true once version, terms and output rights are checked
+# `mib brief generate <brief> --model ace-music__v1` calls ACE Music's own MCP
+# server. Sign in once with `./mib systems login ace-music/v1` (OAuth in the
+# browser; tokens stay in ~/.config/mib/oauth/). Each generation makes two songs.
+generate:
+  kind: mcp
+  server:
+    url: https://acemusic.ai/mcp
+    auth: oauth                 # ./mib systems login ace-music/v1
+    scope: songs:read songs:create
+  # One create_song call makes two versions (4 credits); both become takes t1 and t2.
+  # Style and lyrics go to the model exactly as the brief has them; no title, no
+  # length, so the model decides as it would for any user.
+  tool: create_song
+  arguments:
+    model: acemusic-v1
+    style: "{{prompt}}"
+    lyrics: "{{lyrics}}"
+  poll:                         # ready in about 1-3 minutes; ACE asks for 20-30 s between polls
+    tool: get_song
+    arguments: { ids: "{{result.songs[].id}}" }
+    status: songs[].status
+    interval_s: 25
+    timeout_s: 900
+  download:                     # lossless: "wav" comes as FLAC when the song is kept as FLAC
+    each: result.songs[]
+    tool: download_song
+    arguments: { id: "{{item.id}}", format: wav }
+    url: download_url
+  model_version: ACE Music v1

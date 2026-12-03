@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: ace-music/v1.1-preview
+name: ACE Music v1.1 preview
+model: ace-studio/ace-music-v1.1-preview
+provider: ACE Music
+weights: closed
+description: Preview release; record the exact build at generation time.
+configurations:
+  - id: default
+    description: Default settings; record the exact model version at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+  per_call: 2              # one generation returns two songs
+verified: false            # set true once version, terms and output rights are checked
+# Same ACE Music MCP server and sign-in as ace-music/v1; the tool call picks the model.
+generate:
+  kind: mcp
+  server:
+    url: https://acemusic.ai/mcp
+    auth: oauth                 # ./mib systems login ace-music/v1.1-preview
+    scope: songs:read songs:create
+  # One create_song call makes two versions (4 credits); both become takes t1 and t2.
+  # Style and lyrics go to the model exactly as the brief has them; no title, no
+  # length, so the model decides as it would for any user.
+  tool: create_song
+  arguments:
+    model: acemusic-v1.1
+    style: "{{prompt}}"
+    lyrics: "{{lyrics}}"
+  poll:                         # ready in about 1-3 minutes; ACE asks for 20-30 s between polls
+    tool: get_song
+    arguments: { ids: "{{result.songs[].id}}" }
+    status: songs[].status
+    interval_s: 25
+    timeout_s: 900
+  download:                     # lossless: "wav" comes as FLAC when the song is kept as FLAC
+    each: result.songs[]
+    tool: download_song
+    arguments: { id: "{{item.id}}", format: wav }
+    url: download_url
+  model_version: ACE Music v1.1 Preview

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/protocol.json",
+  "title": "Evaluation protocol",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "pairwise",
+        "rating",
+        "mushra",
+        "reference",
+        "trace"
+      ]
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "secondary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "choices"
+      ],
+      "description": "A second, required question in every battle, rated as its own dimension (e.g. adherence to the request next to overall preference).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "enum": [
+              "a",
+              "b",
+              "tie"
+            ]
+          }
+        }
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "a",
+          "b",
+          "tie",
+          "both_bad"
+        ]
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "same_brief": {
+          "type": "boolean"
+        },
+        "randomise_order": {
+          "type": "boolean"
+        },
+        "hide_identity_until_vote": {
+          "type": "boolean"
+        },
+        "require_listen_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "kind"
+  ]
+}

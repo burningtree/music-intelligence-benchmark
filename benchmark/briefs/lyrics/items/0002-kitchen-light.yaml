@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Sparse and close: little to hide behind, so timing and vocal tone carry the song.
+id: lyrics-0002
+title: Kitchen Light
+prompt: >-
+  Make it feel like sitting alone in the kitchen at two in the morning after
+  someone has left for good. Just a quiet acoustic guitar and a warm, tired male
+  voice, close to the microphone. Nothing else.
+prompt_style: emotional
+lyrics: |
+  [verse]
+  The kitchen light is the only one on
+  Your coffee cup where you left it this morning
+  I keep the radio low like you did
+  As if the house could still wake up
+
+  [chorus]
+  And I don't know how to fill this room
+  With anything but the shape of you
+  So I'll leave the kitchen light on
+  Till the morning comes
+
+  [verse]
+  Your coat still hangs by the door
+  I walk around it like it's sleeping
+  The clock says twenty past two
+  And every minute sounds like leaving
+
+  [chorus]
+  And I don't know how to fill this room
+  With anything but the shape of you
+  So I'll leave the kitchen light on
+  Till the morning comes
+
+  [outro]
+  Leave the kitchen light on
+  Till the morning comes
+vocals: required
+language: en
+genres: [folk]
+constraints:
+  instrumentation: acoustic guitar and one voice only
+difficulty: baseline
+focus: [sparse arrangement, vocal intimacy, emotional delivery]
+license: CC-BY-4.0
+author: mib-editors

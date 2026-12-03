@@ -1,0 +1,407 @@
+package server
+
+// End-to-end test of the API against a real database, using a software
+// passkey (ES256) in place of a browser authenticator:
+// register → sign out → sign in → profile → battle → vote.
+// Skipped when DATABASE_URL is not reachable. Cleans up after itself.
+
+import (
+	"bytes"
+	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/fxamacker/cbor/v2"
+)
+
+const testOrigin = "http://localhost:5173"
+
+var b64 = base64.RawURLEncoding
+
+type softKey struct {
+	priv   *ecdsa.PrivateKey
+	credID []byte
+	count  uint32
+}
+
+func rpHash() []byte { h := sha256.Sum256([]byte("localhost")); return h[:] }
+
+func (k *softKey) coseKey() []byte {
+	pub := k.priv.PublicKey
+	x, y := make([]byte, 32), make([]byte, 32)
+	pub.X.FillBytes(x)
+	pub.Y.FillBytes(y)
+	b, _ := cbor.Marshal(map[int]any{1: 2, 3: -7, -1: 1, -2: x, -3: y})
+	return b
+}
+
+func clientData(typ, challenge string) []byte {
+	b, _ := json.Marshal(map[string]any{"type": typ, "challenge": challenge, "origin": testOrigin, "crossOrigin": false})
+	return b
+}
+
+func (k *softKey) attestation(challenge string) map[string]any {
+	auth := append([]byte{}, rpHash()...)
+	auth = append(auth, 0x01|0x04|0x40) // UP | UV | AT
+	auth = binary.BigEndian.AppendUint32(auth, 0)
+	auth = append(auth, make([]byte, 16)...) // AAGUID
+	auth = binary.BigEndian.AppendUint16(auth, uint16(len(k.credID)))
+	auth = append(auth, k.credID...)
+	auth = append(auth, k.coseKey()...)
+	att, _ := cbor.Marshal(map[string]any{"fmt": "none", "attStmt": map[string]any{}, "authData": auth})
+	return map[string]any{
+		"id": b64.EncodeToString(k.credID), "rawId": b64.EncodeToString(k.credID), "type": "public-key",
+		"response": map[string]any{
+			"clientDataJSON":    b64.EncodeToString(clientData("webauthn.create", challenge)),
+			"attestationObject": b64.EncodeToString(att),
+			"transports":        []string{"internal"},
+		},
+		"clientExtensionResults": map[string]any{}, "authenticatorAttachment": "platform",
+	}
+}
+
+func (k *softKey) assertion(challenge string, userHandle []byte) map[string]any {
+	k.count++
+	auth := append([]byte{}, rpHash()...)
+	auth = append(auth, 0x01|0x04)
+	auth = binary.BigEndian.AppendUint32(auth, k.count)
+	cd := clientData("webauthn.get", challenge)
+	cdh := sha256.Sum256(cd)
+	digest := sha256.Sum256(append(append([]byte{}, auth...), cdh[:]...))
+	sig, _ := ecdsa.SignASN1(rand.Reader, k.priv, digest[:])
+	return map[string]any{
+		"id": b64.EncodeToString(k.credID), "rawId": b64.EncodeToString(k.credID), "type": "public-key",
+		"response": map[string]any{
+			"clientDataJSON":    b64.EncodeToString(cd),
+			"authenticatorData": b64.EncodeToString(auth),
+			"signature":         b64.EncodeToString(sig),
+			"userHandle":        b64.EncodeToString(userHandle),
+		},
+		"clientExtensionResults": map[string]any{}, "authenticatorAttachment": "platform",
+	}
+}
+
+type client struct {
+	t    *testing.T
+	base string
+	http *http.Client
+}
+
+func (c *client) do(method, path string, body any, out any) int {
+	c.t.Helper()
+	var r io.Reader
+	if body != nil {
+		b, _ := json.Marshal(body)
+		r = bytes.NewReader(b)
+	}
+	req, _ := http.NewRequest(method, c.base+path, r)
+	req.Header.Set("Origin", testOrigin)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	defer res.Body.Close()
+	data, _ := io.ReadAll(res.Body)
+	if out != nil && len(data) > 0 {
+		if err := json.Unmarshal(data, out); err != nil {
+			c.t.Fatalf("%s %s: %v: %s", method, path, err, data)
+		}
+	}
+	if res.StatusCode >= 400 {
+		c.t.Logf("%s %s → %d %s", method, path, res.StatusCode, data)
+	}
+	return res.StatusCode
+}
+
+func TestPasskeyFlow(t *testing.T) {
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "postgres://mib@localhost:54329/mib?sslmode=disable"
+	}
+	ctx := context.Background()
+	srv, err := New(ctx, Config{
+		DatabaseURL: dbURL, MediaDir: t.TempDir(), RPID: "localhost", RPName: "MIB test",
+		Origins: []string{testOrigin}, SessionTTL: time.Hour,
+	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Skipf("database not available: %v", err)
+	}
+	defer srv.Close()
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	jar, _ := cookiejar.New(nil)
+	c := &client{t: t, base: ts.URL, http: &http.Client{Jar: jar}}
+
+	username := fmt.Sprintf("test-%d", time.Now().UnixNano()%1_000_000_000)
+	defer func() {
+		_, _ = srv.db.Exec(ctx, `DELETE FROM battles WHERE user_id IN (SELECT id FROM users WHERE username = $1)`, username)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM users WHERE username = $1`, username)
+	}()
+
+	// Username rules.
+	var avail struct {
+		Available bool   `json:"available"`
+		Reason    string `json:"reason"`
+	}
+	c.do("GET", "/api/usernames/Admin", nil, &avail)
+	if avail.Available {
+		t.Fatal("reserved username reported as available")
+	}
+	c.do("GET", "/api/usernames/"+username, nil, &avail)
+	if !avail.Available {
+		t.Fatalf("fresh username unavailable: %s", avail.Reason)
+	}
+
+	// Register.
+	priv, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	key := &softKey{priv: priv, credID: make([]byte, 32)}
+	_, _ = rand.Read(key.credID)
+	var reg struct {
+		Challenge string `json:"challenge"`
+		User      struct {
+			ID string `json:"id"`
+		} `json:"user"`
+	}
+	if code := c.do("POST", "/api/auth/register/begin", map[string]string{"username": username}, &reg); code != 200 {
+		t.Fatalf("register begin: %d", code)
+	}
+	if code := c.do("POST", "/api/auth/register/finish", key.attestation(reg.Challenge), nil); code != 201 {
+		t.Fatalf("register finish: %d", code)
+	}
+	userHandle, _ := b64.DecodeString(reg.User.ID)
+
+	// Same username again must fail.
+	if code := c.do("POST", "/api/auth/register/begin", map[string]string{"username": username}, nil); code != 409 {
+		t.Fatalf("duplicate username: want 409, got %d", code)
+	}
+
+	// Signed in after registration; sign out; signed out.
+	var me Me
+	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Username != username {
+		t.Fatalf("me after register: %d %+v", code, me)
+	}
+	c.do("POST", "/api/auth/logout", nil, nil)
+	if code := c.do("GET", "/api/me", nil, nil); code != 401 {
+		t.Fatalf("me after logout: want 401, got %d", code)
+	}
+
+	// Sign in with the passkey (discoverable).
+	var login struct {
+		Challenge string `json:"challenge"`
+	}
+	c.do("POST", "/api/auth/login/begin", map[string]string{}, &login)
+	if code := c.do("POST", "/api/auth/login/finish", key.assertion(login.Challenge, userHandle), nil); code != 200 {
+		t.Fatalf("login finish: %d", code)
+	}
+	// A replayed assertion (same sign count) must not log in again.
+	c.do("POST", "/api/auth/login/begin", map[string]string{}, &login)
+	key.count--
+	if code := c.do("POST", "/api/auth/login/finish", key.assertion(login.Challenge, userHandle), nil); code != 401 {
+		t.Fatalf("counter regression: want 401, got %d", code)
+	}
+	key.count++
+
+	// Profile.
+	if code := c.do("PATCH", "/api/me", map[string]string{"bio": "  Listens to techno.  "}, &me); code != 200 || me.Bio != "Listens to techno." {
+		t.Fatalf("update bio: %d %+v", code, me)
+	}
+	long := bytes.Repeat([]byte("x"), 501)
+	if code := c.do("PATCH", "/api/me", map[string]string{"bio": string(long)}, nil); code != 400 {
+		t.Fatalf("long bio: want 400, got %d", code)
+	}
+
+	// Foreign origin is rejected.
+	req, _ := http.NewRequest("PATCH", ts.URL+"/api/me", bytes.NewReader([]byte(`{"bio":"x"}`)))
+	req.Header.Set("Origin", "https://evil.example")
+	res, _ := c.http.Do(req)
+	if res.StatusCode != 403 {
+		t.Fatalf("foreign origin: want 403, got %d", res.StatusCode)
+	}
+	res.Body.Close()
+
+	// Battle and vote in a temporary experiment of its own, so real leaderboards
+	// never see test votes: two systems, two briefs, one placeholder output each.
+	exp := "test-" + username
+	var task string
+	var systems, briefs []string
+	_ = srv.db.QueryRow(ctx, `SELECT id FROM tasks ORDER BY id LIMIT 1`).Scan(&task)
+	_ = srv.db.QueryRow(ctx, `SELECT coalesce(array_agg(id), '{}') FROM (SELECT id FROM systems ORDER BY id LIMIT 2) s`).Scan(&systems)
+	_ = srv.db.QueryRow(ctx, `SELECT coalesce(array_agg(id), '{}') FROM (SELECT id FROM briefs ORDER BY id LIMIT 2) b`).Scan(&briefs)
+	if task == "" || len(systems) < 2 || len(briefs) < 2 {
+		t.Log("no task, systems or briefs in the database; skipping battle checks (run `make sync`)")
+		return
+	}
+	defer func() {
+		for _, q := range []string{
+			`DELETE FROM jobs WHERE payload->>'experiment' = $1`, `DELETE FROM battles WHERE experiment_id = $1`,
+			`DELETE FROM outputs WHERE experiment_id = $1`, `DELETE FROM leaderboards WHERE experiment_id = $1`,
+			`DELETE FROM experiments WHERE id = $1`,
+		} {
+			_, _ = srv.db.Exec(ctx, q, exp)
+		}
+	}()
+	if _, err := srv.db.Exec(ctx, `INSERT INTO experiments (id, task_id, status, systems) VALUES ($1, $2, 'active', $3)`, exp, task, systems); err != nil {
+		t.Fatal(err)
+	}
+	for _, sys := range systems {
+		for _, br := range briefs {
+			if _, err := srv.db.Exec(ctx, `INSERT INTO outputs (experiment_id, system_id, brief_id, take, source_sha256, audio_key, duration_s)
+				VALUES ($1, $2, $3, 1, 'test', 'test/none.m4a', 20)`, exp, sys, br); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	var bt battleResp
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
+		t.Fatalf("battle: %d", code)
+	}
+	var again battleResp
+	c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &again)
+	if again.ID != bt.ID {
+		t.Fatal("an unanswered battle must be returned again")
+	}
+	need := bt.Protocol.Rules.RequireListenSeconds
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "listenA": need - 1, "listenB": need}, nil); code != 400 {
+		t.Fatalf("vote without listening: want 400, got %d", code)
+	}
+	if bt.Protocol.Secondary != nil {
+		if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "listenA": need, "listenB": need}, nil); code != 400 {
+			t.Fatalf("vote without the adherence answer: want 400, got %d", code)
+		}
+	}
+	var rev map[string]map[string]string
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"Groove", "bogus"}, "listenA": need, "listenB": need}, &rev); code != 200 {
+		t.Fatalf("vote: %d", code)
+	}
+	if rev["a"]["id"] == "" || rev["a"]["id"] == rev["b"]["id"] {
+		t.Fatalf("bad reveal: %+v", rev)
+	}
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "b", "adherence": "a", "listenA": need, "listenB": need}, nil); code != 409 {
+		t.Fatalf("double vote: want 409, got %d", code)
+	}
+	var reasons []string
+	_ = srv.db.QueryRow(ctx, `SELECT reasons FROM battles WHERE id = $1`, bt.ID).Scan(&reasons)
+	if len(reasons) != 1 || reasons[0] != "Groove" {
+		t.Fatalf("reasons not filtered to the protocol list: %v", reasons)
+	}
+
+	// Only open weights: never a pair with a system that is not open-weight.
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp, "weights": "closed"}, nil); code != 400 {
+		t.Fatalf("unknown weights filter: want 400, got %d", code)
+	}
+	var open int
+	_ = srv.db.QueryRow(ctx, `SELECT count(*) FROM systems WHERE id = ANY($1) AND weights = 'open'`, systems).Scan(&open)
+	var ob battleResp
+	code := c.do("POST", "/api/battles", map[string]string{"experiment": exp, "weights": "open"}, &ob)
+	if open < 2 && code != 404 {
+		t.Fatalf("open-weight battle with %d open systems: want 404, got %d", open, code)
+	}
+	if open == 2 && code != 201 {
+		t.Fatalf("open-weight battle: want 201, got %d", code)
+	}
+
+	// A second experiment with two open-weight systems and one that is not: an
+	// open-only listener gets exactly the one open pair, then nothing.
+	var mixed []string
+	_ = srv.db.QueryRow(ctx, `SELECT coalesce(array_agg(id), '{}') FROM (
+		(SELECT id FROM systems WHERE weights = 'open' ORDER BY id LIMIT 2)
+		UNION ALL (SELECT id FROM systems WHERE weights <> 'open' ORDER BY id LIMIT 1)) s`).Scan(&mixed)
+	if len(mixed) < 3 {
+		t.Log("fewer than two open-weight systems; skipping the open-only checks")
+		return
+	}
+	exp2 := exp + "-open"
+	defer func() {
+		for _, q := range []string{`DELETE FROM battles WHERE experiment_id = $1`, `DELETE FROM outputs WHERE experiment_id = $1`, `DELETE FROM experiments WHERE id = $1`} {
+			_, _ = srv.db.Exec(ctx, q, exp2)
+		}
+	}()
+	if _, err := srv.db.Exec(ctx, `INSERT INTO experiments (id, task_id, status, systems) VALUES ($1, $2, 'active', $3)`, exp2, task, mixed); err != nil {
+		t.Fatal(err)
+	}
+	for _, sys := range mixed {
+		if _, err := srv.db.Exec(ctx, `INSERT INTO outputs (experiment_id, system_id, brief_id, take, source_sha256, audio_key, duration_s)
+			VALUES ($1, $2, $3, 1, 'test', 'test/none.m4a', 20)`, exp2, sys, briefs[0]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var mb battleResp
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp2, "weights": "open"}, &mb); code != 201 {
+		t.Fatalf("open-only battle: want 201, got %d", code)
+	}
+	var closedSides int
+	_ = srv.db.QueryRow(ctx, `SELECT count(*) FROM battles b JOIN outputs o ON o.id IN (b.output_a, b.output_b)
+		JOIN systems s ON s.id = o.system_id WHERE b.id = $1 AND s.weights <> 'open'`, mb.ID).Scan(&closedSides)
+	if closedSides != 0 {
+		t.Fatalf("open-only battle has %d side(s) that are not open-weight", closedSides)
+	}
+	if code := c.do("POST", "/api/battles/"+mb.ID+"/skip", nil, nil); code != 204 && code != 200 {
+		t.Fatalf("skip: %d", code)
+	}
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp2, "weights": "open"}, nil); code != 404 {
+		t.Fatalf("open pairs used up: want 404, got %d", code)
+	}
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp2}, nil); code != 201 {
+		t.Fatalf("everything still has pairs with the other system: want 201, got %d", code)
+	}
+
+	// Put back vs skip, in an experiment with exactly one pair: a put-back pair
+	// is dealt again (as a new battle), a skipped one never.
+	exp3 := exp + "-one"
+	defer func() {
+		for _, q := range []string{`DELETE FROM battles WHERE experiment_id = $1`, `DELETE FROM outputs WHERE experiment_id = $1`, `DELETE FROM experiments WHERE id = $1`} {
+			_, _ = srv.db.Exec(ctx, q, exp3)
+		}
+	}()
+	if _, err := srv.db.Exec(ctx, `INSERT INTO experiments (id, task_id, status, systems) VALUES ($1, $2, 'active', $3)`, exp3, task, systems); err != nil {
+		t.Fatal(err)
+	}
+	for _, sys := range systems {
+		if _, err := srv.db.Exec(ctx, `INSERT INTO outputs (experiment_id, system_id, brief_id, take, source_sha256, audio_key, duration_s)
+			VALUES ($1, $2, $3, 1, 'test', 'test/none.m4a', 20)`, exp3, sys, briefs[0]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var first, second battleResp
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp3}, &first); code != 201 {
+		t.Fatalf("one-pair battle: want 201, got %d", code)
+	}
+	if code := c.do("POST", "/api/battles/"+first.ID+"/put-back", nil, nil); code != 204 {
+		t.Fatalf("put back: want 204, got %d", code)
+	}
+	if code := c.do("POST", "/api/battles/"+first.ID+"/vote", map[string]any{"choice": "a", "listenA": need, "listenB": need}, nil); code != 409 {
+		t.Fatalf("vote on a put-back battle: want 409, got %d", code)
+	}
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp3}, &second); code != 201 {
+		t.Fatalf("a put-back pair must be dealt again: want 201, got %d", code)
+	}
+	if second.ID == first.ID {
+		t.Fatal("the put-back battle itself must not come back; a new battle for the pair must")
+	}
+	if code := c.do("POST", "/api/battles/"+second.ID+"/skip", nil, nil); code != 204 {
+		t.Fatalf("skip: want 204, got %d", code)
+	}
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp3}, nil); code != 404 {
+		t.Fatalf("a skipped pair must never come back: want 404, got %d", code)
+	}
+}
+
+// Me mirrors publicUser for decoding.
+type Me = publicUser

@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: elevenlabs
+name: ElevenLabs
+url: https://elevenlabs.io
+description: >-
+  An audio AI company known for speech synthesis; Eleven Music is its music
+  generation model, available through its API.

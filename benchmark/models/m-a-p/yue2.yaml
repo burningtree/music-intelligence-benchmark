@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: m-a-p/yue2
+vendor: m-a-p
+name: YuE2-3B
+weights: open
+url: https://github.com/multimodal-art-projection/YuE
+licence: >-
+  Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission
+  (see MODEL_LICENSE in the repository).
+description: >-
+  YuE2-3B, an open-weight lyrics-to-song model. From a style prompt and lyrics
+  it first writes its own plan of the song, melody and chords as ABC notation,
+  then generates the audio from that plan; YuE2-Vae decodes it to 48 kHz
+  stereo. It needs lyrics and does not write them. The official release runs
+  in BF16; quantised variants come from community conversions.
+links:
+  - { label: YuE2-3B on Hugging Face, url: https://huggingface.co/m-a-p/YuE2-3B }

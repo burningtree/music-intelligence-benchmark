@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Rapped verses and a sung hook: flow, timing and the switch between the two.
+id: lyrics-0005
+title: Block by Block
+prompt: >-
+  Boom-bap hip-hop at 90 BPM. Two eight-bar rap verses, delivered by a male
+  rapper with a clear, rhythmic flow over a dusty sampled piano loop, hard kick
+  and snare and deep bass. A soulful singer takes each chorus. Ends on the
+  chorus.
+prompt_style: structural
+lyrics: |
+  [verse]
+  Woke up early, city still asleep
+  Corner store light and the steam from the street
+  Mama on the late shift, Papa never home
+  Learned how to build a whole world on my own
+  Notebook in my pocket, every page a plan
+  Rhymes on the bus, writing with a shaky hand
+  Teachers said I talk too much, I guess they were right
+  Now I talk for the block every single night
+
+  [chorus]
+  Block by block, we build it up
+  Brick by brick, we never stop
+  From the bottom to the top
+  Block by block, block by block
+
+  [verse]
+  Twenty dollars and a borrowed microphone
+  Studio's a closet but it feels like a throne
+  Friends came through, every voice in the hall
+  Now my little brother wants to rap on it all
+  Never had a key so we built our own door
+  Every no I got made me hungry for more
+  Look at the skyline, it ain't so far
+  Block by block, now you know who we are
+
+  [chorus]
+  Block by block, we build it up
+  Brick by brick, we never stop
+  From the bottom to the top
+  Block by block, block by block
+vocals: required
+language: en
+genres: [boom-bap]
+constraints:
+  tempo_bpm: 90
+  vocal_style: rapped verses, sung chorus
+difficulty: intermediate
+focus: [rap flow and timing, rapped versus sung delivery, lyric intelligibility]
+license: CC-BY-4.0
+author: mib-editors

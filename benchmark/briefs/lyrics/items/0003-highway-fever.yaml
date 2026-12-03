@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Full-band energy: guitars, drums and a shouted bridge without burying the voice.
+id: lyrics-0003
+title: Highway Fever
+prompt: pop rock, driving, 140 bpm, electric guitars, live drums, male vocals, anthemic chorus, gang vocals
+prompt_style: tag-based
+lyrics: |
+  [verse]
+  Engine running hot and the radio's loud
+  Leaving all the noise of this little town
+  Got a full tank, a map and a broken plan
+  Gonna find out where the long road ends
+
+  [chorus]
+  We got highway fever, burning through the night
+  Headlights on the white lines, we're alive, alive
+  Nobody can stop us, nobody knows our names
+  We got highway fever and we'll never be the same
+
+  [verse]
+  Mama said be careful, Daddy said don't go
+  But the open road is the only home I know
+  Windows rolled down and the summer in my hair
+  We'll be singing loud till we get somewhere
+
+  [chorus]
+  We got highway fever, burning through the night
+  Headlights on the white lines, we're alive, alive
+  Nobody can stop us, nobody knows our names
+  We got highway fever and we'll never be the same
+
+  [bridge]
+  Hey! Hey! Turn it up!
+  Hey! Hey! Don't slow down!
+
+  [chorus]
+  We got highway fever, burning through the night
+  Headlights on the white lines, we're alive, alive
+  Nobody can stop us, nobody knows our names
+  We got highway fever and we'll never be the same
+vocals: required
+language: en
+genres: [pop-rock]
+constraints:
+  tempo_bpm: 140
+difficulty: baseline
+focus: [energy, balance of guitars and voice, chorus lift]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../packages/schemas/pool.json
+id: instrumentals
+title: Instrumental briefs
+description: >-
+  Written by the MIB editors for native instrumental generation: a description
+  of a piece without vocals. Kept apart from the song briefs so instrumental
+  battles use a vocal-free prompt set, as the spec asks. Brief files are
+  immutable once released; fix a brief by adding a new one.
+owner: mib-editors

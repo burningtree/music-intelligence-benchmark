@@ -1,0 +1,519 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { invalidate } from '$app/navigation';
+	import { api, ApiError, type Battle, type Reveal } from '#lib/api.ts';
+	import Player from '#lib/components/Player.svelte';
+	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
+	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
+	import { DEFAULT_PREFS, isDefault, loadPrefs, savePrefs, toRequest, type BattlePrefs } from '#lib/battlePrefs.ts';
+
+	let battle = $state<Battle | null>(null);
+	let reveal = $state<Reveal | null>(null);
+	let choice = $state<string | null>(null); // a, b, tie or both_bad: picked before submitting
+	let reasons = $state<string[]>([]);
+	let adherence = $state<string | null>(null); // which follows the request more closely
+	let listenA = $state(0);
+	let listenB = $state(0);
+	let loading = $state(false);
+	let message = $state<string | null>(null);
+	let sending = $state(false);
+	let votesThisSession = $state(0);
+	let playerA: Player | undefined = $state();
+	let playerB: Player | undefined = $state();
+	let lyricsOpen = $state(false);
+	let lastSide: 'a' | 'b' = 'a'; // the side Space and the arrows act on
+
+	/** Which battles to deal (see #lib/battlePrefs.ts). Read in the browser before the first battle. */
+	let prefs = $state<BattlePrefs>({ ...DEFAULT_PREFS });
+	let prefsRead = false;
+	/** New preferences deal a new battle that follows them, like New battle: an unanswered one is put back, not skipped. */
+	function setPrefs(next_: BattlePrefs) {
+		if (loading || sending) return;
+		prefs = next_;
+		savePrefs(next_);
+		leave('put-back');
+	}
+
+	const need = $derived(battle?.protocol.rules.require_listen_seconds ?? 0);
+	const ready = $derived(listenA >= need && listenB >= need);
+	const needsAdherence = $derived(!!battle?.protocol.secondary);
+	const canSubmit = $derived(!!choice && (!needsAdherence || !!adherence) && ready && !sending && !reveal);
+	// What still stands between the listener and Submit, in plain words.
+	const status = $derived.by(() => {
+		const leftA = Math.max(0, need - listenA);
+		const leftB = Math.max(0, need - listenB);
+		if (leftA && leftB) return `Listen to both versions for ${need}s to submit`;
+		if (leftA) return `Listen to A for ${leftA.toFixed(1)}s more to submit`;
+		if (leftB) return `Listen to B for ${leftB.toFixed(1)}s more to submit`;
+		if (!choice) return 'Pick the version you prefer';
+		if (needsAdherence && !adherence) return 'Say which follows the request more closely';
+		return null;
+	});
+
+	async function next() {
+		loading = true;
+		message = null;
+		reveal = null;
+		choice = null;
+		reasons = [];
+		adherence = null;
+		listenA = listenB = 0;
+		lastSide = 'a';
+		lyricsOpen = false;
+		try {
+			// No experiment chosen: the server picks a random active one.
+			battle = await api<Battle>('/battles', { method: 'POST', json: toRequest(prefs) });
+		} catch (e) {
+			battle = null;
+			message = e instanceof ApiError ? e.message : 'Could not load the next battle.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function submit() {
+		if (!battle || !canSubmit || !choice) return;
+		sending = true;
+		message = null;
+		try {
+			reveal = await api<Reveal>(`/battles/${battle.id}/vote`, {
+				method: 'POST',
+				json: { choice, adherence, reasons, listenA, listenB }
+			});
+			votesThisSession += 1;
+			playerA?.pause();
+			playerB?.pause();
+			invalidate('app:me');
+		} catch (e) {
+			message = e instanceof ApiError ? e.message : 'Your vote could not be saved.';
+		} finally {
+			sending = false;
+		}
+	}
+
+	function pick(c: string) {
+		if (!reveal) choice = c;
+	}
+
+	/**
+	 * Leave this battle unanswered and deal a new one. put-back (New battle,
+	 * changed preferences): the pair may come again later. skip (Skip): the
+	 * listener never gets this pair again. Neither counts as a vote.
+	 */
+	async function leave(how: 'put-back' | 'skip') {
+		playerA?.pause();
+		playerB?.pause();
+		if (battle && !reveal) {
+			try {
+				await api(`/battles/${battle.id}/${how}`, { method: 'POST' });
+			} catch {
+				/* already voted, skipped or put back: just deal the next one */
+			}
+		}
+		battle = null;
+		next();
+	}
+
+	/** Space plays or pauses, 1 and 2 switch sides, arrows seek, Enter submits. */
+	function onkeydown(e: KeyboardEvent) {
+		if (!battle || e.metaKey || e.ctrlKey || e.altKey) return;
+		const t = e.target as HTMLElement;
+		if (t.closest('input, textarea, select, [contenteditable]')) return;
+		const current = lastSide === 'b' ? playerB : playerA;
+		if (e.key === ' ') {
+			// Space always plays or pauses, even with a pick button focused.
+			current?.toggle();
+		} else if (e.key === '1' || e.key.toLowerCase() === 'a') {
+			if (e.shiftKey && !reveal) pick('a');
+			else playerA?.play();
+		} else if (e.key === '2' || e.key.toLowerCase() === 'b') {
+			if (e.shiftKey && !reveal) pick('b');
+			else playerB?.play();
+		} else if (e.key === 'ArrowRight' && !t.closest('[role=slider]')) current?.seekBy(5);
+		else if (e.key === 'ArrowLeft' && !t.closest('[role=slider]')) current?.seekBy(-5);
+		else if (e.key === 'Enter' && !t.closest('button, a')) {
+			if (reveal) next();
+			else submit();
+		} else return;
+		e.preventDefault();
+	}
+
+	function toggleReason(r: string) {
+		reasons = reasons.includes(r) ? reasons.filter((x) => x !== r) : [...reasons, r];
+	}
+
+	$effect(() => {
+		if (!prefsRead) {
+			prefsRead = true;
+			prefs = loadPrefs();
+		}
+		if (page.data.me && !battle && !loading && !message) next();
+	});
+
+	const choiceLabel: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'about the same', both_bad: 'both are bad' };
+</script>
+
+<svelte:window {onkeydown} />
+
+<svelte:head><title>Blind battle · MIB</title></svelte:head>
+
+<div class="wrap page">
+	{#if page.data.me}
+		<BattlePrefsPanel {prefs} disabled={loading || sending} onchange={setPrefs} />
+	{/if}
+
+	<div class="top">
+		<div>
+			<p class="eyebrow">Blind battle{#if battle} · {battle.task}{/if}</p>
+			<h1>{battle?.protocol.question || 'Which do you prefer?'}</h1>
+		</div>
+		<div class="meta">
+			{#if page.data.me}
+				<button class="btn btn-sm" onclick={() => leave('put-back')} disabled={loading} title="Another random battle; this pair may come again later">↻ New battle</button>
+				{#if battle && !reveal}
+					<button class="btn btn-sm btn-ghost" onclick={() => leave('skip')} disabled={loading} title="Never show me this pair again">Skip pair</button>
+				{/if}
+			{/if}
+			{#if battle}<a class="btn btn-sm" href="/benchmarks/{battle.familySlug}#{battle.experiment}">Leaderboard</a>{/if}
+		</div>
+	</div>
+
+	{#if !page.data.me}
+		<div class="card gate">
+			<h3>Sign in to vote</h3>
+			<p>Votes need an account so each listener counts once. Accounts use passkeys: no password, no email.</p>
+			<div class="row">
+				<a class="btn btn-primary" href="/signup?next={encodeURIComponent(page.url.pathname)}">Create an account</a>
+				<a class="btn" href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a>
+			</div>
+		</div>
+	{:else if message && !battle}
+		<div class="notice"><p>{message}</p></div>
+		<div class="retry">
+			<button class="btn" onclick={next}>Try again</button>
+			{#if !isDefault(prefs)}<button class="btn" onclick={() => setPrefs({ ...DEFAULT_PREFS })}>Reset preferences</button>{/if}
+		</div>
+	{:else if battle}
+		<div class="brief card">
+			<div class="ask">
+				<p class="eyebrow">The request · exactly what both systems were given</p>
+				{#if battle.brief.prompt}<p class="prompt">{battle.brief.prompt}</p>{/if}
+				<div class="chips">
+					{#if battle.brief.vocals}<span class="badge">Vocals: {battle.brief.vocals}</span>{/if}
+					{#if battle.brief.language}<span class="badge">Language: {battle.brief.language}</span>{/if}
+					{#each battle.brief.genres ?? [] as g (g)}<span class="badge">{g}</span>{/each}
+				</div>
+			</div>
+			{#if battle.brief.lyrics}
+				<div class="lyrics">
+					<div class="lyrics-head">
+						<p class="eyebrow">Lyrics · both systems were given these</p>
+						<button class="link" onclick={() => (lyricsOpen = !lyricsOpen)} aria-expanded={lyricsOpen}>
+							{lyricsOpen ? 'Collapse' : 'Show all'}
+						</button>
+					</div>
+					<div class="lyrics-text" class:open={lyricsOpen}>{battle.brief.lyrics.trim()}</div>
+				</div>
+			{/if}
+		</div>
+
+		{#key battle.id}
+			<div class="duel">
+				<Player
+					bind:this={playerA}
+					label="A"
+					src={battle.a.url}
+					duration={battle.a.durationS}
+					peaks={battle.a.peaks}
+					{need}
+					bind:listened={listenA}
+					picked={choice === 'a'}
+					locked={!!reveal}
+					onpick={() => pick('a')}
+					onplay={() => {
+						lastSide = 'a';
+						playerB?.pause();
+					}}
+				>
+					{#snippet footer()}
+						{#if reveal}
+							<div class="reveal" class:win={choice === 'a'}>
+								<strong>{reveal.a.name}</strong>
+								<WeightsBadge weights={reveal.a.weights} />
+							</div>
+						{/if}
+					{/snippet}
+				</Player>
+				<Player
+					bind:this={playerB}
+					label="B"
+					src={battle.b.url}
+					duration={battle.b.durationS}
+					peaks={battle.b.peaks}
+					{need}
+					bind:listened={listenB}
+					picked={choice === 'b'}
+					locked={!!reveal}
+					onpick={() => pick('b')}
+					onplay={() => {
+						lastSide = 'b';
+						playerA?.pause();
+					}}
+				>
+					{#snippet footer()}
+						{#if reveal}
+							<div class="reveal" class:win={choice === 'b'}>
+								<strong>{reveal.b.name}</strong>
+								<WeightsBadge weights={reveal.b.weights} />
+							</div>
+						{/if}
+					{/snippet}
+				</Player>
+			</div>
+		{/key}
+
+		{#if !reveal}
+			<div class="others">
+				<button class="alt" class:on={choice === 'tie'} aria-pressed={choice === 'tie'} onclick={() => pick('tie')}>About the same</button>
+				<button class="alt" class:on={choice === 'both_bad'} aria-pressed={choice === 'both_bad'} onclick={() => pick('both_bad')}>Both are bad</button>
+			</div>
+
+			{#if battle.protocol.secondary}
+				<div class="reasons">
+					<p class="hint">{battle.protocol.secondary.question} <span class="muted">Answer this separately from which you prefer.</span></p>
+					<div class="chips">
+						{#each [['a', 'A'], ['b', 'B'], ['tie', 'About the same']] as const as [v, label] (v)}
+							<button class="chip" class:on={adherence === v} aria-pressed={adherence === v} onclick={() => (adherence = v)}>{label}</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
+
+			<div class="reasons">
+				<p class="hint">Optional: what made the difference?</p>
+				<div class="chips">
+					{#each battle.protocol.reasons as r (r)}
+						<button class="chip" class:on={reasons.includes(r)} aria-pressed={reasons.includes(r)} onclick={() => toggleReason(r)}>{r}</button>
+					{/each}
+				</div>
+			</div>
+
+			<div class="bar">
+				<p class="state" aria-live="polite">{#if message}<span class="error">{message}</span>{:else}{status ?? 'Ready to submit'}{/if}</p>
+				<div class="actions">
+					<button class="btn btn-primary" onclick={submit} disabled={!canSubmit}>{sending ? 'Submitting…' : 'Submit'}</button>
+				</div>
+			</div>
+			<p class="keys mono">
+				<kbd>Space</kbd> play/pause · <kbd>1</kbd> <kbd>2</kbd> play A/B · <kbd>←</kbd> <kbd>→</kbd> 5s · <kbd>⇧1</kbd> <kbd>⇧2</kbd> pick · <kbd>Enter</kbd> submit
+			</p>
+		{:else}
+			<div class="after card">
+				<p>You voted <strong>{choiceLabel[choice ?? '']}</strong>. Thank you!</p>
+				<p class="mono muted">{votesThisSession} vote{votesThisSession === 1 ? '' : 's'} this session</p>
+				<button class="btn btn-signal" onclick={next} disabled={loading}>Next battle →</button>
+			</div>
+		{/if}
+	{:else}
+		<p class="muted">Loading the next battle…</p>
+	{/if}
+</div>
+
+<style>
+	.retry {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.page {
+		padding-top: 40px;
+		max-width: 940px;
+	}
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin-bottom: 18px;
+	}
+	h1 {
+		font-size: clamp(2rem, 4vw, 2.8rem);
+		margin: 0;
+	}
+	.meta {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	.gate .row {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.brief {
+		margin-bottom: 16px;
+	}
+	.prompt {
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		line-height: 1.3;
+		overflow-wrap: anywhere; /* tag lists like "Pop,Rock,Country" have no spaces */
+	}
+	.lyrics {
+		border-top: 1px solid var(--line);
+		margin-top: 18px;
+		padding-top: 14px;
+	}
+	.lyrics-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 8px;
+	}
+	.link {
+		font: inherit;
+		font-size: 0.8rem;
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--muted);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+	.link:hover {
+		color: var(--ink);
+	}
+	.lyrics-text {
+		white-space: pre-line;
+		line-height: 1.55;
+		font-size: 0.92rem;
+		color: var(--ink-2);
+		max-height: 200px;
+		overflow: auto;
+		padding-right: 8px;
+		mask-image: linear-gradient(to bottom, #000 82%, transparent);
+	}
+	.lyrics-text.open {
+		max-height: none;
+		mask-image: none;
+		columns: 15rem; /* full lyrics flow in columns to stay short */
+		column-gap: 32px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.duel {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+	}
+	.reveal {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 16px;
+		border-radius: 12px;
+		border: 1px dashed var(--line-strong);
+		animation: pop 0.25s ease-out;
+	}
+	.reveal.win {
+		border: 1px solid var(--signal);
+		background: var(--signal-soft);
+	}
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+	.after {
+		margin-top: 16px;
+	}
+	.others {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.alt {
+		font: inherit;
+		padding: 9px 18px;
+		border-radius: 999px;
+		border: 1px solid var(--line-strong);
+		background: transparent;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.alt:hover {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+	.alt.on {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--bg);
+	}
+	.reasons {
+		margin-top: 18px;
+	}
+	.bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin-top: 18px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+	}
+	.state {
+		margin: 0;
+		color: var(--muted);
+	}
+	.actions {
+		display: flex;
+		gap: 8px;
+	}
+	.keys {
+		font-size: 0.72rem;
+		color: var(--muted);
+		margin-top: 10px;
+	}
+	kbd {
+		font: inherit;
+		padding: 1px 5px;
+		border: 1px solid var(--line-strong);
+		border-radius: 4px;
+	}
+	.chip {
+		font: inherit;
+		font-size: 0.85rem;
+		padding: 6px 12px;
+		border-radius: 999px;
+		border: 1px solid var(--line-strong);
+		background: transparent;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.chip:hover {
+		border-color: var(--ink);
+	}
+	.chip.on {
+		background: var(--ink);
+		color: var(--bg);
+		border-color: var(--ink);
+	}
+	.muted {
+		color: var(--muted);
+	}
+	@media (max-width: 720px) {
+		.duel {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

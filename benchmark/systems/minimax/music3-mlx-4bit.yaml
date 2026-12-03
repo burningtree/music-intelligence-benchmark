@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: minimax/music3-mlx-4bit
+name: MiniMax Music 3 (MLX 4-bit)
+model: minimax/music3
+variant: MLX 4-bit
+provider: MiniMax
+weights: open
+url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+access: local inference
+licence: MiniMax-Music3 Community License
+description: >-
+  MiniMax's open-weight Music 3 run locally on Apple Silicon through mlx-audio,
+  with mlx-community's 4-bit conversion (mlx-community/MiniMax-Music3-4bit, a
+  community conversion, not an official MiniMax release). It always needs lyrics
+  and does not write them, so it takes part in lyrics-to-song and, with its
+  instrumental switch (lyrics "[instrumental]"), in native instrumental, not in
+  text-to-song. It decides its own length and ending; it is given the task's
+  maximum (300 s) as its cap, since its own default cap of 60 s would cut songs
+  short. The weights are quantized to 4 bits to fit a 16 GB Mac, so this is a
+  separate entry from the full-precision model and from MiniMax's API.
+duration: own              # ends its songs itself, within the task's max_duration_s
+pipeline:
+  - name: MiniMax-Music3 language model (4-bit)
+    role: autoregressive model that plans the song as audio tokens from the caption and lyrics
+  - name: MiniMax-Music3 flow decoder and vocoder
+    role: renders the planned frames to 44.1 kHz stereo audio (Euler flow matching, 30 steps)
+configurations:
+  - id: default
+    description: >-
+      mlx-community 4-bit weights, 30 flow steps (the model's maximum and default),
+      no CFG (1.0, the default), cap at the task's max_duration_s, a random seed per
+      take (recorded).
+output_policy:
+  policy: all
+  per_call: 1              # one song per run; local systems make one song at a time
+# Runs mlx-audio from the venv in /Volumes/RemiqoraData/minimax-music3 (set
+# MINIMAX_MUSIC3_DIR if it is elsewhere). The weights (~9.2 GB) are downloaded
+# from Hugging Face on the first run.
+generate:
+  kind: command
+  run:
+    cwd: ${MINIMAX_MUSIC3_DIR:-/Volumes/RemiqoraData/minimax-music3}
+    command: [.venv/bin/python, -m, mlx_audio.music.generate, --model, mlx-community/MiniMax-Music3-4bit, --caption, "{{prompt}}", --lyrics, "{{lyrics}}", --duration, "{{max_duration_s}}", --steps, "30", --seed, "{{seed}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [.venv/bin/python, -c, "import importlib.metadata as m; d = m.distribution('mlx-audio'); print(d.version, d.read_text('direct_url.json'))"]
+      - [sh, -c, "ls -l ~/.cache/huggingface/hub/models--mlx-community--MiniMax-Music3-4bit/snapshots/*/ 2>&1"]   # the weights' snapshot
+    timeout_s: 10800
+  by_task:
+    f1-native-instrumental:   # its own instrumental switch
+      run:
+        cwd: ${MINIMAX_MUSIC3_DIR:-/Volumes/RemiqoraData/minimax-music3}
+        command: [.venv/bin/python, -m, mlx_audio.music.generate, --model, mlx-community/MiniMax-Music3-4bit, --caption, "{{prompt}}", --lyrics, "[instrumental]", --duration, "{{max_duration_s}}", --steps, "30", --seed, "{{seed}}", --output, "{{out}}"]
+        output: wav
+        info:
+          - [.venv/bin/python, -c, "import importlib.metadata as m; d = m.distribution('mlx-audio'); print(d.version, d.read_text('direct_url.json'))"]
+          - [sh, -c, "ls -l ~/.cache/huggingface/hub/models--mlx-community--MiniMax-Music3-4bit/snapshots/*/ 2>&1"]
+        timeout_s: 10800
+  model_version: MiniMax Music 3 (mlx-community 4-bit, mlx-audio)
+verified: false            # set true once version, terms and output rights are checked

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# K-pop: Korean verses with an English hook, a pre-chorus build and group vocals.
+id: lyrics-0008
+title: Starlight
+prompt: >-
+  Produce a bright K-pop dance track for a girl group, around 124 BPM. Open with
+  a short synth hook. Keep the verses light and rhythmic, build tension in the
+  pre-chorus, then drop into a big chorus with layered group vocals. Sing the
+  Korean and English lines exactly as written.
+prompt_style: instructional
+lyrics: |
+  [verse]
+  오늘 밤 하늘이 반짝여
+  너를 향해 달려가
+  두근대는 내 마음을
+  숨길 수가 없어
+
+  [pre-chorus]
+  하나 둘 셋 눈을 감아
+  지금 이 순간을 느껴
+
+  [chorus]
+  Starlight, starlight, 나를 비춰줘
+  Starlight, starlight, 너와 함께라면
+  Shine on, shine on, 끝없이 높이
+  We're the starlight tonight
+
+  [verse]
+  멀리서도 느낄 수 있어
+  너의 목소리
+  어둠 속에 길을 잃어도
+  너만 보면 돼
+
+  [pre-chorus]
+  하나 둘 셋 눈을 감아
+  지금 이 순간을 느껴
+
+  [chorus]
+  Starlight, starlight, 나를 비춰줘
+  Starlight, starlight, 너와 함께라면
+  Shine on, shine on, 끝없이 높이
+  We're the starlight tonight
+vocals: required
+language: ko
+genres: [k-pop]
+constraints:
+  tempo_bpm: 124
+  vocal_style: group vocals in the chorus
+difficulty: intermediate
+focus: [Korean diction, switching between Korean and English, pre-chorus build, group vocals]
+license: CC-BY-4.0
+author: mib-editors

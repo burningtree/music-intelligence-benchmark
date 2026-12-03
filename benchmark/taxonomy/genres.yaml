@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../packages/schemas/taxonomy.json
+# Genre vocabulary used by briefs. Extend freely; ids are stable.
+id: genres
+items:
+  - { id: electronic, label: Electronic }
+  - { id: electroclash, label: Electroclash, parent: electronic }
+  - { id: techno, label: Techno, parent: electronic }
+  - { id: ambient, label: Ambient, parent: electronic }
+  - { id: pop, label: Pop }
+  - { id: rock, label: Rock }
+  - { id: metal, label: Metal, parent: rock }
+  - { id: hip-hop, label: Hip-hop }
+  - { id: jazz, label: Jazz }
+  - { id: folk, label: Folk }
+  - { id: classical, label: Classical }
+  - { id: rnb, label: R&B / soul }
+  - { id: latin, label: Latin }
+  - { id: country, label: Country }
+  - { id: easy-listening, label: "Easy Listening" }
+  - { id: regional-music, label: "Regional Music" }
+  - { id: asian-music, label: "Asian Music", parent: regional-music }
+  - { id: east-asian-music, label: "East Asian Music", parent: asian-music }
+  - { id: japanese-music, label: "Japanese Music", parent: east-asian-music }
+  - { id: enka, label: "Enka", parent: japanese-music }
+  - { id: jazz-funk, label: "Jazz-Funk", parent: jazz }
+  - { id: comedy, label: "Comedy" }
+  - { id: classical-music, label: "Classical Music" }
+  - { id: blues, label: "Blues" }
+  - { id: soul-blues, label: "Soul Blues", parent: blues }
+  - { id: jump-blues, label: "Jump Blues", parent: blues }
+  - { id: dark-ambient, label: "Dark Ambient", parent: ambient }
+  - { id: heartland-rock, label: "Heartland Rock", parent: rock }
+  - { id: industrial-and-noise, label: "Industrial & Noise" }
+  - { id: post-industrial, label: "Post-Industrial", parent: industrial-and-noise }
+  - { id: industrial-metal, label: "Industrial Metal", parent: post-industrial }
+  - { id: cyber-metal, label: "Cyber Metal", parent: industrial-metal }
+  - { id: funk-rock, label: "Funk Rock", parent: rock }
+  - { id: experimental-hip-hop, label: "Experimental Hip Hop", parent: hip-hop }
+  - { id: industrial-hip-hop, label: "Industrial Hip Hop", parent: experimental-hip-hop }
+  - { id: soul, label: "Soul", parent: rnb }
+  - { id: folktronica, label: "Folktronica", parent: electronic }
+  - { id: dance, label: "Dance" }
+  - { id: electronic-dance-music, label: "Electronic Dance Music", parent: dance }
+  - { id: eurobeat, label: "Eurobeat", parent: electronic-dance-music }
+  - { id: european-music, label: "European Music", parent: regional-music }
+  - { id: iberian-music, label: "Iberian Music", parent: european-music }
+  - { id: spanish-music, label: "Spanish Music", parent: iberian-music }
+  - { id: flamenco, label: "Flamenco", parent: spanish-music }
+  - { id: punk, label: "Punk" }
+  - { id: post-punk, label: "Post-Punk", parent: punk }
+  - { id: dance-punk, label: "Dance-Punk", parent: post-punk }
+  - { id: northern-american-music, label: "Northern American Music", parent: regional-music }
+  - { id: southern-gospel, label: "Southern Gospel", parent: northern-american-music }
+  - { id: hard-rock, label: "Hard Rock", parent: rock }
+  - { id: glam-metal, label: "Glam Metal", parent: hard-rock }
+  - { id: dance-pop, label: "Dance-Pop", parent: dance }
+  - { id: alternative-rock, label: "Alternative Rock", parent: rock }
+  - { id: indie-rock, label: "Indie Rock", parent: alternative-rock }
+  - { id: electropop, label: "Electropop", parent: electronic }
+  - { id: disco, label: "Disco", parent: dance }
+  - { id: nu-disco, label: "Nu-Disco", parent: disco }
+  - { id: pop-rock, label: "Pop Rock", parent: pop }
+  - { id: soft-rock, label: "Soft Rock", parent: pop-rock }
+  - { id: yacht-rock, label: "Yacht Rock", parent: soft-rock }
+  - { id: jazz-rock, label: "Jazz-Rock", parent: rock }
+  - { id: country-pop, label: "Country Pop", parent: country }
+  - { id: thrash-metal, label: "Thrash Metal", parent: metal }
+  - { id: honky-tonk, label: "Honky Tonk", parent: country }
+  - { id: bluegrass, label: "Bluegrass", parent: country }
+  - { id: emo, label: "Emo", parent: punk }
+  - { id: emo-pop, label: "Emo-Pop", parent: emo }
+  - { id: hispanic-music, label: "Hispanic Music", parent: regional-music }
+  - { id: hispanic-american-music, label: "Hispanic American Music", parent: hispanic-music }
+  - { id: reggaet-n, label: "Reggaetón", parent: hispanic-american-music }
+  - { id: psychedelia, label: "Psychedelia" }
+  - { id: psychedelic-rock, label: "Psychedelic Rock", parent: psychedelia }
+  - { id: space-rock, label: "Space Rock", parent: psychedelic-rock }
+  - { id: traditional-country, label: "Traditional Country", parent: country }
+  - { id: country-gospel, label: "Country Gospel", parent: traditional-country }
+  - { id: afro-trap, label: "Afro Trap", parent: hip-hop }
+  - { id: celtic-rock, label: "Celtic Rock", parent: european-music }
+  - { id: country-rock, label: "Country Rock", parent: northern-american-music }
+  - { id: boy-band, label: "Boy Band", parent: pop }
+  - { id: arabic-pop, label: "Arabic Pop", parent: pop }
+  - { id: south-asian-music, label: "South Asian Music", parent: asian-music }
+  - { id: bhangra, label: "Bhangra", parent: south-asian-music }
+  - { id: caribbean-music, label: "Caribbean Music", parent: regional-music }
+  - { id: bachata, label: "Bachata", parent: caribbean-music }
+  - { id: southern-soul, label: "Southern Soul", parent: soul }
+  - { id: grime, label: "Grime", parent: electronic-dance-music }
+  - { id: lo-fi-hip-hop, label: "Lo-Fi Hip Hop", parent: hip-hop }
+  - { id: christian-rock, label: "Christian Rock", parent: rock }
+  - { id: alternative-metal, label: "Alternative Metal", parent: metal }
+  - { id: rap-metal, label: "Rap Metal", parent: alternative-metal }
+  - { id: funk, label: "Funk", parent: rnb }
+  - { id: barbershop, label: "Barbershop", parent: northern-american-music }
+  - { id: swing, label: "Swing", parent: jazz }
+  - { id: swing-revival, label: "Swing Revival", parent: swing }
+  - { id: electro-disco, label: "Electro-Disco", parent: disco }
+  - { id: italo-disco, label: "Italo-Disco", parent: electro-disco }
+  - { id: hi-nrg, label: "Hi-NRG", parent: electro-disco }
+  - { id: j-pop, label: "J-Pop", parent: pop }
+  - { id: city-pop, label: "City Pop", parent: pop }
+  - { id: alternative-dance, label: "Alternative Dance", parent: dance }
+  - { id: rock-and-roll, label: "Rock & Roll", parent: rock }
+  - { id: boogie-woogie, label: "Boogie Woogie", parent: blues }
+  - { id: afro-jazz, label: "Afro-Jazz", parent: jazz }
+  - { id: cool-jazz, label: "Cool Jazz", parent: jazz }
+  - { id: ethio-jazz, label: "Ethio-Jazz", parent: jazz }
+  - { id: dixieland, label: "Dixieland", parent: jazz }
+  - { id: big-band, label: "Big Band", parent: jazz }
+  - { id: indie-pop, label: "Indie Pop", parent: pop }
+  - { id: boom-bap, label: "Boom Bap", parent: hip-hop }
+  - { id: salsa, label: "Salsa", parent: latin }
+  - { id: progressive-metal, label: "Progressive Metal", parent: metal }
+  - { id: neo-soul, label: "Neo-Soul", parent: soul }
+  - { id: baroque, label: "Baroque", parent: classical }
+  - { id: acid-techno, label: "Acid Techno", parent: techno }
+  - { id: experimental, label: "Experimental" }
+  - { id: house, label: "House", parent: dance }
+  - { id: k-pop, label: "K-Pop", parent: pop }
+  - { id: country-rap, label: "Country Rap", parent: country }

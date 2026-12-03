@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../packages/schemas/experiment.json
+# Native instrumental pilot on the editors' vocal-free briefs (instrumentals@v1):
+# systems get the description only. Stable Audio 3 cannot choose a length, so it
+# is told the task's requested length (180 s); systems that choose their own
+# length are told nothing, and the leaderboard notes the difference.
+id: 2026-12-f1-native-instrumental
+task: f1-native-instrumental
+status: draft              # until at least two systems have outputs
+systems:
+  - stability/stable-audio-3-medium     # local, official MLX port: told 180 s
+  - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: prompt + its instrumental switch, own length
+  - minimax/music3-mlx-4bit             # local, mlx-audio 4-bit: prompt + its instrumental switch, own length
+outputs_per_brief: 2       # two takes, one run each
+selection: all
+seed: 20261203

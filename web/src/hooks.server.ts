@@ -1,0 +1,20 @@
+import type { Handle } from '@sveltejs/kit/hooks';
+import { API_URL } from '$app/env/private';
+
+// Everything under /api is served by the Go API. Proxying it here keeps the
+// browser on one origin, which passkeys and the session cookie rely on. In
+// production a reverse proxy can route /api straight to Go instead.
+const HOP = ['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'host', 'content-length'];
+
+export const handle: Handle = async ({ event, resolve }) => {
+	if (!event.url.pathname.startsWith('/api/')) return resolve(event);
+	const target = new URL(event.url.pathname + event.url.search, API_URL);
+	const headers = new Headers(event.request.headers);
+	for (const h of HOP) headers.delete(h);
+	const method = event.request.method;
+	const body = method === 'GET' || method === 'HEAD' ? undefined : await event.request.arrayBuffer();
+	const res = await fetch(target, { method, headers, body, redirect: 'manual' });
+	const out = new Headers(res.headers);
+	for (const h of HOP) out.delete(h);
+	return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
+};

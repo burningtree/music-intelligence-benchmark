@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: levo/songgeneration
+name: SongGeneration (LeVo)
+model: tencent/songgeneration
+provider: Tencent
+weights: open
+url: https://github.com/tencent-ailab/SongGeneration
+access: local inference
+licence: see repository
+configurations:
+  - id: default
+    description: Default settings; record exact model version and options at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+verified: false            # set true once version, terms and output rights are checked

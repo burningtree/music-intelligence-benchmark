@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../packages/schemas/pool.json
+id: lyrics
+title: Lyrics briefs
+description: >-
+  Written by the MIB editors for lyrics-to-song: a style prompt and original
+  lyrics, so every system sings the same words and differs only in the music it
+  makes for them. Ten basic songs in mainstream genres (pop, folk, rock, neo-soul,
+  hip-hop, Mandopop, city pop, K-pop, reggaeton, country) and five languages
+  (English, Mandarin, Japanese, Korean, Spanish), at a baseline or intermediate
+  level. Lyrics use plain section tags ([verse], [pre-chorus], [chorus], [bridge],
+  [outro]) that YuE2, Suno and ACE-Step all read, and keep songs to about three
+  minutes. The prompts are phrased in ten different ways (see prompt_style), so no
+  prompting convention is favoured. Brief files are immutable once released; fix
+  a brief by adding a new one.
+owner: mib-editors

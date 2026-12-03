@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ace-studio/ace-music-v1.1-preview
+vendor: ace-studio
+name: ACE Music v1.1 preview
+weights: closed
+url: https://acemusic.ai
+description: >-
+  A preview of the next ACE Music model on the hosted service. Preview builds
+  can change, so each take records the exact build.

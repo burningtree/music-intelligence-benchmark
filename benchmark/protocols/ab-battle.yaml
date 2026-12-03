@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../packages/schemas/protocol.json
+id: ab-battle
+title: Blind A/B battle
+kind: pairwise
+question: Which song do you prefer overall?
+# One question for now. A second, separately rated question can be added as
+#   secondary: { id: adherence, question: Which follows the request more closely?, choices: [a, b, tie] }
+# (the web app and API support it; votes keep it in battles.adherence). It was
+# asked briefly in December 2026 and taken out to keep a vote quick.
+choices: [a, b, tie, both_bad]
+reasons: [Composition, Groove, Vocals, Production, Structure]
+rules:
+  same_brief: true          # both outputs answer the same brief
+  randomise_order: true
+  hide_identity_until_vote: true
+  require_listen_seconds: 10  # each side must be played before voting

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# mib command line (Bun): ./mib help
+exec bun "$(dirname "$0")/cli/src/main.ts" "$@"

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/family.json",
+  "title": "Benchmark family",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^F[0-9]+$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "area": {
+      "enum": [
+        "create",
+        "manipulate",
+        "understand",
+        "interact"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "preparation",
+        "retired"
+      ],
+      "description": "active families have running tasks; preparation families show an info page"
+    },
+    "phase": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec": {
+      "type": "string",
+      "description": "Page slug in the specification site"
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "code",
+    "slug",
+    "title",
+    "area",
+    "status",
+    "phase",
+    "order",
+    "summary",
+    "spec"
+  ]
+}

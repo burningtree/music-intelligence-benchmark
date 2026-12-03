@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# The plainest case: a short pop prompt and simple lyrics. Can the words be understood?
+id: lyrics-0001
+title: Paper Planes
+prompt: Upbeat pop song, female vocal, catchy chorus.
+prompt_style: minimal
+lyrics: |
+  [verse]
+  Folded every promise into paper wings
+  Threw them from the window just to see the things
+  They could carry over rooftops, over town
+  Never really cared where they came down
+
+  [chorus]
+  Paper planes, paper planes
+  Flying through the summer rain
+  Every word I couldn't say
+  Paper planes, carry them away
+
+  [verse]
+  You were at the corner with your hands up high
+  Catching all my secrets falling from the sky
+  Now you read them back to me and laugh out loud
+  I'm the only one who's hiding in the crowd
+
+  [chorus]
+  Paper planes, paper planes
+  Flying through the summer rain
+  Every word I couldn't say
+  Paper planes, carry them away
+
+  [bridge]
+  If one lands in your heart
+  Keep it, keep it
+  If one falls apart
+  Fold another, fold another
+
+  [chorus]
+  Paper planes, paper planes
+  Flying through the summer rain
+  Every word I couldn't say
+  Paper planes, carry them away
+vocals: required
+language: en
+genres: [pop]
+difficulty: baseline
+focus: [lyric intelligibility, hook, song structure]
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: mureka/v9.5
+name: Mureka V9.5
+model: mureka/v9.5
+provider: Mureka
+weights: closed
+url: https://www.mureka.ai
+access: web app or API
+configurations:
+  - id: default
+    description: Default settings; record exact model version and options at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+verified: false            # set true once version, terms and output rights are checked

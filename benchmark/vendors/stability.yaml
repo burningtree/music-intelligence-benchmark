@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: stability
+name: Stability AI
+url: https://stability.ai
+description: >-
+  Publishes the Stable Audio family of text-to-audio models for music and
+  sound, with open weights under the Stability AI Community License.

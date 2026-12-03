@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths: ['spec/**', '.github/workflows/**']
   workflow_dispatch:
 
 permissions:
@@ -23,11 +24,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: spec/package-lock.json
       - run: npm ci
+        working-directory: spec
       - run: npm run build
+        working-directory: spec
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: spec/dist
 
   deploy:
     needs: build

@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Sparse arrangement: vocal artefacts and weak instruments have nowhere to hide.
+id: songs-0002
+title: A Room Without You
+prompt: >-
+  That feeling when you go back to a place that used to be home and it isn't
+  anymore. Make it sound like that: close, fragile, one woman singing in English
+  over fingerpicked acoustic guitar and a little cello, with room to breathe between
+  the lines. No drums, nothing electronic, no backing vocals.
+prompt_style: emotional
+vocals: required
+language: en
+genres: [folk]
+constraints:
+  voices: 1
+  negative: [drums, electronic instruments, backing vocals]
+difficulty: baseline
+focus: [acoustic realism, vocal expression, negative constraints]
+license: CC-BY-4.0
+author: mib-editors

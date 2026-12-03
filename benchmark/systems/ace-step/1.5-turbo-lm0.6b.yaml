@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: ace-step/1.5-turbo-lm0.6b
+name: ACE-Step 1.5 Turbo (LM 0.6B)
+model: ace-studio/ace-step-1.5-turbo
+variant: LM 0.6B
+provider: ACE Studio
+weights: open
+url: https://github.com/ACE-Music/ACE-Step-1.5
+access: local inference
+licence: Apache-2.0
+description: >-
+  ACE-Step 1.5 run locally through its official API server (`acestep-api`,
+  http://127.0.0.1:8001): the turbo DiT with the 0.6B 5 Hz language model. Every
+  request names both models, and mib checks after each job that the server
+  really loaded the 0.6B language model, because ACE-Step loads it on the first
+  request and keeps whichever one that was. The turbo DiT (8 diffusion steps)
+  and the 0.6B LM are what the name says; the base or SFT DiT, or the 1.7B or 4B
+  LM, would be separate system entries, like Suno's v6 and v6 mini. For
+  text-to-song its own language model writes the lyrics and the style from the
+  description (description-only mode), so it is a native text-to-song system;
+  for lyrics-to-song it gets the prompt and the lyrics; for native instrumental
+  the prompt with its instrumental switch (lyrics "[Instrumental]"). The vocal language is
+  left to the language model to detect, since the task does not supply it.
+pipeline:
+  - name: acestep-5Hz-lm-0.6B
+    role: language model; in description-only mode writes the caption and lyrics, then plans the audio codes
+  - name: acestep-v15-turbo
+    role: diffusion transformer that renders the audio
+configurations:
+  - id: default
+    description: >-
+      Turbo DiT, 0.6B LM with thinking (LM plans the audio codes), installed defaults for steps and
+      guidance, one song per call with random seeds (each song's seed is recorded).
+output_policy:
+  policy: all              # every output is kept and used
+  per_call: 1              # batch_size 1: one song per call (two at once ran out of memory on a 16 GB Mac)
+# Generated through ACE-Step's official local API (start it with `acestep-api`
+# in the ACE-Step-1.5 checkout). mib never starts, stops or reconfigures it.
+generate:
+  kind: http
+  server:
+    url: ${ACESTEP_API_URL:-http://127.0.0.1:8001}
+    info: [/health, /v1/model_inventory, /v1/stats]
+    checks:
+      - { path: /health, at: data.loaded_model, equals: acestep-v15-turbo }
+  by_task:
+    f1-text-to-song:
+      submit:
+        path: /release_task
+        json: { sample_mode: true, sample_query: "{{prompt}}", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }
+    f1-native-instrumental:   # its own instrumental switch: lyrics "[Instrumental]"
+      submit:
+        path: /release_task
+        json: { prompt: "{{prompt}}", lyrics: "[Instrumental]", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }
+    f1-lyrics-to-song:
+      submit:
+        path: /release_task
+        json: { prompt: "{{prompt}}", lyrics: "{{lyrics}}", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }
+  # Status 0 = queued or running, 1 = succeeded, 2 = failed. `result` is a JSON
+  # string with one entry per song; mib reads it as JSON. A failed job says why
+  # only in progress_text (its log, ending with the exception). An unknown task id
+  # (the server restarted) also says status 0 but with an empty result: `lost`.
+  poll: { each: result.data.task_id, method: POST, path: /query_result, json: { task_id_list: ["{{item}}"] }, status: data.0.status, ready: "1", failed: ["2"], lost: "data.0.result[]", error: data.0.progress_text, interval_s: 5, timeout_s: 3600 }
+  # The language model is loaded by the first request that needs it, from that
+  # request's lm_model_path (0.6B in every request here), and then kept. After the
+  # job the LM must be loaded, or ACE-Step silently skipped it (it auto-disables
+  # thinking when the LM fails to load). Which LM it is cannot be read back:
+  # /v1/model_inventory's loaded_lm_model reads an attribute the LM handler never
+  # sets (ACE-Step ca1e85f) and falls back to ACESTEP_LM_MODEL_PATH, so it is null
+  # unless the server is started with --lm-model-path. The evidence is each
+  # record's server state before the job (/health llm_initialized) and its request.
+  verify:
+    - { path: /health, at: data.llm_initialized, equals: true }
+  download: { each: "result[].data[].result[]", path: "{{item.file}}" }
+  used: { each: "result[].data[].result[]", style: prompt, lyrics: lyrics }   # the caption and lyrics ACE-Step actually used
+  model_version: ACE-Step 1.5 (turbo DiT, 5 Hz LM 0.6B, official API)
+verified: false            # set true once version, terms and output rights are checked

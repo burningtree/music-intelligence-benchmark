@@ -1,0 +1,125 @@
+// validate / sync / release: the declarative benchmark.
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { type Benchmark, load, strip } from './declarations.ts';
+import { db, fail, rel } from './env.ts';
+
+export function validate(quiet = false): Benchmark {
+	const b = load();
+	for (const w of b.warnings) console.log(`warning: ${w}`);
+	for (const e of b.errors) console.log(`error:   ${e}`);
+	if (b.errors.length) fail(`${b.errors.length} error(s) in benchmark/`);
+	if (!quiet) {
+		const briefs = [...b.pools.values()].reduce((n, p) => n + p.items.size, 0);
+		console.log(
+			`ok: ${b.families.size} families, ${b.systems.size} systems, ${b.tasks.size} tasks, ` +
+				`${b.experiments.size} experiments, ${briefs} briefs in ${b.pools.size} pools`
+		);
+	}
+	return b;
+}
+
+/** Upsert every declaration into the database. YAML stays the source of truth. */
+export async function sync() {
+	const b = validate(true);
+	const sql = db();
+	let n = 0;
+	await sql.begin(async (tx) => {
+		for (const f of b.families.values()) {
+			await tx`INSERT INTO families (code, slug, title, area, status, phase, sort, summary, spec, tracks)
+				VALUES (${f.code}, ${f.slug}, ${f.title}, ${f.area}, ${f.status}, ${f.phase}, ${f.order},
+					${f.summary.trim()}, ${f.spec}, ${f.tracks ?? []})
+				ON CONFLICT (code) DO UPDATE SET slug=EXCLUDED.slug, title=EXCLUDED.title, area=EXCLUDED.area,
+					status=EXCLUDED.status, phase=EXCLUDED.phase, sort=EXCLUDED.sort, summary=EXCLUDED.summary,
+					spec=EXCLUDED.spec, tracks=EXCLUDED.tracks`;
+		}
+		for (const v of b.vendors.values()) {
+			const { id, name, ...meta } = strip(v);
+			await tx`INSERT INTO vendors (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
+				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
+		}
+		for (const m of b.models.values()) {
+			const { id, vendor, name, weights, ...meta } = strip(m);
+			await tx`INSERT INTO models (id, vendor_id, name, weights, meta)
+				VALUES (${id}, ${vendor}, ${name}, ${weights}, ${tx.json(meta)})
+				ON CONFLICT (id) DO UPDATE SET vendor_id=EXCLUDED.vendor_id, name=EXCLUDED.name,
+					weights=EXCLUDED.weights, meta=EXCLUDED.meta`;
+		}
+		for (const s of b.systems.values()) {
+			const { id, name, provider, weights, model, variant, ...meta } = strip(s);
+			await tx`INSERT INTO systems (id, name, provider, weights, model_id, variant, meta)
+				VALUES (${id}, ${name}, ${provider}, ${weights}, ${model ?? null}, ${variant ?? null}, ${tx.json(meta)})
+				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, provider=EXCLUDED.provider,
+					weights=EXCLUDED.weights, model_id=EXCLUDED.model_id, variant=EXCLUDED.variant, meta=EXCLUDED.meta`;
+		}
+		for (const p of b.protocols.values()) {
+			await tx`INSERT INTO protocols (id, config) VALUES (${p.id}, ${tx.json(strip(p))})
+				ON CONFLICT (id) DO UPDATE SET config=EXCLUDED.config`;
+		}
+		for (const t of b.tasks.values()) {
+			await tx`INSERT INTO tasks (id, family_code, title, protocol, config)
+				VALUES (${t.id}, ${t.family}, ${t.title}, ${t.protocol}, ${tx.json(strip(t))})
+				ON CONFLICT (id) DO UPDATE SET family_code=EXCLUDED.family_code, title=EXCLUDED.title,
+					protocol=EXCLUDED.protocol, config=EXCLUDED.config`;
+		}
+		for (const pool of b.pools.values()) {
+			const pd = pool.data;
+			await tx`INSERT INTO brief_pools (id, title, description, owner, source)
+				VALUES (${pool.id}, ${pd.title}, ${(pd.description ?? '').trim()}, ${pd.owner ?? ''}, ${tx.json(pd.source ?? {})})
+				ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title, description=EXCLUDED.description,
+					owner=EXCLUDED.owner, source=EXCLUDED.source`;
+			for (const brief of pool.items.values()) {
+				const { id, title, prompt, ...meta } = strip(brief.data);
+				await tx`INSERT INTO briefs (id, pool, title, prompt, sha256, meta)
+					VALUES (${id}, ${pool.id}, ${title}, ${prompt.trim()}, ${brief.sha256}, ${tx.json(meta)})
+					ON CONFLICT (id) DO UPDATE SET pool=EXCLUDED.pool, title=EXCLUDED.title, prompt=EXCLUDED.prompt,
+						sha256=EXCLUDED.sha256, meta=EXCLUDED.meta`;
+				n++;
+			}
+			for (const [version, rd] of pool.releases) {
+				const ids: string[] = rd.items.map((i: { id: string }) => i.id);
+				await tx`INSERT INTO brief_releases (pool, version, frozen, briefs)
+					VALUES (${pool.id}, ${version}, ${rd.frozen ?? null}, ${ids})
+					ON CONFLICT (pool, version) DO UPDATE SET frozen=EXCLUDED.frozen, briefs=EXCLUDED.briefs`;
+			}
+		}
+		for (const e of b.experiments.values()) {
+			await tx`INSERT INTO experiments (id, task_id, status, systems, config)
+				VALUES (${e.id}, ${e.task}, ${e.status}, ${e.systems}, ${tx.json(strip(e))})
+				ON CONFLICT (id) DO UPDATE SET task_id=EXCLUDED.task_id, status=EXCLUDED.status,
+					systems=EXCLUDED.systems, config=EXCLUDED.config`;
+		}
+	});
+	// Report declarations that exist only in the database.
+	const declared = { families: b.families, vendors: b.vendors, models: b.models, systems: b.systems, experiments: b.experiments };
+	for (const [table, ids] of Object.entries(declared)) {
+		const col = table === 'families' ? 'code' : 'id';
+		for (const row of await sql`SELECT ${sql(col)} AS id FROM ${sql(table)}`) {
+			if (!ids.has(row.id)) console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/`);
+		}
+	}
+	console.log(`synced ${b.families.size} families, ${b.vendors.size} vendors, ${b.models.size} models, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
+}
+
+/** Freeze every brief currently in a pool as the next release. */
+export function release(poolId: string) {
+	const b = load();
+	const blocking = b.errors.filter((e) => !e.includes('does not exist yet')); // the release we are creating
+	for (const e of blocking) console.log(`error:   ${e}`);
+	if (blocking.length) fail(`${blocking.length} error(s) in benchmark/`);
+	const pool = b.pools.get(poolId) ?? fail(`unknown pool '${poolId}'`);
+	const versions = [...pool.releases.keys()].map((v) => Number(v.slice(1))).sort((a, b) => a - b);
+	const version = `v${(versions.at(-1) ?? 0) + 1}`;
+	const path = join(pool.dir, 'releases', `${version}.yaml`);
+	const lines = [
+		'# yaml-language-server: $schema=../../../../packages/schemas/release.json',
+		'# Frozen by `mib release`. Never edit: released briefs are immutable.',
+		`pool: ${poolId}`,
+		`version: ${version}`,
+		`frozen: ${new Date().toISOString().slice(0, 10)}`,
+		'items:',
+		...[...pool.items.values()].sort((a, b) => a.id.localeCompare(b.id)).map((br) => `  - { id: ${br.id}, sha256: ${br.sha256} }`)
+	];
+	writeFileSync(path, lines.join('\n') + '\n');
+	console.log(`released ${poolId}@${version} with ${pool.items.size} briefs → ${rel(path)}`);
+}

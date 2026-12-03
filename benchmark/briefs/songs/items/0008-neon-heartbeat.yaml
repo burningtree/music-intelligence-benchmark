@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# A non-European language in one of the most produced genres there is: section
+# changes, a rap verse inside a sung song and a precise, polished mix.
+id: songs-0008
+title: Neon Heartbeat
+prompt: >-
+  Write a high-energy K-pop song about finally telling someone how you feel. Sing it
+  mainly in Korean, with a few English phrases in the hook. Use several distinct
+  group vocalists and give one member a short rap verse. Keep the production punchy
+  and polished with synths and brass, build to a big chorus, then cut sharply into a
+  dance break with a beat switch before the final chorus.
+prompt_style: instructional
+vocals: required
+language: ko
+genres: [k-pop]
+constraints:
+  voices: group, several distinct singers and a rapper
+  structure: rap verse, beat switch into a dance break before the final chorus
+difficulty: intermediate
+focus: [non-European language, section changes, production polish]
+license: CC-BY-4.0
+author: mib-editors

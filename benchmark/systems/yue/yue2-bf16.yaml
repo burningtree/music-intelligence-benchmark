@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: yue/yue2-bf16
+name: YuE2-3B (BF16)
+model: m-a-p/yue2
+variant: BF16
+provider: M-A-P (Multimodal Art Projection)
+weights: open
+url: https://github.com/multimodal-art-projection/YuE
+access: local inference
+licence: >-
+  Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission
+  (see MODEL_LICENSE in the repository).
+description: >-
+  YuE2-3B run with the official pipeline at its documented precision (BF16
+  generator, FP32 VAE decoder), default settings. Symbolic planning is on, as by
+  default: YuE2 first writes its own melody and chords (ABC) from the prompt and
+  lyrics, then renders audio from that plan. The plan is the model's own work,
+  not a supplied score, so this is ordinary lyrics-to-song generation. Outputs
+  are generated fresh for each brief.
+pipeline:
+  - name: YuE2-3B
+    role: plans a score (ABC melody and chords), then semantic tokens and acoustic latents
+    url: https://huggingface.co/m-a-p/YuE2-3B
+    precision: BF16
+  - name: YuE2-Vae
+    role: decodes acoustic latents to 48 kHz stereo audio
+    precision: FP32
+output_policy:
+  policy: all              # one pipeline call gives one song; every call's song is kept
+  per_call: 1
+configurations:
+  - id: default
+    description: >-
+      Official yue2_infer pipeline, defaults (cot=full, YuE2-Vae decoder). Record
+      the release tag, seed and any changed setting with each take.
+verified: false            # set true once version, terms and output rights are checked

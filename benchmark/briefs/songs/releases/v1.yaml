@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../packages/schemas/release.json
+# Frozen by `mib release`. Never edit: released briefs are immutable.
+pool: songs
+version: v1
+frozen: 2026-12-02
+items:
+  - { id: songs-0001, sha256: dae9155fb8f02ccd520c77efc87ed6f885dd2f8f65d92bcb011616afb158882d }
+  - { id: songs-0002, sha256: e1d1c0fde443a5d29db6a9e90fec3bf7f2aec8c5b915139ed4dd3cbda9015ccd }
+  - { id: songs-0003, sha256: b0338a2fec023f880655c55175855aadd7631c79e3f6133c98f06da0af179a7c }
+  - { id: songs-0004, sha256: 8857af7cbda407241030828c25da0e17ac1a8ed69c7c632516163f1d9f7f1077 }
+  - { id: songs-0005, sha256: af51be1e37bfa7cb09abc63abc5d80b87d3f20c9efa45ce4f59bdc7d5d92f8f3 }
+  - { id: songs-0006, sha256: 2493b55a3d22698b5f60006ea69ab9f7e5de453bcdb9532ecf8bde3bb235901a }
+  - { id: songs-0007, sha256: df83e39ac7c1956537659404dc9189a427361495569bc1e479f4e468bcb00539 }
+  - { id: songs-0008, sha256: fd105bff5dc999c2438281a0e0e54fe6245745f78cefbe65af872026315fef59 }
+  - { id: songs-0009, sha256: 3be3d42e2394a7be02a78c80fde17c3b0d2e8be200af4f1d463a58d43fa669b9 }
+  - { id: songs-0010, sha256: 82cfb19358a5594419ce47c7ba72e30c47d627a3f2065dc4fa3ce817d8e56065 }

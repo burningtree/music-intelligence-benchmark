@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Groove and feel: a behind-the-beat pocket, vocal runs and harmony vocals.
+id: lyrics-0004
+title: Slow Honey
+prompt: >-
+  A smooth neo-soul song at a relaxed tempo. Warm Rhodes electric piano and a
+  round, melodic bass sit over a laid-back drum groove played slightly behind the
+  beat. A soulful female voice sings with light runs and ad-libs, and soft
+  harmony vocals join her in the chorus. Intimate, warm, a slow Sunday morning.
+prompt_style: descriptive
+lyrics: |
+  [verse]
+  Sunday morning, curtains closed
+  Nowhere that we need to be
+  You got the record playing low
+  And your hand in mine, just you and me
+
+  [chorus]
+  Slow, honey, take it slow, honey
+  There's no clock in here to tell us when
+  Slow, honey, let it flow, honey
+  We can let the morning start again
+
+  [verse]
+  Coffee's cold but I don't mind
+  Your laugh is all the sun I need
+  Let the world wait outside
+  Let it spin without you and me
+
+  [chorus]
+  Slow, honey, take it slow, honey
+  There's no clock in here to tell us when
+  Slow, honey, let it flow, honey
+  We can let the morning start again
+
+  [bridge]
+  Ooh, don't you rush me, baby
+  Ooh, I'm right where I wanna be
+
+  [chorus]
+  Slow, honey, take it slow, honey
+  There's no clock in here to tell us when
+  Slow, honey, let it flow, honey
+  We can let the morning start again
+vocals: required
+language: en
+genres: [neo-soul]
+difficulty: intermediate
+focus: [groove, vocal runs and ad-libs, harmony vocals]
+license: CC-BY-4.0
+author: mib-editors

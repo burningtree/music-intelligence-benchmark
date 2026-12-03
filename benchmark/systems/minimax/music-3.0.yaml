@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: minimax/music-3.0
+name: MiniMax Music 3.0
+model: minimax/music-3.0
+provider: MiniMax
+weights: closed
+url: https://www.minimax.io
+access: API
+configurations:
+  - id: default
+    description: Default settings; record exact model version and options at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+verified: false            # set true once version, terms and output rights are checked

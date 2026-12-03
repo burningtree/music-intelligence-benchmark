@@ -1,0 +1,217 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+)
+
+// Vendors and models. A system (what battles rate) is a variant of a model; the
+// site shows one page per model with all its variants, and one per vendor.
+
+type vendor struct {
+	ID     string          `json:"id"`
+	Name   string          `json:"name"`
+	Meta   json.RawMessage `json:"meta"`
+	Models int             `json:"models"`
+}
+
+type model struct {
+	ID       string          `json:"id"`
+	Vendor   string          `json:"vendor"`
+	Name     string          `json:"name"`
+	Weights  string          `json:"weights"`
+	Meta     json.RawMessage `json:"meta"`
+	Variants []system        `json:"variants"`
+}
+
+const modelSelect = `SELECT id, vendor_id, name, weights, meta FROM models`
+
+func scanModel(row interface{ Scan(...any) error }) (model, error) {
+	var m model
+	err := row.Scan(&m.ID, &m.Vendor, &m.Name, &m.Weights, &m.Meta)
+	m.Variants = []system{}
+	return m, err
+}
+
+// variantsOf fills each model's variants, in a stable order.
+func (s *Server) variantsOf(ctx context.Context, models []*model) error {
+	if len(models) == 0 {
+		return nil
+	}
+	ids := make([]string, len(models))
+	byID := map[string]*model{}
+	for i, m := range models {
+		ids[i] = m.ID
+		byID[m.ID] = m
+	}
+	rows, err := s.db.Query(ctx, systemSelect+` WHERE s.model_id = ANY($1) ORDER BY s.variant NULLS FIRST, s.id`, ids)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		x, err := scanSystem(rows)
+		if err != nil {
+			return err
+		}
+		if m := byID[*x.Model]; m != nil {
+			m.Variants = append(m.Variants, x)
+		}
+	}
+	return rows.Err()
+}
+
+type placement struct {
+	System     string          `json:"system"`
+	Experiment string          `json:"experiment"`
+	Task       string          `json:"task"`
+	FamilySlug string          `json:"familySlug"`
+	Row        json.RawMessage `json:"row"`
+}
+
+type familyPlacement struct {
+	System string          `json:"system"`
+	Code   string          `json:"code"`
+	Slug   string          `json:"slug"`
+	Title  string          `json:"title"`
+	Row    json.RawMessage `json:"row"`
+}
+
+// placements: where these systems stand on the latest leaderboard of every
+// experiment, and on the latest family boards.
+func (s *Server) placements(ctx context.Context, systems []string) ([]placement, []familyPlacement, error) {
+	ps, fps := []placement{}, []familyPlacement{}
+	rows, err := s.db.Query(ctx, `SELECT elem->>'system', l.experiment_id, t.title, f.slug, elem FROM (
+			SELECT DISTINCT ON (experiment_id) * FROM leaderboards
+			WHERE experiment_id IS NOT NULL ORDER BY experiment_id, computed_at DESC) l
+		JOIN experiments e ON e.id = l.experiment_id JOIN tasks t ON t.id = e.task_id
+		JOIN families f ON f.code = t.family_code, jsonb_array_elements(l.rows) elem
+		WHERE elem->>'system' = ANY($1) ORDER BY l.experiment_id`, systems)
+	if err != nil {
+		return nil, nil, err
+	}
+	for rows.Next() {
+		var p placement
+		if err := rows.Scan(&p.System, &p.Experiment, &p.Task, &p.FamilySlug, &p.Row); err != nil {
+			rows.Close()
+			return nil, nil, err
+		}
+		ps = append(ps, p)
+	}
+	rows.Close()
+	frows, err := s.db.Query(ctx, `SELECT elem->>'system', f.code, f.slug, f.title, elem FROM (
+			SELECT DISTINCT ON (family_code) * FROM leaderboards
+			WHERE family_code IS NOT NULL ORDER BY family_code, computed_at DESC) l
+		JOIN families f ON f.code = l.family_code, jsonb_array_elements(l.rows) elem
+		WHERE elem->>'system' = ANY($1) ORDER BY f.sort`, systems)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer frows.Close()
+	for frows.Next() {
+		var p familyPlacement
+		if err := frows.Scan(&p.System, &p.Code, &p.Slug, &p.Title, &p.Row); err != nil {
+			return nil, nil, err
+		}
+		fps = append(fps, p)
+	}
+	return ps, fps, frows.Err()
+}
+
+func (s *Server) listVendors(w http.ResponseWriter, r *http.Request) {
+	rows, err := s.db.Query(r.Context(), `SELECT v.id, v.name, v.meta, count(m.id)
+		FROM vendors v LEFT JOIN models m ON m.vendor_id = v.id GROUP BY v.id ORDER BY lower(v.name)`)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	defer rows.Close()
+	out := []vendor{}
+	for rows.Next() {
+		var v vendor
+		if err := rows.Scan(&v.ID, &v.Name, &v.Meta, &v.Models); err != nil {
+			s.internal(w, err)
+			return
+		}
+		out = append(out, v)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) getVendor(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	var v vendor
+	err := s.db.QueryRow(ctx, `SELECT id, name, meta FROM vendors WHERE id = $1`, r.PathValue("id")).Scan(&v.ID, &v.Name, &v.Meta)
+	if isNotFound(err) {
+		writeErr(w, http.StatusNotFound, "not_found", "No such vendor.")
+		return
+	} else if err != nil {
+		s.internal(w, err)
+		return
+	}
+	rows, err := s.db.Query(ctx, modelSelect+` WHERE vendor_id = $1 ORDER BY name`, v.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	models := []*model{}
+	for rows.Next() {
+		m, err := scanModel(rows)
+		if err != nil {
+			rows.Close()
+			s.internal(w, err)
+			return
+		}
+		models = append(models, &m)
+	}
+	rows.Close()
+	if err := s.variantsOf(ctx, models); err != nil {
+		s.internal(w, err)
+		return
+	}
+	ids := []string{}
+	for _, m := range models {
+		for _, x := range m.Variants {
+			ids = append(ids, x.ID)
+		}
+	}
+	_, fps, err := s.placements(ctx, ids)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	v.Models = len(models)
+	writeJSON(w, http.StatusOK, map[string]any{"vendor": v, "models": models, "families": fps})
+}
+
+func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	m, err := scanModel(s.db.QueryRow(ctx, modelSelect+` WHERE id = $1`, r.PathValue("vendor")+"/"+r.PathValue("name")))
+	if isNotFound(err) {
+		writeErr(w, http.StatusNotFound, "not_found", "No such model.")
+		return
+	} else if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if err := s.variantsOf(ctx, []*model{&m}); err != nil {
+		s.internal(w, err)
+		return
+	}
+	var v vendor
+	if err := s.db.QueryRow(ctx, `SELECT id, name, meta FROM vendors WHERE id = $1`, m.Vendor).Scan(&v.ID, &v.Name, &v.Meta); err != nil {
+		s.internal(w, err)
+		return
+	}
+	ids := make([]string, len(m.Variants))
+	for i, x := range m.Variants {
+		ids[i] = x.ID
+	}
+	ps, fps, err := s.placements(ctx, ids)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps})
+}

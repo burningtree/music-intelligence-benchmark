@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: suno/v6-wild
+vendor: suno
+name: Suno v6 wild
+weights: closed
+url: https://suno.com
+description: >-
+  Suno's v6 wild model, offered as its own model next to v6 in the Suno app
+  and MCP server. Like v6 it writes lyrics from a description or sings
+  supplied lyrics, two songs per generation.

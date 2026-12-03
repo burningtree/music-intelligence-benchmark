@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: google/lyria-3.5
+vendor: google
+name: Lyria 3.5
+weights: closed
+url: https://deepmind.google/models/lyria/
+description: >-
+  Google DeepMind's Lyria music model, version 3.5, available through the
+  Gemini API and Vertex AI.

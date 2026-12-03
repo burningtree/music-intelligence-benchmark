@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: ace-studio
+name: ACE Studio
+url: https://github.com/ACE-Music
+description: >-
+  The team behind ACE-Step, an open-weight music foundation model, and ACE
+  Music (acemusic.ai), its hosted music service.

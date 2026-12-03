@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# Traditional country storytelling: idiom, instrumentation and a homecoming last chorus.
+id: lyrics-0010
+title: Same Old Porch
+prompt: >-
+  An old wooden porch at sunset with three generations on it. Traditional
+  country: fiddle, pedal steel and acoustic guitar, an unhurried shuffle, a warm
+  and weathered voice. The last chorus should feel like coming home.
+prompt_style: conceptual
+lyrics: |
+  [verse]
+  Granddad built this porch in nineteen fifty-two
+  Pine boards and nails and a coat of sky blue
+  He'd sit here every evening with the radio on
+  Singing all the words to every old-time song
+
+  [chorus]
+  It's the same old porch, the same old view
+  Same old sun going down like it always do
+  People come and people go
+  But some things stay the same, you know
+  On the same old porch
+
+  [verse]
+  Daddy asked Mama on that second step
+  She said yes before he even caught his breath
+  Now my kids are running where the boards are worn
+  Right here on the porch where my story was born
+
+  [chorus]
+  It's the same old porch, the same old view
+  Same old sun going down like it always do
+  People come and people go
+  But some things stay the same, you know
+  On the same old porch
+
+  [bridge]
+  And someday when I'm gone
+  Somebody's gonna sit right here
+  And sing this song
+
+  [chorus]
+  It's the same old porch, the same old view
+  Same old sun going down like it always do
+  People come and people go
+  But some things stay the same, you know
+  On the same old porch
+vocals: required
+language: en
+genres: [traditional-country]
+difficulty: baseline
+focus: [genre idiom, storytelling delivery, instrumentation]
+license: CC-BY-4.0
+author: mib-editors

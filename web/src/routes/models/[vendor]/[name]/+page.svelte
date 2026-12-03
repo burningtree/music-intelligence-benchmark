@@ -1,0 +1,176 @@
+<script lang="ts">
+	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
+	import { FIXED_LENGTH, variantAnchor, type System } from '#lib/api.ts';
+
+	let { data } = $props();
+	const m = $derived(data.model);
+	const meta = $derived(m.meta as Record<string, any>);
+	const many = $derived(m.variants.length > 1);
+	const label = (s: System) => s.variant ?? 'Default';
+	const byId = $derived(Object.fromEntries(m.variants.map((s) => [s.id, s])));
+	const sm = (s: System) => s.meta as Record<string, any>;
+	const fixedLength = $derived(m.variants.length > 0 && m.variants.every((s) => sm(s).duration === 'requested'));
+	const rating = (v: number | null | undefined) => (v != null ? Math.round(v) : '–');
+</script>
+
+<svelte:head><title>{m.name} · MIB</title></svelte:head>
+
+<div class="wrap page">
+	<p class="eyebrow">Model · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>
+	<h1>{m.name}</h1>
+	<div class="badges">
+		<WeightsBadge weights={m.weights} />
+		{#if fixedLength}<span class="badge" title={FIXED_LENGTH}>Fixed length</span>{/if}
+	</div>
+	{#if meta.description}<p class="lede">{meta.description}</p>{/if}
+
+	<dl class="facts card">
+		<dt>Vendor</dt><dd><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></dd>
+		{#if meta.licence}<dt>Licence</dt><dd>{meta.licence}</dd>{/if}
+		{#if meta.url}<dt>Website</dt><dd><a href={meta.url} rel="external noopener">{meta.url}</a></dd>{/if}
+		{#each meta.links ?? [] as l (l.url)}
+			<dt>{l.label}</dt><dd><a href={l.url} rel="external noopener">{l.url}</a></dd>
+		{/each}
+	</dl>
+
+	<h2>Results</h2>
+	{#if data.families.length === 0 && data.placements.length === 0}
+		<p class="muted">No ratings yet.</p>
+	{:else}
+		{#if data.families.length}
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr><th>Benchmark</th>{#if many}<th>Variant</th>{/if}<th class="num">Rank</th><th class="num">Rating</th><th class="num">Battles</th></tr>
+					</thead>
+					<tbody>
+						{#each data.families as p (p.code + p.system)}
+							<tr>
+								<td><a href="/benchmarks/{p.slug}#leaderboard"><span class="mono">{p.code}</span> {p.title}</a></td>
+								{#if many}<td><a href="#{variantAnchor(p.system)}">{label(byId[p.system])}</a></td>{/if}
+								<td class="num mono">{p.row.rank ?? '–'}</td>
+								<td class="num mono">{rating(p.row.rating)}</td>
+								<td class="num mono">{p.row.battles}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+		{#if data.placements.length}
+			<h3>By task</h3>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr><th>Task</th>{#if many}<th>Variant</th>{/if}<th class="num">Rank</th><th class="num">Rating</th><th class="num">Battles</th></tr>
+					</thead>
+					<tbody>
+						{#each data.placements as p (p.experiment + p.system)}
+							<tr>
+								<td><a href="/benchmarks/{p.familySlug}#{p.experiment}">{p.task}</a></td>
+								{#if many}<td><a href="#{variantAnchor(p.system)}">{label(byId[p.system])}</a></td>{/if}
+								<td class="num mono">{p.row.rank ?? '–'}</td>
+								<td class="num mono">{rating(p.row.rating)}</td>
+								<td class="num mono">{p.row.battles}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	{/if}
+
+	<h2>{many ? `Variants (${m.variants.length})` : 'How MIB runs it'}</h2>
+	{#if many}<p class="muted intro">Each variant is rated on its own: a different precision or setup can change the music.</p>{/if}
+	<div class="variants">
+		{#each m.variants as s (s.id)}
+			<section class="variant card" id={variantAnchor(s.id)}>
+				<div class="vhead">
+					{#if many}<h3>{label(s)}</h3>{/if}
+					<div class="badges">
+						{#if s.weights !== m.weights}<WeightsBadge weights={s.weights} />{/if}
+						{#if sm(s).verified === false}<span class="badge">Not yet verified</span>{/if}
+						{#if sm(s).duration === 'requested' && !fixedLength}<span class="badge" title={FIXED_LENGTH}>Fixed length</span>{/if}
+					</div>
+				</div>
+				{#if sm(s).description}<p class="how">{sm(s).description}</p>{/if}
+				<dl class="facts small">
+					{#if sm(s).access}<dt>Access</dt><dd>{sm(s).access}</dd>{/if}
+					<dt>Song length</dt>
+					<dd>{sm(s).duration === 'requested' ? 'Told each task’s requested length and trimmed to it' : 'Chooses its own length and ending'}</dd>
+					{#if sm(s).licence && sm(s).licence !== meta.licence}<dt>Licence</dt><dd>{sm(s).licence}</dd>{/if}
+					<dt>Registry id</dt><dd class="mono">{s.id}</dd>
+				</dl>
+			</section>
+		{/each}
+	</div>
+</div>
+
+<style>
+	.page {
+		padding-top: 40px;
+		max-width: 820px;
+	}
+	.eyebrow a {
+		color: inherit;
+	}
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 14px;
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: 140px 1fr;
+		gap: 8px 16px;
+		margin: 18px 0;
+	}
+	.facts.small {
+		margin: 12px 0 0;
+		font-size: 0.92rem;
+	}
+	dt {
+		color: var(--muted);
+	}
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.intro {
+		margin-top: -6px;
+	}
+	h3 {
+		margin-top: 28px;
+	}
+	.variants {
+		display: grid;
+		gap: 14px;
+		margin-top: 14px;
+	}
+	.variant {
+		scroll-margin-top: 90px;
+	}
+	.variant:target {
+		border-color: var(--signal);
+	}
+	.vhead {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.vhead h3 {
+		margin: 0;
+	}
+	.vhead .badges {
+		margin: 0;
+	}
+	.how {
+		color: var(--ink-2);
+		margin: 10px 0 0;
+	}
+</style>

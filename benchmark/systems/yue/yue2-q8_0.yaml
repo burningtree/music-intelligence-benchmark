@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: yue/yue2-q8_0
+name: YuE2-3B (Q8_0)
+model: m-a-p/yue2
+variant: Q8_0
+provider: M-A-P (Multimodal Art Projection)
+weights: open
+url: https://github.com/multimodal-art-projection/YuE
+access: local inference
+licence: >-
+  Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission
+  (see MODEL_LICENSE in the repository).
+description: >-
+  YuE2-3B with generator weights quantised to 8 bits (GGUF Q8_0), run locally
+  through a community GGUF runtime (audio.cpp, Metal) in the Remiqora app. Not an official YuE2 release: the official
+  pipeline documents BF16 only (and opt-in FP8). Same settings and planning as
+  YuE2-3B (BF16), so the pair measures the cost of quantisation.
+pipeline:
+  - name: YuE2-3B
+    role: plans a score (ABC melody and chords), then semantic tokens and acoustic latents
+    precision: GGUF Q8_0 (community conversion)
+  - name: YuE2-Vae
+    role: decodes acoustic latents to audio
+    precision: record at generation time
+output_policy:
+  policy: all
+  per_call: 1
+configurations:
+  - id: default
+    description: >-
+      Remiqora's YuE2 engine, precision q8_0, melody plan on (cot: full), the
+      runtime's default guidance and steps, a fresh seed per take. Each record
+      keeps the request, the seed and the engine setup Remiqora reports.
+# Generated through Remiqora's local API (lyrics-to-song only: YuE2 needs lyrics).
+# The app picks its port at start; mib finds it unless REMIQORA_URL is set.
+generate:
+  kind: http
+  server:
+    url: ${REMIQORA_URL}
+    discover: { path: /api/orchestrator/status, expect: yue2 }
+    info: [/api/orchestrator/status, /api/orchestrator/config]
+  submit:
+    path: /api/jobs
+    form:
+      spec:
+        engine: yue2
+        make_cover: false
+        batch:
+          - request:
+              lyrics: "{{lyrics}}"
+              seed: "{{seed}}"
+              precision: q8_0
+              options: { style: "{{prompt}}", cot: full }
+            takes: 1
+            save: { title: "MIB {{id}}", params: { precision: q8_0, cot: full, seed: "{{seed}}" } }
+  poll: { each: "result.jobs[].id", path: "/api/jobs/{{item}}", status: status, ready: done, failed: [failed, cancelled], interval_s: 10, timeout_s: 10800 }
+  download: { each: "result[].tracks[]", path: "{{item.audio_url}}" }
+  used: { each: "result[].tracks[]", lyrics: lyrics, title: title }
+  model_version: YuE2-3B Q8_0 (audio.cpp via Remiqora)
+verified: false            # set true once version, terms and output rights are checked

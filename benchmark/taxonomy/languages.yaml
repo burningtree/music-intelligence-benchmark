@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../packages/schemas/taxonomy.json
+id: languages
+items:
+  - { id: en, label: English }
+  - { id: fr, label: French }
+  - { id: es, label: Spanish }
+  - { id: de, label: German }
+  - { id: cs, label: Czech }
+  - { id: ja, label: Japanese }
+  - { id: zh, label: Mandarin }
+  - { id: pt, label: Portuguese }
+  - { id: ru, label: Russian }
+  - { id: ko, label: Korean }
+  - { id: la, label: Latin }

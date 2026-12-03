@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: minimax/music3
+vendor: minimax
+name: MiniMax Music 3
+weights: open
+url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+licence: MiniMax-Music3 Community License
+description: >-
+  MiniMax's open-weight song model. An autoregressive model plans the song
+  from a style caption and lyrics, and a flow decoder renders 44.1 kHz
+  stereo. It always needs lyrics and does not write them; [instrumental] as
+  the lyrics makes an instrumental. It decides the length and ending itself,
+  within a cap.
+links:
+  - { label: Model on Hugging Face, url: https://huggingface.co/MiniMaxAI/MiniMax-Music3 }

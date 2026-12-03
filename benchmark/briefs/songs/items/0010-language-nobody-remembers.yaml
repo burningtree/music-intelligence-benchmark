@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+# No familiar formula to fall back on. Lyrics are deliberately not a real
+# language, so language and lyric-accuracy measures do not apply to this brief.
+id: songs-0010
+title: A Language Nobody Remembers
+prompt: >-
+  The last song of a language that no one alive still speaks. Sing it in words that
+  don't exist. One short melody keeps returning, changed a little every time, the
+  way a memory does. Only acoustic sounds: prepared piano, bamboo, bowed metal,
+  breath and voice. No verses and choruses, nothing that feels familiar. Strange,
+  but beautiful.
+prompt_style: conceptual
+vocals: required
+genres: [experimental]
+constraints:
+  language: invented
+  structure: through-composed, one motif developed throughout
+  negative: [verse-chorus form, pop chord loops, electronic sounds]
+difficulty: advanced
+focus: [originality, motif development, creative autonomy]
+license: CC-BY-4.0
+author: mib-editors

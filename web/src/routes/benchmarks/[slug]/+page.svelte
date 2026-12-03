@@ -1,0 +1,216 @@
+<script lang="ts">
+	import { PUBLIC_SPEC_URL } from '$app/env/public';
+	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
+	import RatingTable from '#lib/components/RatingTable.svelte';
+
+	let { data } = $props();
+	const f = $derived(data.family);
+	const experiments = $derived(data.experiments);
+	const board = $derived(data.lb.board);
+	const systems = $derived(board?.systems ?? {});
+	const specUrl = $derived(`${PUBLIC_SPEC_URL}/${f.spec}`);
+	const live = $derived(experiments.some((e) => e.status === 'active'));
+
+	const unrated = (system: string): LeaderboardRow => ({ system, rating: null, rank: null, battles: 0, wins: 0, losses: 0, ties: 0, both_bad: 0 });
+	/** Rated systems first (the API's order), then every other system entered, so no model is missing. */
+	const withAll = (rows: LeaderboardRow[], entered: string[]) => {
+		const seen = new Set(rows.map((r) => r.system));
+		return [...rows, ...entered.filter((s) => !seen.has(s)).map(unrated)];
+	};
+	const allSystems = $derived([...new Set(experiments.flatMap((e) => e.systems))]);
+	const overall = $derived(withAll(board?.rows ?? [], allSystems));
+	const rowsOf = (id: string, entered: string[]) => withAll(data.lb.experiments.find((x) => x.experiment.id === id)?.rows ?? [], entered);
+	const ratedCount = (rows: LeaderboardRow[]) => rows.filter((r) => r.rating != null).length;
+</script>
+
+<svelte:head><title>{f.code} {f.title} · MIB</title></svelte:head>
+
+<div class="wrap page tone-{f.area}">
+	<p class="crumbs mono"><a href="/benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
+	<div class="head">
+		<span class="code big">{f.code}</span>
+		{#if f.status === 'active'}
+			<span class="badge badge-signal dot">Live</span>
+		{:else}
+			<span class="badge">In preparation</span>
+		{/if}
+		<span class="badge">{f.phase}</span>
+	</div>
+	<h1>{f.title}</h1>
+	<p class="lede">{f.summary}</p>
+
+	{#if f.status !== 'active'}
+		<div class="notice prep">
+			<h3>This benchmark is in preparation</h3>
+			<p>
+				Its tasks, evidence and scoring are specified, but it is not collecting results yet. According to the roadmap it is
+				planned for <strong>{f.phase}</strong>. Until then you can read how it will work, or help where it is already live.
+			</p>
+			<div class="actions">
+				<a class="btn btn-primary" href={specUrl}>Read the specification →</a>
+				<a class="btn" href="/benchmarks/music-generation">Vote in music generation</a>
+			</div>
+		</div>
+	{:else}
+		<section id="leaderboard" class="board">
+			<div class="board-head">
+				<div>
+					<h2>Leaderboard</h2>
+					<p class="mono muted">
+						{#if board}{board.votesRated} votes rated · {experiments.length}
+							{experiments.length === 1 ? 'task' : 'tasks'} · updated {new Date(board.computedAt).toLocaleString()}{:else}No votes rated yet{/if}
+					</p>
+				</div>
+				{#if live}<a class="btn btn-signal" href="/battle">Listen & vote</a>{/if}
+			</div>
+			<p class="intro">
+				One ranking for the whole benchmark, pooled over the votes of {experiments.length === 1 ? 'its task' : 'all its tasks'}, each task
+				counting equally however many votes it has. Systems without enough votes yet are listed without a rating.
+			</p>
+			{#if overall.length}
+				<RatingTable rows={overall} {systems} />
+			{:else}
+				<div class="notice"><p>No experiment is collecting votes yet. The first one opens soon.</p></div>
+			{/if}
+		</section>
+
+		{#if experiments.length}
+			<h2 class="by-task">By task</h2>
+			<p class="muted">Each task also has its own ranking, using only its votes.</p>
+			{#each experiments as e (e.id)}
+				{@const rows = rowsOf(e.id, e.systems)}
+				<section id={e.id} class="task">
+					<div class="board-head">
+						<div>
+							<h3>
+								{e.task}
+								{#if e.status === 'active'}<span class="badge badge-signal">Collecting votes</span>{:else}<span class="badge">{e.status}</span>{/if}
+							</h3>
+							<p class="mono muted">{e.id} · {e.systems.length} systems · {e.outputs} outputs · {e.votes} votes</p>
+						</div>
+					</div>
+					{#if ratedCount(rows) < 2}
+						<p class="muted small">Not enough votes for ratings in this task yet.</p>
+					{/if}
+					<RatingTable {rows} {systems} />
+				</section>
+			{/each}
+		{/if}
+
+		<p class="hint method">
+			Bradley-Terry ratings on an Elo-like scale centred at 1000; ties and "both bad" count as half a win each. Intervals and rank
+			ranges come from bootstrapping the votes; overlapping intervals mean the systems cannot yet be told apart.
+			{#if board}<span class="mono">Method: {board.method}.</span>{/if}
+			<a href={PUBLIC_SPEC_URL + '/evaluation#statistics'}>Statistics in the specification</a> ·
+			<a href={specUrl}>{f.title} in the specification</a>.
+		</p>
+	{/if}
+
+	{#if f.tracks.length}
+		<h2>Task tracks</h2>
+		<ul class="tracks">
+			{#each f.tracks as t (t)}<li>{t}</li>{/each}
+		</ul>
+	{/if}
+</div>
+
+<style>
+	.page {
+		padding-top: 40px;
+		max-width: 1000px;
+	}
+	.crumbs {
+		color: var(--muted);
+	}
+	.crumbs a {
+		color: inherit;
+	}
+	.head {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		margin: 18px 0 14px;
+	}
+	.code.big {
+		font-size: 0.85rem;
+		padding: 4px 9px;
+	}
+	.prep {
+		margin-top: 28px;
+	}
+	.prep h3 {
+		margin-top: 0;
+	}
+	.actions {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin-top: 14px;
+	}
+	.board,
+	.task {
+		scroll-margin-top: 80px;
+	}
+	.board {
+		margin-top: 36px;
+	}
+	.board-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.board-head h2,
+	.board-head h3 {
+		margin: 0;
+	}
+	.board-head p {
+		margin: 4px 0 0;
+	}
+	.intro {
+		color: var(--ink-2);
+		max-width: 72ch;
+		margin: 12px 0 14px;
+	}
+	.by-task {
+		margin-top: 48px;
+	}
+	.task {
+		margin-top: 28px;
+	}
+	.task h3 {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.task .board-head {
+		margin-bottom: 10px;
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.small {
+		font-size: 0.9rem;
+		margin: 0 0 8px;
+	}
+	.method {
+		margin-top: 28px;
+		max-width: 72ch;
+	}
+	.tracks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		list-style: none;
+		padding: 0;
+	}
+	.tracks li {
+		border: 1px solid var(--line);
+		background: var(--surface);
+		border-radius: 999px;
+		padding: 6px 12px;
+		font-size: 0.9rem;
+	}
+</style>

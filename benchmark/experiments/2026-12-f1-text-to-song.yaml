@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../packages/schemas/experiment.json
+# Text-to-song pilot on the editors' starter briefs (songs@v1). Systems get the
+# prompt and nothing else, and write the lyrics themselves. Only systems that do
+# that natively take part: ACE Music's MCP sings lyrics it is given but does not
+# write them, and YuE2 needs lyrics, so both stay in lyrics-to-song. A pipeline
+# where another model writes the lyrics first would be a separate, assisted entry.
+id: 2026-12-f1-text-to-song
+task: f1-text-to-song
+status: draft              # until at least two systems have outputs
+systems:
+  - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: description-only mode (its LM writes the lyrics)
+  - suno/v6                # official MCP, simple mode: Suno writes the lyrics; audio saved by hand
+  - suno/v6-mini
+  - suno/v6-wild
+outputs_per_brief: 2       # two calls for ACE-Step (one song each), one for Suno (returns two)
+selection: all
+seed: 20261203

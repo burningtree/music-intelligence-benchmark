@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: instrumentals-0003
+title: Minimal techno
+prompt: >-
+  Minimal techno, 128 BPM, hypnotic percussion, a single evolving synth stab, no vocals.
+vocals: none
+genres: ["techno"]
+constraints:
+  tempo_bpm: 128
+license: CC-BY-4.0
+author: mib-editors

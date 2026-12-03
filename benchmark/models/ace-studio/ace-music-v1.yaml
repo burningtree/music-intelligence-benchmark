@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ace-studio/ace-music-v1
+vendor: ace-studio
+name: ACE Music v1
+weights: closed
+url: https://acemusic.ai
+description: >-
+  The model behind ACE Music, the ACE-Step team's hosted song service. It
+  sings supplied lyrics in a described style, two songs per generation.
+  Unlike ACE-Step, it is closed: available only through the service.

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: instrumentals-0002
+title: Ambient drift
+prompt: >-
+  Evolving ambient piece with field recordings of rain, no drums, no vocals, slowly rising harmony.
+vocals: none
+genres: ["ambient"]
+constraints:
+  negative: ["drums", "vocals"]
+license: CC-BY-4.0
+author: mib-editors

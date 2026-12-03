@@ -1,0 +1,615 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/system.json",
+  "title": "System registry entry",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[a-z0-9._-]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "description": "The model this system is a variant of (benchmark/models); its page shows every variant"
+    },
+    "variant": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short label that tells this variant apart on the model page and leaderboards (BF16, Q8_0, LM 0.6B). Leave out for a model's only, default variant."
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weights": {
+      "enum": [
+        "open",
+        "closed",
+        "announced",
+        "pending"
+      ]
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "access": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duration": {
+      "enum": [
+        "own",
+        "requested"
+      ],
+      "description": "How long a song is. own (default): the system decides its length and when the song ends, as part of the music. requested: it must be told a length (Stable Audio 3); it gets the task's output.requested_duration_s as {{duration_s}}, the same for every such system, and the leaderboard says so."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How MIB runs this variant (runtime, precision, settings). What the model itself is goes in its model file."
+    },
+    "configurations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verified": {
+      "type": "boolean",
+      "description": "version, terms and output rights checked"
+    },
+    "generate": {
+      "description": "How `mib brief generate` produces a take: mib calls the system itself, through an MCP server (kind: mcp), a local HTTP API (kind: http) or a local command (kind: command). Without `tool`/`submit`/`run`, the block only names the server.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "mcp",
+            "http",
+            "command"
+          ]
+        },
+        "server": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "MCP endpoint, or the HTTP API's base address. ${VAR} is read from the environment."
+            },
+            "transport": {
+              "enum": [
+                "streamable-http",
+                "sse"
+              ]
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Use ${ENV_VAR} for secrets; header values are never recorded"
+            },
+            "command": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Local stdio server, e.g. [npx, -y, some-mcp]"
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "auth": {
+              "enum": [
+                "oauth"
+              ],
+              "description": "oauth: sign in once with `mib systems login <system>`; tokens are kept in ~/.config/mib/oauth/, never in the repository or records"
+            },
+            "discover": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ],
+              "description": "http: when the url's ${VAR} is unset, ask every listening localhost port for this path (apps that pick their port at start).",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "expect": {
+                  "type": "string",
+                  "description": "Text the answer must contain"
+                }
+              }
+            },
+            "info": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "http: GET paths whose answers are kept in every record (versions, engine settings)"
+            },
+            "checks": {
+              "type": "array",
+              "description": "http: generation is refused unless each value holds, so a changed setup is never recorded as this system",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "at",
+                  "equals"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "equals": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                }
+              }
+            },
+            "scope": {
+              "type": "string",
+              "description": "OAuth scopes to ask for (space-separated); the server's default when unset"
+            },
+            "client_metadata_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "OAuth: mib's client id as a published client metadata document (spec/public/oauth/mib-cli.json), for servers that do not allow dynamic client registration (ElevenLabs)."
+            }
+          }
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "output"
+          ],
+          "description": "command: a local program that writes one song to a file. Each take runs it once and waits; nothing runs in parallel.",
+          "properties": {
+            "cwd": {
+              "type": "string",
+              "description": "Folder it runs in. ${VAR} / ${VAR:-default} are read from the environment."
+            },
+            "command": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              },
+              "description": "Program and arguments. {{prompt}} and the task's other supplied fields, {{seed}}, {{max_duration_s}} (the task's limit, for models that end their own songs but need a cap), {{duration_s}} (duration: requested) and {{out}}, the absolute path the song must be written to."
+            },
+            "output": {
+              "enum": [
+                "wav",
+                "flac",
+                "mp3"
+              ],
+              "description": "Format the program writes to {{out}}"
+            },
+            "info": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "Commands run in cwd before generating; their output is kept in every record (versions, installed weights)."
+            },
+            "timeout_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Default 3600"
+            }
+          }
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "description": "Tool arguments. {{prompt}}, {{lyrics}}, {{title}}, {{vocals}}, {{instrumental}}, {{language}}, {{genres}}, {{id}} come from the brief; a value that is only a placeholder keeps its type.",
+          "type": "object"
+        },
+        "poll": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "object",
+              "description": "{{result.<path>}} refers to the first call's result"
+            },
+            "interval_s": {
+              "type": "number",
+              "minimum": 1
+            },
+            "timeout_s": {
+              "type": "number",
+              "minimum": 1
+            },
+            "status": {
+              "type": "string",
+              "description": "Path to the status in the poll result, [] maps over lists (songs[].status). Polling stops when every value equals `ready`."
+            },
+            "ready": {
+              "type": "string",
+              "description": "The status that means done (default ready)"
+            },
+            "failed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Statuses that mean the generation failed (default failed, error, cancelled)"
+            },
+            "path": {
+              "type": "string",
+              "description": "http: GET this for each value at `each`; {{item}} is the value"
+            },
+            "method": {
+              "type": "string",
+              "description": "http: the poll's method (default GET)"
+            },
+            "json": {
+              "description": "http: JSON body of the poll; {{item}} is the job id"
+            },
+            "error": {
+              "type": "string",
+              "description": "http: path to why a failed job failed (default error); its last line goes into the take's error"
+            },
+            "lost": {
+              "type": "string",
+              "description": "http: path that is empty when the server no longer knows the job (e.g. after a restart); the take fails instead of waiting for the timeout"
+            },
+            "each": {
+              "type": "string",
+              "description": "http: path to the job ids in the submit answer, e.g. result.jobs[].id"
+            }
+          }
+        },
+        "verify": {
+          "type": "array",
+          "description": "http: GET each path after the jobs finish and before download; a value that differs fails the take. For settings that exist only once a job has run (a model loaded on first use).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "at",
+              "equals"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "equals": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 1
+        },
+        "model_version": {
+          "type": "string",
+          "description": "Recorded on every take; defaults to the system name"
+        },
+        "download": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "each"
+          ],
+          "description": "One call per song when audio comes from a download tool. Songs are taken in this order.",
+          "properties": {
+            "each": {
+              "type": "string",
+              "description": "MCP: result.<path> (last poll) or first.<path>. http: result[].<path> over the finished jobs, e.g. result[].tracks[]"
+            },
+            "tool": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "object",
+              "description": "{{item.<path>}} is the song"
+            },
+            "url": {
+              "type": "string",
+              "description": "Path to the download link in the answer (default: first URL)"
+            },
+            "path": {
+              "type": "string",
+              "description": "http: where to GET each song, e.g. {{item.audio_url}}"
+            }
+          }
+        },
+        "submit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ],
+          "description": "http: the request that starts a generation. {{prompt}}, {{lyrics}}… from the brief, {{seed}} a fresh seed per call (recorded).",
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "json": {},
+            "form": {
+              "type": "object",
+              "description": "multipart fields; object values are sent as JSON text"
+            }
+          }
+        },
+        "by_task": {
+          "type": "object",
+          "description": "Per task id: tool, arguments, submit, run or model_version for that task (e.g. description-only mode for text-to-song).",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "submit": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path"
+                ],
+                "description": "http: the request that starts a generation. {{prompt}}, {{lyrics}}… from the brief, {{seed}} a fresh seed per call (recorded).",
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "json": {},
+                  "form": {
+                    "type": "object",
+                    "description": "multipart fields; object values are sent as JSON text"
+                  }
+                }
+              },
+              "run": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "command",
+                  "output"
+                ],
+                "description": "command: a local program that writes one song to a file. Each take runs it once and waits; nothing runs in parallel.",
+                "properties": {
+                  "cwd": {
+                    "type": "string",
+                    "description": "Folder it runs in. ${VAR} / ${VAR:-default} are read from the environment."
+                  },
+                  "command": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Program and arguments. {{prompt}} and the task's other supplied fields, {{seed}}, {{max_duration_s}} (the task's limit, for models that end their own songs but need a cap), {{duration_s}} (duration: requested) and {{out}}, the absolute path the song must be written to."
+                  },
+                  "output": {
+                    "enum": [
+                      "wav",
+                      "flac",
+                      "mp3"
+                    ],
+                    "description": "Format the program writes to {{out}}"
+                  },
+                  "info": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "Commands run in cwd before generating; their output is kept in every record (versions, installed weights)."
+                  },
+                  "timeout_s": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Default 3600"
+                  }
+                }
+              },
+              "model_version": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "manual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "each"
+          ],
+          "description": "Audio is saved by hand: mib makes and records the songs, fetches nothing, and marks the takes `generated` with each song's title and link.",
+          "properties": {
+            "each": {
+              "type": "string",
+              "description": "Path to the songs in the last poll answer, e.g. result.clips[]"
+            },
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "each"
+          ],
+          "description": "What the service actually used per song, when it rewrites the request (expanded style, its own lyrics). Recorded with each take and shown to editors; voters always see the brief's own prompt and lyrics.",
+          "properties": {
+            "each": {
+              "type": "string",
+              "description": "Path to the songs in the last answer, in audio order, e.g. result.clips[]"
+            },
+            "style": {
+              "type": "string"
+            },
+            "lyrics": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "output_policy": {
+      "description": "How this configuration's outputs are produced and which are kept (spec: systems & access, selection policy). Part of what is ranked: two policies of one model are two entries.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "all",
+            "first",
+            "best_of_n",
+            "curated",
+            "unknown"
+          ],
+          "description": "all: every output is kept and used; first: the first output of each call; best_of_n: n candidates, one kept by a declared automatic rule; curated: people chose which outputs to keep; unknown: not documented. Only all, first and best_of_n can enter an experiment."
+        },
+        "per_call": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Outputs one generation call returns (Suno and ACE Music return 2)"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Candidates per kept output (best_of_n)"
+        },
+        "rule": {
+          "type": "string",
+          "description": "How the kept output is chosen (best_of_n), e.g. the automatic scorer and tie-breaks"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "pipeline": {
+      "description": "Models and tools that take part in one generation, so a pipeline's result is not credited to a single component.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "provider",
+    "weights",
+    "output_policy",
+    "model"
+  ]
+}
