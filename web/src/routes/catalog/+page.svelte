@@ -4,7 +4,7 @@
 	// The choice lives in the address, so a view can be shared.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { CatalogEntry, CatalogKind, CatalogStatus, Family } from '#lib/api.ts';
+	import { AREA_LABEL, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let { data } = $props();
@@ -26,6 +26,8 @@
 	const kind = $derived(q.get('kind') as CatalogKind | null);
 	const status = $derived(q.get('status') as CatalogStatus | null);
 	const weights = $derived(q.get('weights') as 'open' | 'closed' | null);
+	/** A model family (Suno v6, YuE2…), chosen from an entry's family tag. */
+	const series = $derived(q.get('series'));
 
 	function set(key: string, value: string | null) {
 		const u = new URL(page.url.href);
@@ -34,7 +36,9 @@
 		goto(u, { replace: true, reset: false });
 	}
 
-	const inType = $derived(type ? data.entries.filter((e) => e.capabilities.includes(type.code)) : data.entries);
+	const inType = $derived(
+		data.entries.filter((e) => (!type || e.capabilities.includes(type.code)) && (!series || e.meta.series === series))
+	);
 	const passes = (e: CatalogEntry, skip?: string) =>
 		(skip === 'kind' || !kind || e.kind === kind) &&
 		(skip === 'status' || !status || e.status === status) &&
@@ -44,8 +48,20 @@
 	const count = (key: 'kind' | 'status' | 'weights', value: string) =>
 		inType.filter((e) => passes(e, key) && e[key] === value).length;
 	const perType = (code: string) => data.entries.filter((e) => e.capabilities.includes(code)).length;
-	const filtered = $derived(!!(kind || status || weights));
+	const filtered = $derived(!!(kind || status || weights || series));
 
+	const AREAS: Area[] = ['create', 'manipulate', 'understand', 'interact'];
+	const inArea = (a: Area) => families.filter((f) => f.area === a);
+	const upcoming = $derived(shown.filter((e) => e.status === 'announced'));
+	const rest = $derived(shown.filter((e) => e.status !== 'announced'));
+	const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+	/** "2026-Q4" → "Q4 2026", "2027-03" → "Mar 2027", "2027" → "2027". */
+	const expected = (x?: string) => {
+		if (!x) return null;
+		const [y, p] = x.split('-');
+		if (!p) return y;
+		return /^\d+$/.test(p) ? `${MONTHS[+p - 1]} ${y}` : `${p} ${y}`;
+	};
 	const year = (d?: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
 </script>
 
@@ -57,15 +73,22 @@
 	<p class="lede">Explore existing and upcoming models, tools and technologies across music and audio intelligence.</p>
 
 	<nav class="types" aria-label="What it does">
-		<button class="type" class:on={!type} aria-pressed={!type} onclick={() => set('type', null)}>
+		<button class="all" class:on={!type} aria-pressed={!type} onclick={() => set('type', null)}>
 			<span class="t">Everything</span><span class="n mono">{data.entries.length}</span>
 		</button>
-		{#each families as f (f.code)}
-			{@const n = perType(f.code)}
-			<button class="type" class:on={type?.code === f.code} class:empty={!n} aria-pressed={type?.code === f.code} onclick={() => set('type', f.slug)}>
-				<span class="t">{f.title}</span><span class="n mono">{n}</span>
-			</button>
-		{/each}
+		<div class="areas">
+			{#each AREAS as a (a)}
+				<div class="area tone-{a}">
+					<p class="area-name mono">{AREA_LABEL[a]}</p>
+					{#each inArea(a) as f (f.code)}
+						{@const n = perType(f.code)}
+						<button class="type" class:on={type?.code === f.code} class:empty={!n} aria-pressed={type?.code === f.code} onclick={() => set('type', f.slug)}>
+							<span class="code mono">{f.code}</span><span class="t">{f.title}</span><span class="n mono">{n}</span>
+						</button>
+					{/each}
+				</div>
+			{/each}
+		</div>
 	</nav>
 
 	{#if type}
@@ -73,6 +96,9 @@
 	{/if}
 
 	<div class="filters" aria-label="Filters">
+		{#if series}
+			<button class="chip on fam" onclick={() => set('series', null)} aria-label="Stop showing only the {series} family">{series} family <span aria-hidden="true">×</span></button>
+		{/if}
 		<div class="group" role="group" aria-label="Kind">
 			{#each Object.entries(KINDS) as [k, label] (k)}
 				{@const n = count('kind', k)}
@@ -96,7 +122,7 @@
 				class="link"
 				onclick={() => {
 					const u = new URL(page.url.href);
-					for (const k of ['kind', 'status', 'weights']) u.searchParams.delete(k);
+					for (const k of ['kind', 'status', 'weights', 'series']) u.searchParams.delete(k);
 					goto(u, { replace: true, reset: false });
 				}}>Clear filters</button
 			>
@@ -104,37 +130,57 @@
 	</div>
 
 	{#if shown.length}
-		<ul class="entries">
-			{#each shown as e (e.id)}
-				<li class="card entry" class:dim={e.status === 'discontinued'}>
-					<div class="top">
-						<div>
-							<h3><a href="/models/{e.id}">{e.name}</a></h3>
-							<p class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a>{year(e.meta.released) ? ` · ${year(e.meta.released)}` : ''}</p>
-						</div>
-						<div class="badges">
-							<span class="badge">{KINDS[e.kind] ?? e.kind}</span>
-							{#if e.status !== 'available'}<span class="badge st-{e.status}">{STATUS[e.status] ?? e.status}</span>{/if}
-							<WeightsBadge weights={e.weights} />
-						</div>
-					</div>
-					{#if e.meta.description}<p class="desc">{e.meta.description}</p>{/if}
-					<div class="foot">
-						<span class="caps">
-							{#each e.capabilities as c (c)}
-								{@const f = byCode.get(c)}
-								{#if f}<button class="cap" class:here={type?.code === c} onclick={() => set('type', f.slug)}>{f.title}</button>{/if}
+		<div class="table-wrap">
+			<table class="entries">
+				<thead>
+					<tr><th>Name</th><th class="c-caps">What it does</th><th class="c-kind">Kind</th><th>Weights</th><th>Date</th><th class="c-links"><span class="sr">Links</span></th></tr>
+				</thead>
+				{#each [{ label: 'Upcoming', rows: upcoming }, { label: upcoming.length ? 'Out now' : '', rows: rest }] as g (g.label)}
+					{#if g.rows.length}
+						<tbody>
+							{#if g.label}<tr class="group"><th colspan="6" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
+							{#each g.rows as e (e.id)}
+								<tr class:dim={e.status === 'discontinued'}>
+									<td class="name">
+										<a class="nm" href="/models/{e.id}">{e.name}</a>
+										<span class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a></span>
+										{#if e.meta.series}<button class="series" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show the {e.meta.series} family">{e.meta.series} family</button>{/if}
+										{#if e.meta.description}<span class="desc">{e.meta.description}</span>{/if}
+									</td>
+									<td class="c-caps">
+										<span class="caps">
+											{#each e.capabilities as c (c)}
+												{@const f = byCode.get(c)}
+												{#if f}<button class="cap tone-{f.area}" class:here={type?.code === c} onclick={() => set('type', f.slug)}>{f.title}</button>{/if}
+											{/each}
+										</span>
+									</td>
+									<td class="c-kind muted">{KINDS[e.kind] ?? e.kind}</td>
+									<td>
+										{#if e.weights === 'announced'}<span class="muted">Not out yet</span>{:else}<WeightsBadge weights={e.weights} />{/if}
+									</td>
+									<td class="date mono">
+										{#if e.status === 'announced'}
+											<span class="exp">{expected(e.meta.expected) ?? 'TBA'}</span><span class="note">expected</span>
+										{:else}
+											{year(e.meta.released) ?? '–'}
+											{#if e.status !== 'available'}<span class="note st-{e.status}">{STATUS[e.status] ?? e.status}</span>{/if}
+										{/if}
+									</td>
+									<td class="c-links">
+										{#each e.benchmarked as c (c)}
+											{@const f = byCode.get(c)}
+											{#if f}<a class="bench" href="/benchmarks/{f.slug}" title="Benchmarked in {f.title}">Ranked →</a>{/if}
+										{/each}
+										{#if e.meta.url}<a class="ext" href={e.meta.url} rel="external noopener" target="_blank">Website ↗</a>{/if}
+									</td>
+								</tr>
 							{/each}
-						</span>
-						{#each e.benchmarked as c (c)}
-							{@const f = byCode.get(c)}
-							{#if f}<a class="bench" href="/benchmarks/{f.slug}">Benchmarked · {f.title} →</a>{/if}
-						{/each}
-						{#if e.meta.url}<a class="ext" href={e.meta.url} rel="external noopener" target="_blank">Website ↗</a>{/if}
-					</div>
-				</li>
-			{/each}
-		</ul>
+						</tbody>
+					{/if}
+				{/each}
+			</table>
+		</div>
 	{:else}
 		<div class="card none">
 			<p>
@@ -153,45 +199,99 @@
 		padding-top: 40px;
 	}
 	.types {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-		gap: 8px;
 		margin-top: 28px;
+		display: grid;
+		gap: 10px;
 	}
+	.all,
 	.type {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
 		gap: 10px;
 		font: inherit;
 		text-align: left;
-		padding: 11px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface);
+		background: none;
 		color: var(--ink);
 		cursor: pointer;
-		transition:
-			border-color 0.15s,
-			background 0.15s;
+	}
+	.all {
+		justify-self: start;
+		padding: 7px 16px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-weight: 500;
+	}
+	.all.on {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--bg);
+	}
+	.all.on .n {
+		color: inherit;
+		opacity: 0.7;
+	}
+	.areas {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 12px;
+	}
+	.area {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 12px 10px 10px;
+		border-radius: 16px;
+		border: 1px solid var(--line);
+		background:
+			linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%),
+			var(--surface);
+		border-top: 3px solid var(--c);
+	}
+	.area-name {
+		margin: 0 6px 6px;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--c);
+		font-weight: 600;
+	}
+	.type {
+		padding: 7px 8px;
+		border: 0;
+		border-radius: 10px;
+		transition: background 0.15s;
 	}
 	.type:hover {
-		border-color: color-mix(in srgb, var(--signal) 60%, var(--line));
+		background: color-mix(in srgb, var(--c) 12%, transparent);
 	}
 	.type.on {
-		border-color: var(--signal);
-		background: color-mix(in srgb, var(--signal) 12%, var(--surface));
+		background: var(--c);
+		color: #fff;
+	}
+	.type .code {
+		flex-shrink: 0;
+		width: 30px;
+		font-size: 0.72rem;
+		color: var(--c);
+	}
+	.type.on .code,
+	.type.on .n {
+		color: inherit;
+		opacity: 0.85;
+	}
+	.type .t {
+		flex: 1;
+		font-size: 0.92rem;
+		font-weight: 500;
+		line-height: 1.25;
 	}
 	.type.empty:not(.on) .t {
 		color: var(--muted);
+		font-weight: 400;
 	}
-	.type .t {
-		font-weight: 500;
-		font-size: 0.95rem;
-	}
-	.type .n {
+	.n {
 		color: var(--muted);
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 	}
 	.summary {
 		margin: 18px 0 0;
@@ -245,100 +345,151 @@
 		text-decoration: underline;
 		cursor: pointer;
 	}
+	.table-wrap {
+		overflow-x: auto;
+	}
 	.entries {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-		gap: 14px;
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.92rem;
 	}
-	.entry {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
+	thead th {
+		text-align: left;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+		padding: 0 12px 10px;
+		border-bottom: 1px solid var(--line);
+		white-space: nowrap;
 	}
-	.entry.dim {
-		opacity: 0.65;
+	.group th {
+		text-align: left;
+		padding: 22px 12px 8px;
+		font-size: 1.05rem;
+		font-weight: 600;
+		border-bottom: 1px solid var(--line);
 	}
-	.top {
-		display: flex;
-		justify-content: space-between;
-		gap: 12px;
-		align-items: flex-start;
+	tbody:first-of-type .group th {
+		padding-top: 14px;
 	}
-	h3 {
-		margin: 0;
-		font-size: 1.15rem;
+	.group .mono {
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-weight: 400;
+		margin-left: 4px;
 	}
-	h3 a {
+	td {
+		padding: 12px;
+		border-bottom: 1px solid var(--line);
+		vertical-align: top;
+	}
+	tbody tr:not(.group):hover td {
+		background: color-mix(in srgb, var(--ink) 3%, transparent);
+	}
+	tr.dim td {
+		opacity: 0.6;
+	}
+	.name {
+		min-width: 260px;
+		max-width: 460px;
+	}
+	.nm {
+		font-weight: 600;
+		color: var(--ink);
 		text-decoration: none;
-		color: inherit;
 	}
-	h3 a:hover {
+	.nm:hover {
 		text-decoration: underline;
 	}
 	.by {
-		margin: 3px 0 0;
+		margin-left: 6px;
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 	}
 	.by a {
 		color: inherit;
 	}
-	.badges {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 5px;
+	.series {
+		margin-left: 6px;
+		font: inherit;
+		font-size: 0.72rem;
+		padding: 0 7px;
+		border: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+		border-radius: 999px;
+		background: none;
+		color: var(--ink-2);
+		cursor: pointer;
+		vertical-align: 1px;
 	}
-	.badges :global(.badge) {
+	.series:hover,
+	.series.here {
+		border-style: solid;
+		border-color: var(--signal);
+	}
+	.desc {
+		display: -webkit-box;
+		margin-top: 3px;
+		color: var(--muted);
+		font-size: 0.84rem;
+		line-height: 1.4;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	td :global(.badge) {
 		font-size: 0.62rem;
 		padding: 1px 7px;
 		white-space: nowrap;
 	}
-	.st-announced,
-	.st-research {
-		color: var(--signal);
-		border-color: color-mix(in srgb, var(--signal) 45%, transparent);
-	}
-	.desc {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.92rem;
-		display: -webkit-box;
-		-webkit-line-clamp: 4;
-		line-clamp: 4;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-	.foot {
-		margin-top: auto;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 12px;
-		align-items: center;
+	.date {
+		white-space: nowrap;
 		font-size: 0.82rem;
+	}
+	.date .note {
+		display: block;
+		color: var(--muted);
+		font-size: 0.7rem;
+		margin-top: 2px;
+	}
+	.exp {
+		color: var(--signal);
+		font-weight: 600;
+	}
+	.st-research,
+	.st-discontinued {
+		color: var(--muted);
 	}
 	.caps {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 5px;
-		flex-basis: 100%;
+		gap: 4px;
 	}
 	.cap {
 		font: inherit;
-		font-size: 0.78rem;
+		font-size: 0.76rem;
 		padding: 2px 9px;
 		border-radius: 999px;
-		border: 0;
-		background: color-mix(in srgb, var(--ink) 7%, transparent);
+		border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+		background: color-mix(in srgb, var(--c) 10%, transparent);
 		color: var(--ink-2);
 		cursor: pointer;
+		white-space: nowrap;
 	}
 	.cap.here {
-		background: color-mix(in srgb, var(--signal) 16%, transparent);
+		border-color: var(--c);
 		color: var(--ink);
+	}
+	.c-links {
+		white-space: nowrap;
+		text-align: right;
+		font-size: 0.82rem;
+	}
+	.c-links a + a {
+		margin-left: 12px;
 	}
 	.bench {
 		color: var(--signal);
@@ -352,6 +503,13 @@
 		color: var(--muted);
 		text-decoration: none;
 	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
 	.none p {
 		margin: 0;
 	}
@@ -364,12 +522,18 @@
 	.small {
 		font-size: 0.9rem;
 	}
-	@media (max-width: 640px) {
-		.types {
+	@media (max-width: 900px) {
+		.areas {
 			grid-template-columns: 1fr 1fr;
 		}
-		.entries {
-			grid-template-columns: 1fr;
+	}
+	@media (max-width: 640px) {
+		.c-caps,
+		.c-kind {
+			display: none;
+		}
+		.name {
+			min-width: 200px;
 		}
 	}
 </style>

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ruach-studio/yue2-rs-ftw-4.6b
+vendor: ruach-studio
+name: YuE2-RS-FTW-4.6B
+series: YuE2
+weights: open
+capabilities: [F1]          # what it does: benchmark family codes
+released: "2026-12-02"          # ftw.ruachstudio.art: "open weights · 2 December 2026"; weights on Hugging Face
+url: https://ftw.ruachstudio.art/
+licence: CC BY-NC-SA 4.0
+description: >-
+  An open-weight lyrics-to-song model grown from YuE2-3B: ten new layers in
+  each of its two towers (the one that writes the score and the one that
+  renders the sound) take it from 3.6 to 4.6 billion parameters, trained
+  further on about 7,200 hours of music. Like YuE2 it writes the score, sings
+  it and plays it, for songs up to eight minutes. Released as an early preview
+  (v1); the maker plans updated weights in v2.
+links:
+  - { label: Model on Hugging Face, url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B }
+  - { label: Paper, url: https://ruachstudio.art/paper/FTW-4.6B-PAPER.html }
+  - { label: Source on GitHub, url: https://github.com/igrbible/Ruach_Studio }

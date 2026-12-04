@@ -246,7 +246,9 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 				JOIN experiments e ON s.id = ANY(e.systems) JOIN tasks t ON t.id = e.task_id
 				WHERE s.model_id = m.id ORDER BY 1), '{}')
 		FROM models m JOIN vendors v ON v.id = m.vendor_id
-		ORDER BY m.meta->>'released' DESC NULLS LAST, lower(m.name)`)
+		-- Upcoming first, soonest expected first; then newest released.
+		ORDER BY coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END) <> 'announced',
+			m.meta->>'expected' NULLS LAST, m.meta->>'released' DESC NULLS LAST, lower(m.name)`)
 	if err != nil {
 		s.internal(w, err)
 		return

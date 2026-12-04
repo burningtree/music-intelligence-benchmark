@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ace-studio/ace-music-v1-flash
+vendor: ace-studio
+name: ACE Music v1 Flash
+series: ACE Music
+weights: announced
+capabilities: [F1]          # what it does: benchmark family codes
+status: announced
+expected: "2026-Q4"          # acemusic.ai/opensource: open-source release planned for Q4 2026
+url: https://acemusic.ai/opensource/
+description: >-
+  A fast open-source model from the ACE Music line, announced for release
+  with open weights.

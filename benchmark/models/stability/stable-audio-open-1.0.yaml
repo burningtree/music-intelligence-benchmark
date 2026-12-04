@@ -2,6 +2,7 @@
 id: stability/stable-audio-open-1.0
 vendor: stability
 name: Stable Audio Open 1.0
+series: Stable Audio
 weights: open
 capabilities: [F4]
 kind: model

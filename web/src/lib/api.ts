@@ -202,7 +202,7 @@ export interface CatalogEntry {
 	status: CatalogStatus;
 	/** What it does: benchmark family codes (F1, F5…). */
 	capabilities: string[];
-	meta: { description?: string; url?: string; released?: string; licence?: string };
+	meta: { description?: string; url?: string; released?: string; expected?: string; series?: string; licence?: string };
 	/** Families where MIB has benchmarked one of its variants. */
 	benchmarked: string[];
 }

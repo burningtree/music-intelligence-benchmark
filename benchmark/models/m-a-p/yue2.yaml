@@ -2,6 +2,7 @@
 id: m-a-p/yue2
 vendor: m-a-p
 name: YuE2-3B
+series: YuE2
 weights: open
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-09-09"          # Hugging Face m-a-p/YuE2-3B created

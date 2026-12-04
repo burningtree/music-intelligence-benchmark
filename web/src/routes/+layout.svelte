@@ -12,6 +12,17 @@
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
+	let menuEl = $state<HTMLElement>();
+	/** A click or tap anywhere outside the open user menu closes it, as does Escape. */
+	function closeMenuOutside(e: PointerEvent) {
+		if (menuOpen && menuEl && !menuEl.contains(e.target as Node)) menuOpen = false;
+	}
+	function closeMenuOnEscape(e: KeyboardEvent) {
+		if (menuOpen && e.key === 'Escape') {
+			menuOpen = false;
+			menuEl?.querySelector<HTMLButtonElement>('.me')?.focus();
+		}
+	}
 
 	/** Whether the page is dark now (a chosen theme, else the system's). */
 	let dark = $state(false);
@@ -78,6 +89,8 @@
 	}
 </script>
 
+<svelte:document onpointerdown={closeMenuOutside} onkeydown={closeMenuOnEscape} />
+
 <svelte:head>
 	<title>Music Intelligence Benchmark</title>
 	<meta name="description" content="An independent, community-powered benchmark of music AI: blind listening battles and public leaderboards." />
@@ -104,7 +117,7 @@
 			{/if}
 			{#if data.me && signedIn}
 				<XpMeter xp={data.me.xp} who={data.me.username} />
-				<div class="menu">
+				<div class="menu" bind:this={menuEl}>
 					<button class="me" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen} aria-haspopup="menu">
 						<Avatar username={data.me.username} url={data.me.avatarUrl} size={30} />
 						<span class="who">{guest ? 'Guest' : data.me.username}</span>

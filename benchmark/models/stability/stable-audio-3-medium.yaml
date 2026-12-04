@@ -2,6 +2,7 @@
 id: stability/stable-audio-3-medium
 vendor: stability
 name: Stable Audio 3 Medium
+series: Stable Audio
 weights: open
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-05-20"          # Stability AI: Stable Audio 3.0 family, open weights

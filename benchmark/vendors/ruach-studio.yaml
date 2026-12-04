@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: ruach-studio
+name: Ruach Studio
+url: https://ruachstudio.art
+description: >-
+  An independent studio that trains and publishes open-weight music models,
+  starting with YuE2-RS-FTW, a deeper version of YuE2-3B.

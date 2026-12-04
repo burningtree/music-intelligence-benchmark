@@ -2,6 +2,7 @@
 id: minimax/music-3.0
 vendor: minimax
 name: MiniMax Music 3.0 (API)
+series: MiniMax Music 3
 weights: closed
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-07-16"          # MiniMax API release log: music-3.0

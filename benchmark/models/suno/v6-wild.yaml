@@ -2,6 +2,7 @@
 id: suno/v6-wild
 vendor: suno
 name: Suno v6 wild
+series: Suno v6
 weights: closed
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-09-09"          # Suno blog: Introducing v6 (v6, v6-wild, v6-mini)

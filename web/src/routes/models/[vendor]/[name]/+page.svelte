@@ -36,6 +36,15 @@
 			<dt>What it does</dt>
 			<dd>{#each does as f, i (f!.code)}{i ? ', ' : ''}<a href="/catalog?type={f!.slug}">{f!.title}</a>{/each}</dd>
 		{/if}
+		{#if meta.series}
+			<dt>Model family</dt>
+			<dd>
+				<a href="/catalog?series={encodeURIComponent(meta.series)}">{meta.series}</a>{#if data.siblings.length}<span class="muted"
+						>{' · also '}{#each data.siblings as e, i (e.id)}{i ? ', ' : ''}<a href="/models/{e.id}">{e.name}</a>{/each}</span
+					>{/if}
+			</dd>
+		{/if}
+		{#if meta.expected}<dt>Expected</dt><dd>{meta.expected.replace(/^(\d{4})-(Q\d|H\d)$/, '$2 $1')}</dd>{/if}
 		{#if meta.licence}<dt>Licence</dt><dd>{meta.licence}</dd>{/if}
 		{#if meta.url}<dt>Website</dt><dd><a href={meta.url} rel="external noopener">{meta.url}</a></dd>{/if}
 		{#each meta.links ?? [] as l (l.url)}
