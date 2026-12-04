@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: stability/stable-audio-open-1.0
+vendor: stability
+name: Stable Audio Open 1.0
+weights: open
+capabilities: [F4]
+kind: model
+url: https://huggingface.co/stabilityai/stable-audio-open-1.0
+licence: Stability AI Community License
+description: >-
+  An open-weight text-to-audio model for sound effects, field recordings and
+  short musical samples, up to 47 seconds of 44.1 kHz stereo.

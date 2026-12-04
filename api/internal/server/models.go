@@ -215,3 +215,55 @@ func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps})
 }
+
+// ── the catalog ───────────────────────────────────────────────
+
+// catalogEntry is one model, app, plugin or library, with what it does (the
+// benchmark families it covers) and where MIB has benchmarked it.
+type catalogEntry struct {
+	ID           string          `json:"id"`
+	Name         string          `json:"name"`
+	Vendor       string          `json:"vendor"`
+	VendorName   string          `json:"vendorName"`
+	Weights      string          `json:"weights"`
+	Kind         string          `json:"kind"`
+	Status       string          `json:"status"`
+	Capabilities []string        `json:"capabilities"`
+	Meta         json.RawMessage `json:"meta"`
+	// Families with a benchmark experiment that includes one of its variants.
+	Benchmarked []string `json:"benchmarked"`
+}
+
+// catalog: GET /api/catalog, every entry and the families to choose by.
+func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	rows, err := s.db.Query(ctx, `SELECT m.id, m.name, m.vendor_id, v.name, m.weights,
+			coalesce(m.meta->>'kind', 'model'),
+			coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END),
+			coalesce(ARRAY(SELECT jsonb_array_elements_text(m.meta->'capabilities')), '{}'),
+			m.meta - 'capabilities' - 'kind' - 'status',
+			coalesce(ARRAY(SELECT DISTINCT t.family_code FROM systems s
+				JOIN experiments e ON s.id = ANY(e.systems) JOIN tasks t ON t.id = e.task_id
+				WHERE s.model_id = m.id ORDER BY 1), '{}')
+		FROM models m JOIN vendors v ON v.id = m.vendor_id
+		ORDER BY m.meta->>'released' DESC NULLS LAST, lower(m.name)`)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	defer rows.Close()
+	entries := []catalogEntry{}
+	for rows.Next() {
+		var e catalogEntry
+		if err := rows.Scan(&e.ID, &e.Name, &e.Vendor, &e.VendorName, &e.Weights, &e.Kind, &e.Status, &e.Capabilities, &e.Meta, &e.Benchmarked); err != nil {
+			s.internal(w, err)
+			return
+		}
+		entries = append(entries, e)
+	}
+	if err := rows.Err(); err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
+}

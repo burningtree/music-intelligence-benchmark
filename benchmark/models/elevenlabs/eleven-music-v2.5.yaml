@@ -3,6 +3,7 @@ id: elevenlabs/eleven-music-v2.5
 vendor: elevenlabs
 name: Eleven Music v2.5
 weights: closed
+capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-09-11"          # ElevenLabs blog: Music v2.5, default in ElevenMusic
 url: https://elevenlabs.io/music
 description: >-

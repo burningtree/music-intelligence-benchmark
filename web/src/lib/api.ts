@@ -177,6 +177,25 @@ export interface EarnedAchievement extends Achievement {
 	earnedAt: string;
 }
 
+export type CatalogKind = 'model' | 'app' | 'plugin' | 'library';
+export type CatalogStatus = 'available' | 'announced' | 'research' | 'discontinued';
+
+/** One entry of the catalog (GET /catalog): a model, app, plugin or library. */
+export interface CatalogEntry {
+	id: string;
+	name: string;
+	vendor: string;
+	vendorName: string;
+	weights: Weights;
+	kind: CatalogKind;
+	status: CatalogStatus;
+	/** What it does: benchmark family codes (F1, F5…). */
+	capabilities: string[];
+	meta: { description?: string; url?: string; released?: string; licence?: string };
+	/** Families where MIB has benchmarked one of its variants. */
+	benchmarked: string[];
+}
+
 /** The judge questionnaire (GET/PUT /me/profile): stable ids, answers private to the judge. */
 export interface JudgeQuestion {
 	id: string;

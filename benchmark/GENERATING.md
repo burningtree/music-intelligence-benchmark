@@ -61,6 +61,14 @@ page per model, listing every variant with its ratings, and one per vendor.
 Write what the model is in the model file's `description`, and how MIB runs the
 variant (runtime, precision, settings) in the system file's.
 
+Model files also make the site's **Catalog**, which lists apps, plugins and
+libraries too, benchmarked or not. Every file says what it does in
+`capabilities` (family codes: `[F1]` for music generation, `[F5]` for source
+separation…); `kind` is `model` (the default), `app`, `plugin` or `library`;
+`status` is `available` (the default), `announced`, `research` or
+`discontinued` (an `announced` weights value implies `announced`). A catalog
+entry needs no system file.
+
 ## 3. Plan
 
 ```bash

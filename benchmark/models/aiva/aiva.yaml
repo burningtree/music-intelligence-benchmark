@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: aiva/aiva
+vendor: aiva
+name: AIVA
+weights: closed
+capabilities: [F2]
+kind: app
+url: https://www.aiva.ai
+description: >-
+  An AI composition app that writes pieces in many styles; they can be edited
+  in its editor and exported as MIDI or audio.

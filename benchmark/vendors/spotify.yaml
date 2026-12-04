@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: spotify
+name: Spotify
+url: https://github.com/spotify
+description: >-
+  The music streaming service; its Audio Intelligence Lab publishes open
+  source tools such as Basic Pitch.

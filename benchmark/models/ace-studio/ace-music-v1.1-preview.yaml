@@ -3,6 +3,7 @@ id: ace-studio/ace-music-v1.1-preview
 vendor: ace-studio
 name: ACE Music v1.1 preview
 weights: closed
+capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-11-11"          # earliest verified availability: launched alongside ACE Music v1 (launch-day reviews); no separate announcement
 url: https://acemusic.ai
 description: >-

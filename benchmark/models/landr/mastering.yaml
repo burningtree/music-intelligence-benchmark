@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: landr/mastering
+vendor: landr
+name: LANDR Mastering
+weights: closed
+capabilities: [F7]
+kind: app
+url: https://www.landr.com
+description: >-
+  An online service that masters uploaded tracks automatically, with a choice
+  of style and loudness.

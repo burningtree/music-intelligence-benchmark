@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: google/magenta-realtime
+vendor: google
+name: Magenta RealTime
+weights: open
+capabilities: [F10]
+kind: model
+url: https://github.com/magenta/magenta-realtime
+description: >-
+  An open-weight model that generates music continuously in real time, steered
+  live by text or audio style prompts.

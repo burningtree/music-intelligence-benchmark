@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: izotope/ozone
+vendor: izotope
+name: Ozone
+weights: closed
+capabilities: [F7]
+kind: plugin
+url: https://www.izotope.com/en/products/ozone.html
+description: >-
+  A mastering plugin whose Master Assistant analyses a mix and proposes a
+  mastering chain that can be adjusted module by module.

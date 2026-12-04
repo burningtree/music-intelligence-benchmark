@@ -11,21 +11,31 @@
 	const sm = (s: System) => s.meta as Record<string, any>;
 	const fixedLength = $derived(m.variants.length > 0 && m.variants.every((s) => sm(s).duration === 'requested'));
 	const rating = (v: number | null | undefined) => (v != null ? Math.round(v) : '–');
+	const KIND: Record<string, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
+	const STATUS: Record<string, string> = { announced: 'Announced', research: 'Research only', discontinued: 'Discontinued' };
+	/** What it does: the families it covers, linked to the catalog. */
+	const does = $derived(((meta.capabilities ?? []) as string[]).map((c) => data.allFamilies.find((f) => f.code === c)).filter((f) => !!f));
+	const status = $derived((meta.status as string | undefined) ?? (m.weights === 'announced' ? 'announced' : 'available'));
 </script>
 
 <svelte:head><title>{m.name} · MIB</title></svelte:head>
 
 <div class="wrap page">
-	<p class="eyebrow">Model · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>
+	<p class="eyebrow">{KIND[meta.kind ?? 'model'] ?? 'Model'} · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>
 	<h1>{m.name}</h1>
 	<div class="badges">
 		<WeightsBadge weights={m.weights} />
+		{#if STATUS[status]}<span class="badge">{STATUS[status]}</span>{/if}
 		{#if fixedLength}<span class="badge" title={FIXED_LENGTH}>Fixed length</span>{/if}
 	</div>
 	{#if meta.description}<p class="lede">{meta.description}</p>{/if}
 
 	<dl class="facts card">
 		<dt>Vendor</dt><dd><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></dd>
+		{#if does.length}
+			<dt>What it does</dt>
+			<dd>{#each does as f, i (f!.code)}{i ? ', ' : ''}<a href="/catalog?type={f!.slug}">{f!.title}</a>{/each}</dd>
+		{/if}
 		{#if meta.licence}<dt>Licence</dt><dd>{meta.licence}</dd>{/if}
 		{#if meta.url}<dt>Website</dt><dd><a href={meta.url} rel="external noopener">{meta.url}</a></dd>{/if}
 		{#each meta.links ?? [] as l (l.url)}
@@ -33,6 +43,11 @@
 		{/each}
 	</dl>
 
+	{#if m.variants.length === 0}
+		<p class="muted unbenched">
+			Listed in the <a href="/catalog">catalog</a>; MIB has not benchmarked it yet.
+		</p>
+	{:else}
 	<h2>Results</h2>
 	{#if data.families.length === 0 && data.placements.length === 0}
 		<p class="muted">No ratings yet.</p>
@@ -105,9 +120,13 @@
 			</section>
 		{/each}
 	</div>
+	{/if}
 </div>
 
 <style>
+	.unbenched {
+		margin-top: 28px;
+	}
 	.page {
 		padding-top: 40px;
 		max-width: 820px;

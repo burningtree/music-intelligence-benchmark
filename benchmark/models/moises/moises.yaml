@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: moises/moises
+vendor: moises
+name: Moises
+weights: closed
+capabilities: [F5]
+kind: app
+url: https://moises.ai
+description: >-
+  An app for musicians that separates songs into stems, with practice tools
+  such as chord detection and tempo and pitch changes.

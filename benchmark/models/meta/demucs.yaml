@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: meta/demucs
+vendor: meta
+name: Demucs
+weights: open
+capabilities: [F5]
+kind: model
+url: https://github.com/facebookresearch/demucs
+licence: MIT
+description: >-
+  Hybrid Transformer Demucs separates a mix into drums, bass, vocals and other
+  stems; a six-stem version also splits out guitar and piano. Code and weights
+  are open.

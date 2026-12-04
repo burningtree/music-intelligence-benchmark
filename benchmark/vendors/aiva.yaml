@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: aiva
+name: AIVA
+url: https://www.aiva.ai
+description: >-
+  Makes AIVA, an AI composition app.

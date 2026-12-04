@@ -3,6 +3,7 @@ id: mureka/v9.5
 vendor: mureka
 name: Mureka V9.5
 weights: closed
+capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-08-18"          # Kunlun Tech / Mureka launch, all platforms
 url: https://www.mureka.ai
 description: >-

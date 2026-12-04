@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ace-studio/ace-studio
+vendor: ace-studio
+name: ACE Studio
+weights: closed
+capabilities: [F3]
+kind: app
+url: https://acestudio.ai
+description: >-
+  A desktop app for AI singing voice synthesis: write a melody and lyrics,
+  choose an AI singer and shape the performance.

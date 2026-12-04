@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.30 · December 2026
+
+**Platform**
+- A new **Catalog** page: models, apps, plugins and libraries across music and audio AI, chosen by what they do (the benchmark's ten families, from music generation to source separation and real-time collaboration) and filtered by kind, status and weights. Entries MIB has benchmarked link to their results.
+- The catalog starts with 30 entries, among them Demucs, Basic Pitch, Essentia, Moises, LALAL.AI, Synthesizer V, AIVA, Ozone, LANDR, Stable Audio Open and Magenta RealTime.
+- Model pages show what an entry does, its kind and status, and say when MIB has not benchmarked it yet.
+
 ## v0.29 · December 2026
 
 **Specification**

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: elevenlabs/sound-effects
+vendor: elevenlabs
+name: ElevenLabs Sound Effects
+weights: closed
+capabilities: [F4]
+kind: model
+url: https://elevenlabs.io/sound-effects
+description: >-
+  Generates sound effects from a text description, in the ElevenLabs app and
+  through its API.

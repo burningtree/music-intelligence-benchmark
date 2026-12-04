@@ -1,14 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mib.dev/schemas/model.json",
-  "title": "Model: one model as its maker releases it; the systems MIB rates are its variants",
+  "title": "Model: one entry of the catalog (a model, app, plugin or library) as its maker releases it; the systems MIB rates are variants of models",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "id",
     "vendor",
     "name",
-    "weights"
+    "weights",
+    "capabilities"
   ],
   "properties": {
     "id": {
@@ -31,6 +32,35 @@
         "announced",
         "pending"
       ]
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^F[0-9]+$"
+      },
+      "description": "What it does: the benchmark families it covers, by code (F1 music generation, F5 source separation…). The catalog lists it under each."
+    },
+    "kind": {
+      "enum": [
+        "model",
+        "app",
+        "plugin",
+        "library"
+      ],
+      "default": "model",
+      "description": "model: a model, used through its weights or an API; app: an app or web service for people; plugin: a plugin or DAW tool; library: a library, SDK or toolkit."
+    },
+    "status": {
+      "enum": [
+        "available",
+        "announced",
+        "research",
+        "discontinued"
+      ],
+      "description": "available: anyone can use it now; announced: announced, not yet usable; research: a paper or demo only; discontinued: no longer offered. Left out: announced when weights is announced, otherwise available."
     },
     "url": {
       "type": "string",

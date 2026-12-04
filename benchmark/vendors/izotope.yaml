@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: izotope
+name: iZotope
+url: https://www.izotope.com
+description: >-
+  Makes audio software for mixing, mastering and repair, including Ozone.

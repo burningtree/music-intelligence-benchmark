@@ -195,6 +195,7 @@ class Loader {
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
 			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);
+			for (const c of m.capabilities ?? []) if (!b.families.has(c)) err(`${m._path}: unknown family ${c} in capabilities`);
 		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {
@@ -207,7 +208,7 @@ class Loader {
 			const labels = list.map((s) => s.variant).filter(Boolean);
 			if (new Set(labels).size < labels.length) err(`${b.models.get(model)?._path ?? model}: two variants share a label`);
 		}
-		for (const m of b.models.values()) if (!variants.has(m.id)) warn(`${m._path}: no system is a variant of ${m.id}`);
+		// A model without variants is fine: the catalog lists what MIB has not benchmarked (yet) too.
 
 		for (const s of b.systems.values()) {
 			const op = s.output_policy;

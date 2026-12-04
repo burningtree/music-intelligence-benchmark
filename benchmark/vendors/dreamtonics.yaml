@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: dreamtonics
+name: Dreamtonics
+url: https://dreamtonics.com
+description: >-
+  Makes Synthesizer V, singing voice synthesis software.

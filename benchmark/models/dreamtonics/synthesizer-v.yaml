@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: dreamtonics/synthesizer-v
+vendor: dreamtonics
+name: Synthesizer V Studio
+weights: closed
+capabilities: [F3]
+kind: app
+url: https://dreamtonics.com
+description: >-
+  Singing voice synthesis software: it sings melodies and lyrics written in
+  its editor with AI voice banks, standalone or as a plugin.
