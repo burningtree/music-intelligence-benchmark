@@ -3,6 +3,7 @@ id: minimax/music3
 vendor: minimax
 name: MiniMax Music 3
 weights: open
+released: "2026-08-13"          # open weights on Hugging Face (MiniMaxAI/MiniMax-Music3)
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 licence: MiniMax-Music3 Community License
 description: >-

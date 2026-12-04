@@ -253,6 +253,16 @@
           "type": "string",
           "minLength": 1
         },
+        "then": {
+          "type": "array",
+          "description": "mcp: more calls after tool, in order, for generations that take several steps. {{result.x}} is the previous call's answer, {{steps.N.x}} any earlier one (steps.0 is tool's). The last answer is what poll, download and used see as first.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool"],
+            "properties": { "tool": { "type": "string" }, "arguments": { "type": "object" } }
+          }
+        },
         "arguments": {
           "description": "Tool arguments. {{prompt}}, {{lyrics}}, {{title}}, {{vocals}}, {{instrumental}}, {{language}}, {{genres}}, {{id}} come from the brief; a value that is only a placeholder keeps its type.",
           "type": "object"
@@ -284,6 +294,7 @@
               "type": "string",
               "description": "The status that means done (default ready)"
             },
+            "failed_when": { "type": "string", "description": "mcp: a path that is true when the generation failed (ElevenLabs: has_failures)" },
             "failed": {
               "type": "array",
               "items": {
@@ -305,6 +316,16 @@
             "error": {
               "type": "string",
               "description": "http: path to why a failed job failed (default error); its last line goes into the take's error"
+            },
+            "active": {
+              "type": "object",
+              "description": "http: GET path and add up the numbers at `at` (queued + running jobs). Zero while a job is not done means the server lost it (it restarted); the take fails. Checked when resuming and on every poll round.",
+              "required": ["path", "at"],
+              "additionalProperties": false,
+              "properties": {
+                "path": { "type": "string" },
+                "at": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+              }
             },
             "lost": {
               "type": "string",
@@ -358,7 +379,7 @@
           "required": [
             "each"
           ],
-          "description": "One call per song when audio comes from a download tool. Songs are taken in this order.",
+          "description": "Where each song comes from, in order: one call per item at `each` with `tool`, or, without a tool, the link at `url` in each item (when an answer links more than the songs).",
           "properties": {
             "each": {
               "type": "string",
@@ -412,6 +433,7 @@
               "tool": {
                 "type": "string"
               },
+              "then": { "$ref": "#/properties/generate/properties/then" },
               "arguments": {
                 "type": "object"
               },

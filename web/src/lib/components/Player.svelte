@@ -16,7 +16,8 @@
 		locked = false,
 		onpick,
 		onplay,
-		footer
+		footer,
+		plain = false
 	}: {
 		label: string;
 		src: string;
@@ -29,6 +30,8 @@
 		onpick?: () => void;
 		onplay?: () => void;
 		footer?: Snippet;
+		/** No letter header: a single track (an editor's take page), not one side of a battle. */
+		plain?: boolean;
 	} = $props();
 
 	let audio: HTMLAudioElement | undefined = $state();
@@ -120,6 +123,7 @@
 </script>
 
 <section class="side" class:playing class:picked aria-label="Version {label}">
+	{#if !plain}
 	<header>
 		<span class="letter">{label}</span>
 		{#if need}
@@ -133,6 +137,7 @@
 			</span>
 		{/if}
 	</header>
+	{/if}
 
 	<audio
 		bind:this={audio}

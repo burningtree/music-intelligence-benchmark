@@ -19,14 +19,15 @@ import (
 )
 
 type Config struct {
-	Listen       string
-	DatabaseURL  string
-	MediaDir     string
-	RPID         string   // WebAuthn relying party ID, e.g. "localhost" or "mib.example.org"
-	RPName       string   // shown by the authenticator
-	Origins      []string // allowed browser origins, e.g. "http://localhost:5173"
-	CookieSecure bool
-	SessionTTL   time.Duration
+	Listen        string
+	DatabaseURL   string
+	MediaDir      string
+	GenerationDir string   // generation/<experiment>/manifest.yaml from mib; may be absent
+	RPID          string   // WebAuthn relying party ID, e.g. "localhost" or "mib.example.org"
+	RPName        string   // shown by the authenticator
+	Origins       []string // allowed browser origins, e.g. "http://localhost:5173"
+	CookieSecure  bool
+	SessionTTL    time.Duration
 }
 
 type Server struct {
@@ -100,6 +101,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/media/{key...}", s.media)
 
 	mux.HandleFunc("GET /api/admin/battles", s.requireAdmin(s.adminBattles))
+	mux.HandleFunc("GET /api/admin/take", s.requireAdmin(s.adminTake))
 
 	return s.logRequests(s.checkOrigin(mux))
 }

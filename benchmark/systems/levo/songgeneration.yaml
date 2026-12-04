@@ -4,9 +4,9 @@ name: SongGeneration (LeVo)
 model: tencent/songgeneration
 provider: Tencent
 weights: open
-url: https://github.com/tencent-ailab/SongGeneration
+url: https://github.com/levo-demo/LeVo
 access: local inference
-licence: see repository
+licence: LeVo licence (Tencent)
 configurations:
   - id: default
     description: Default settings; record exact model version and options at generation time.

@@ -38,6 +38,8 @@ export interface System {
 	model: string | null;
 	modelName: string | null;
 	variant: string | null;
+	/** The model's release date (YYYY-MM-DD), when known. */
+	released?: string | null;
 }
 
 export interface Vendor {
@@ -341,12 +343,39 @@ export interface BriefSummary {
 export interface BriefTake {
 	system: string;
 	take: number;
-	status: 'imported' | 'failed' | 'missing';
+	/** generated: made on this machine (mib's manifest), not imported yet. */
+	status: 'imported' | 'generated' | 'failed';
 	duration?: number;
 	note?: string;
 	audioUrl?: string;
 	modelVersion?: string;
 }
+
+/** One take in full, for editors (GET /admin/take). */
+export interface AdminTake {
+	experiment: { id: string; task: string; status: string };
+	brief: { id: string; title: string; prompt: string; meta: Record<string, any> };
+	system?: System;
+	systemId: string;
+	take: number;
+	status: 'imported' | 'generated' | 'failed' | 'missing';
+	failure?: string;
+	output?: {
+		audioUrl: string;
+		durationS: number;
+		lufs: number | null;
+		sourceSha256: string;
+		audioKey: string;
+		importedAt: string;
+		meta: Record<string, any>;
+	};
+	/** mib's generation record from disk, for a take not imported yet. */
+	record?: Record<string, any>;
+}
+
+/** Path of a take's editor page; the system id's slash becomes "__". */
+export const takeHref = (brief: string, experiment: string, system: string, take: number) =>
+	`/admin/briefs/${brief}/${experiment}/${system.replace('/', '__')}/${take}`;
 
 export interface BriefDetail {
 	brief: { id: string; pool: string; title: string; prompt: string; sha256: string; meta: Record<string, any> };

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: heartmula/oss-3b-q8_0
+name: HeartMuLa-oss-3B (Q8_0)
+model: heartmula/heartmula-oss-3b
+variant: Q8_0
+provider: MuLa Labs
+weights: open
+url: https://huggingface.co/themindstudio/HeartMuLa-GGUF
+access: local inference
+licence: Apache-2.0 (code and weights)
+description: >-
+  The happy-new-year checkpoint of HeartMuLa-oss-3B, with HeartCodec, packed
+  into one Q8_0 GGUF by themindstudio (community conversion, not an official
+  release) and run by audio.cpp on the GPU (Metal).
+pipeline:
+  - name: HeartMuLa-oss-3B (happy-new-year)
+    role: generates HeartCodec tokens from style tags and lyrics
+    precision: GGUF Q8_0 (community conversion)
+  - name: HeartCodec
+    role: decodes the tokens to audio
+    precision: GGUF Q8_0 (same file)
+output_policy:
+  policy: all              # every output is kept and used
+configurations:
+  - id: default
+    description: >-
+      audio.cpp's HeartMuLa defaults, which follow heartlib's (temperature 1.0,
+      top-k 50, guidance 1.5, 10 codec steps); length up to the task limit or
+      heartlib's 4 min, whichever is lower. The brief's prompt goes in as the
+      tags unchanged; section tags are renamed to HeartMuLa's spelling.
+# audio.cpp from Homebrew (brew tap 0xShug0/audio-cpp && brew install audio-cpp);
+# the GGUF in $AUDIOCPP_MODELS_DIR (see GENERATING.md). cli/adapters/audiocpp.py
+# is the one adapter for every audio.cpp family. One song at a time, as for every
+# local system.
+generate:
+  kind: command
+  run:
+    cwd: ${AUDIOCPP_MODELS_DIR:-/Volumes/RemiqoraData/audio-cpp-models}
+    command: [python3, "{{repo}}/cli/adapters/audiocpp.py", --family, heartmula, --model, HeartMuLa-GGUF/heartmula-q8_0.gguf, --prompt, "{{prompt}}", --lyrics, "{{lyrics}}", --max-duration, "{{max_duration_s}}", --seed, "{{seed}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [sh, -c, "brew list --versions audio-cpp; ls -l $(command -v audiocpp_cli || echo /opt/homebrew/bin/audiocpp_cli)"]
+      - [sh, -c, "ls -l HeartMuLa-GGUF/heartmula-q8_0.gguf; echo 'hf (commit, sha256):'; head -2 .cache/huggingface/download/HeartMuLa-GGUF/heartmula-q8_0.gguf.metadata"]
+    timeout_s: 7200
+  model_version: HeartMuLa-oss-3B happy-new-year (themindstudio Q8_0 GGUF, audio.cpp Metal)
+verified: false            # set true once version, terms and output rights are checked

@@ -179,6 +179,7 @@ contains) are in [benchmark/GENERATING.md](benchmark/GENERATING.md).
 | --- | --- | --- |
 | `DATABASE_URL` | api, mib | `postgres://mib@localhost:54329/mib?sslmode=disable` |
 | `MEDIA_DIR` | api, mib | `.data/media` |
+| `GENERATION_DIR` | api | `generation` (mib's local manifests: the admin brief page shows takes made but not imported yet) |
 | `LISTEN` | api | `127.0.0.1:8787` |
 | `RP_ID`, `ORIGINS` | api (passkeys) | `localhost`, `http://localhost:5173` |
 | `COOKIE_SECURE` | api | `false`; set to `true` behind HTTPS |

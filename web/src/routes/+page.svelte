@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
-	import RatingTable from '#lib/components/RatingTable.svelte';
+	import { AREA_LABEL, type Area } from '#lib/api.ts';
+	import FamilyCard from '#lib/components/FamilyCard.svelte';
 
 	let { data } = $props();
 	const liveExps = $derived(data.experiments.filter((x) => x.experiment.status === 'active'));
-	const live = $derived(data.boards.filter((x) => x.family.status === 'active'));
-	const prep = $derived(data.boards.filter((x) => x.family.status !== 'active'));
+	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
 </script>
 
 <section class="hero">
@@ -20,7 +20,7 @@
 			{#if liveExps.length}
 				<a class="btn btn-signal" href="/battle">Start listening →</a>
 			{/if}
-			<a class="btn" href="#leaderboards">See leaderboards</a>
+			<a class="btn" href="/leaderboards">See leaderboards</a>
 		</div>
 		{#if liveExps.length}
 			<div class="live">
@@ -36,45 +36,22 @@
 	</div>
 </section>
 
-<section class="wrap" id="leaderboards">
-	<h2>Leaderboards</h2>
+<section class="wrap" id="benchmarks">
+	<p class="eyebrow">The suite</p>
+	<h2>Ten benchmarks, four areas</h2>
 	<p class="lede">
-		Music AI is not one skill, so there is no overall "best music AI": each benchmark has its own ranking, pooled over its tasks
-		with each task weighted equally, and a 95% interval on every rating.
+		Each benchmark covers one family of abilities, with its own tasks, evidence and leaderboard. A system that does several things gets a separate result in each
+		benchmark, never one combined score. Rankings are on the <a href="/leaderboards">leaderboards</a>.
 	</p>
-	{#each live as x (x.family.code)}
-		{@const rows = x.board?.rows ?? []}
-		<div class="board tone-{x.family.area}">
-			<div class="board-head">
-				<div class="title">
-					<span class="code">{x.family.code}</span>
-					<h3><a href="/benchmarks/{x.family.slug}">{x.family.title}</a></h3>
-				</div>
-				<a class="btn btn-sm" href="/benchmarks/{x.family.slug}">Per-task rankings →</a>
-			</div>
-			{#if rows.length}
-				<RatingTable {rows} systems={x.board!.systems} compact />
-				<p class="mono muted meta">
-					{x.board!.votesRated} votes · {x.board!.experiments.length}
-					{x.board!.experiments.length === 1 ? 'task' : 'tasks'} · updated {new Date(x.board!.computedAt).toLocaleDateString()}
-				</p>
-			{:else}
-				<p class="muted">No votes rated yet.</p>
-			{/if}
-		</div>
-	{/each}
-	{#if prep.length}
-		<p class="eyebrow later">In preparation · get a leaderboard when they open</p>
-		<div class="prep">
-			{#each prep as x (x.family.code)}
-				<a class="badge tone-{x.family.area}" href="/benchmarks/{x.family.slug}">
-					<span class="code">{x.family.code}</span>
-					{x.family.title} <span class="phase">{x.family.phase}</span>
-				</a>
+	{#each areas as area (area)}
+		{@const fams = data.families.filter((f) => f.area === area)}
+		<h3 class="area tone-{area}" style:color="var(--c)">{AREA_LABEL[area]}</h3>
+		<div class="grid">
+			{#each fams as family (family.code)}
+				<FamilyCard {family} />
 			{/each}
 		</div>
-		<p class="muted"><a href="/benchmarks">All ten benchmarks →</a></p>
-	{/if}
+	{/each}
 </section>
 
 <section class="wrap how">
@@ -129,55 +106,18 @@
 	.muted {
 		color: var(--muted);
 	}
-	#leaderboards {
+	#benchmarks {
 		scroll-margin-top: 80px;
+		padding-top: 48px;
 	}
-	.board {
-		margin-top: 28px;
+	.area {
+		font-size: 1.4rem;
+		margin-top: 32px;
 	}
-	.board-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 		gap: 12px;
-		flex-wrap: wrap;
-		margin-bottom: 10px;
-	}
-	.title {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-	.title h3 {
-		margin: 0;
-	}
-	.title h3 a {
-		text-decoration: none;
-	}
-	.meta {
-		margin: 8px 0 0;
-		font-size: 0.85rem;
-	}
-	.later {
-		margin-top: 40px;
-	}
-	.prep {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 10px 0 14px;
-	}
-	.prep .badge {
-		text-transform: none;
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		text-decoration: none;
-		padding: 5px 10px 5px 5px;
-	}
-	.phase {
-		color: var(--muted);
-		font-size: 0.78rem;
-		margin-left: 4px;
 	}
 	.steps {
 		list-style: none;

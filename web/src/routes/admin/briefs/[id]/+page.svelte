@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LANGUAGE_LABEL, genreLabel, systemHref, systemLabel } from '#lib/api.ts';
+	import { LANGUAGE_LABEL, genreLabel, systemHref, systemLabel, takeHref } from '#lib/api.ts';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let { data } = $props();
@@ -49,7 +49,6 @@
 	{/if}
 	{#each exps as e (e.id)}
 		{@const imported = e.takes.filter((t) => t.status === 'imported').length}
-		{@const failed = e.takes.filter((t) => t.status === 'failed').length}
 		<section class="exp">
 			<div class="exp-head">
 				<div>
@@ -58,8 +57,10 @@
 						{e.id} · {e.status}{#if !e.released} · planned (release {e.pool}@{e.release} not frozen yet){/if}
 					</p>
 				</div>
-				<span class="mono"><strong>{imported}</strong>/{e.expected} imported{#if failed} · {failed} failed{/if}</span>
 			</div>
+			{#if e.takes.length === 0}
+				<p class="muted">Nothing generated yet.</p>
+			{:else}
 			<div class="table-wrap">
 				<table>
 					<thead>
@@ -77,12 +78,12 @@
 										{#if s}<WeightsBadge weights={s.weights} />{/if}
 									</td>
 								{/if}
-								<td class="num mono">{t.take}</td>
-								<td><span class="st st-{t.status}"><span class="dot"></span>{{ imported: 'Imported', failed: 'Failed', missing: 'Not generated' }[t.status]}</span></td>
+								<td class="num mono"><a href={takeHref(b.id, e.id, t.system, t.take)}>{t.take}</a></td>
+								<td><a class="st st-{t.status}" href={takeHref(b.id, e.id, t.system, t.take)}><span class="dot"></span>{{ imported: 'Imported', generated: 'Generated, not imported', failed: 'Failed' }[t.status]} <span class="go">→</span></a></td>
 								<td>
 									<div class="details">
-										{#if t.status === 'imported'}
-											<span class="mono muted small">{dur(t.duration)}{t.modelVersion ? ` · ${t.modelVersion}` : ''}</span>
+										{#if t.status !== 'failed'}
+											<span class="mono muted small">{[dur(t.duration), t.modelVersion].filter(Boolean).join(' · ')}</span>
 											{#if t.audioUrl}<audio controls preload="none" src={t.audioUrl}></audio>{/if}
 										{:else if t.note}
 											<span class="muted small">{t.note}</span>
@@ -94,6 +95,7 @@
 					</tbody>
 				</table>
 			</div>
+			{/if}
 			{#if !e.listenable && imported}
 				<p class="hint">Audio stays hidden until the experiment closes, so it can't bias the blind votes.</p>
 			{/if}
@@ -179,8 +181,23 @@
 		margin-right: 6px;
 		border: 1px solid var(--line-strong);
 	}
+	a.st {
+		color: inherit;
+		text-decoration: none;
+	}
+	a.st .go {
+		color: var(--muted);
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	tr:hover a.st .go {
+		opacity: 1;
+	}
 	.st-imported .dot {
 		background: var(--ok);
+		border-color: var(--ok);
+	}
+	.st-generated .dot {
 		border-color: var(--ok);
 	}
 	.st-failed .dot {

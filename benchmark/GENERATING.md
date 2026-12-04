@@ -120,7 +120,10 @@ a documented reason.)
 songs[].status` waits until every song says `ready`), and `download` makes one
 more call per song when the audio comes from a download tool. Paths use `[]` to
 go over a list, and `{{result.…}}` / `{{item.…}}` put earlier answers into the
-next call's arguments.
+next call's arguments. `then` lists further calls after `tool` for generations
+that take several steps (each sees the previous answer as `{{result.…}}` and
+every earlier one as `{{steps.N.…}}`), and `poll.failed_when` names a field that
+is true when the generation failed.
 
 **What the service actually used.** Services may change the request: Suno
 expands the style prompt into its own longer one (and writes lyrics in simple
@@ -137,6 +140,36 @@ tool's input schema and its hash, the exact arguments, every call with its raw
 response and timing, each downloaded file with its hash and HTTP headers, URLs
 that were not audio (cover art), the brief's hash and the mib commit. The
 manifest is updated too. `mib import` stores the record with the output.
+
+### ElevenLabs (official hosted MCP, Eleven Music v2.5)
+
+`elevenlabs/eleven-music-v2.5` uses ElevenLabs' hosted MCP server
+(`https://api.elevenlabs.io/v1/mcp`). Sign in once with
+`./mib systems login elevenlabs/eleven-music-v2.5`. ElevenLabs has no dynamic
+client registration, so mib identifies itself with a published client metadata
+document (`spec/public/oauth/mib-cli.json`, served by the spec site).
+
+- **Flow.** Music has no tool of its own; it is a node on an ElevenLabs Flow.
+  Each take calls `creative_add_flow_node` (node type `music`, model
+  `eleven_music_v2_5`, a new flow labelled `mib <experiment> <brief> t<take>`),
+  then `creative_run_flow_nodes` with `generations_count: 1` (the default is
+  four variations, each charged), and polls `creative_get_flow_run_status`
+  until `all_completed`. Each generation's `content_url` is a signed link to the
+  MP3 (48 kHz) that expires about two hours later; mib fetches it straight away.
+  `download.url` names that field, because the answer links the same file again
+  as `thumbnail_url`.
+- **Per task.** Lyrics-to-song: `lyrics_type: custom` with the brief's lyrics.
+  Text-to-song: `lyrics_type: auto`, the model writes the lyrics.
+  Native instrumental: `lyrics_type: instrumental`. `duration_seconds` is left
+  unset, so the model picks its own length.
+- **Cost.** About 900 credits per take (`estimate_only`, December 2026). Check
+  the balance with `./mib systems call elevenlabs/eleven-music-v2.5 account_get_usage`.
+  The flows stay in the ElevenLabs app.
+
+```bash
+./mib brief generate lyrics-0001 --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-f1-lyrics-to-song --dry-run
+./mib brief generate --all --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-f1-lyrics-to-song --limit 2
+```
 
 ### Suno (official MCP, audio saved by hand)
 
@@ -196,6 +229,12 @@ with `acestep-api` (it listens on `http://127.0.0.1:8001`; set
   memory at about 20 GB). `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0` only lifts
   PyTorch's limit: the job then swaps instead of failing. A failed take's
   error ends with the server's reason.
+- **Restarts.** ACE-Step keeps a job's last state across a restart, so a job
+  the restarted server never finished still reads as in progress. `poll.active`
+  asks `/v1/stats` for queued and running jobs, both when resuming and on every
+  poll. If both are zero while the take is not done, the take fails at once
+  ("the server has no queued or running jobs"). Run the same command again to
+  submit it afresh.
 
 ```bash
 ./mib brief generate songs-0001 --model ace-step/1.5-turbo-lm0.6b --dry-run
@@ -228,7 +267,7 @@ takes are skipped, and a take whose jobs were already submitted keeps watching
 those jobs instead of submitting it twice. Remiqora needs a few minutes to
 switch engines; the job shows `queued` meanwhile.
 
-### Through a local command (Stable Audio 3, MiniMax Music 3)
+### Through a local command (Stable Audio 3, MiniMax Music 3, LeVo 2, audio.cpp, Flow Music)
 
 `kind: command` systems are a program on this machine that writes one song to
 a file. mib runs it once per take, waits, and keeps the file; local systems
@@ -275,6 +314,105 @@ downloads them (~9.2 GB) from Hugging Face.
 ```bash
 ./mib brief generate lyrics-0001 --model minimax/music3-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --dry-run
 ./mib brief generate --all --model minimax/music3-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --import
+```
+
+**LeVo 2 Medium** (`levo/levo2-medium-mlx-4bit`) uses the community MLX port
+[SongGeneration-MLX](https://github.com/ailuntx/SongGeneration-MLX) in
+`/Volumes/RemiqoraData/LeVo/SongGeneration-MLX` (set `LEVO_MLX_DIR` otherwise).
+mlx-community's 4-bit weights generate the tokens in MLX; the official PyTorch
+Flow1dVAE decoder renders 48 kHz stereo FLAC on the GPU (MPS).
+
+- **Install.** Two Python 3.11 venvs made with uv: `.venv` (`uv pip install -e .
+  huggingface_hub`) and `.venv-decoder` (`-r third_party/SongGeneration/requirements.txt
+  soundfile "setuptools<81"`, then `--no-deps` the rest of `requirements_nodeps.txt`
+  with `hydra-core==1.3.2` instead of its 1.0.7). Hydra 1.0.7 does not import on
+  Python 3.11, and on 3.10 the newest SciPy (1.15) does not load on macOS 27;
+  Hydra 1.3.2 works with the pinned OmegaConf 2.2.0. Weights:
+  `mlx-community/SongGeneration-v2-medium-4bit` (1.6 GB) into
+  `models/SongGeneration-v2-medium-4bit`, and from `lglg666/SongGeneration-Runtime`
+  only `ckpt/model_septoken/*`, `ckpt/vae/*` and `third_party/*` (5.7 GB) into
+  `third_party/SongGeneration/runtime`; the decoder needs nothing else of its
+  15 GB (`tencent/SongGeneration`, named in the port's README, no longer answers).
+  Use one `--include` per pattern. Keep uv's and Hugging Face's caches on the
+  data volume (`UV_CACHE_DIR`, `HF_HOME`, `TMPDIR`) when the system disk is short.
+- **Speed.** The first take (lyrics-0001, 2:08, ended by the model) took 5 min:
+  2 min for the tokens and 2.7 min to decode, at about a 5 GB memory peak.
+- **Adapter.** `cli/adapters/levo_mlx.py` (`{{repo}}` in the command is this
+  repository) converts the brief's lyrics to LeVo's format (`[verse] line. line.
+  ; [chorus] …`; tags LeVo lacks become the nearest one it has, e.g. pre-chorus
+  → verse) and passes the prompt unchanged. It then generates the way upstream
+  SongGeneration does and the port does not: up to the model's 270 s or the
+  task limit, stopping once every token stream has ended and cutting at the
+  first end-of-song, so LeVo chooses its own length. The record's output ends
+  with a `MIB_LEVO` line: the converted lyrics, the section mapping, the
+  song's length and the time each stage took.
+- **Lyrics always.** It needs lyrics and does not write them, so it is in
+  lyrics-to-song only.
+
+```bash
+./mib brief generate lyrics-0001 --model levo/levo2-medium-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --dry-run
+./mib brief generate --all --model levo/levo2-medium-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --import
+```
+
+**audio.cpp** ([0xShug0/audio.cpp](https://github.com/0xShug0/audio.cpp)) runs
+many audio models from GGUF files with one command line, `audiocpp_cli --task
+gen --family … --model …`. One adapter, `cli/adapters/audiocpp.py`, serves every
+audio.cpp music system; each family reads the prompt, lyrics and length from
+different flags, and its `FAMILIES` table holds that mapping (heartmula, and
+from audio.cpp's docs ace-step, stable-audio and minimax-music3). A new model
+is one entry there plus a system YAML.
+
+- **Install.** `brew tap 0xShug0/audio-cpp`, `brew trust 0xShug0/audio-cpp`,
+  `brew install audio-cpp` (Metal build). The adapter finds `audiocpp_cli` on
+  `PATH` or in `$AUDIOCPP_CLI`. GGUF files go in
+  `/Volumes/RemiqoraData/audio-cpp-models` (set `AUDIOCPP_MODELS_DIR` otherwise),
+  one folder per model, e.g. `hf download themindstudio/HeartMuLa-GGUF
+  heartmula-q8_0.gguf --local-dir HeartMuLa-GGUF`.
+- **Adapter.** Needs only the standard library (`python3`). Always adds
+  `--backend metal --out-format pcm24 --metrics` and the seed; anything after
+  `--` in the system's command goes to `audiocpp_cli` unchanged, so a system can
+  pin a setting without changing the adapter. The record's output ends with a
+  `MIB_AUDIOCPP` line: the exact `audiocpp_cli` command, converted lyrics,
+  section mapping and time taken.
+
+**HeartMuLa-oss-3B** (`heartmula/oss-3b-q8_0`) is MuLa Labs'
+happy-new-year checkpoint with HeartCodec in one Q8_0 GGUF (7.7 GB,
+themindstudio's community conversion), on audio.cpp.
+
+- **Inputs.** The brief's prompt goes in unchanged as HeartMuLa's tags
+  (`--request-option tags=…`); its lyrics with the section tags renamed to
+  HeartMuLa's spelling (`[verse]` → `[Verse]`, `[pre-chorus]` → `[Prechorus]`,
+  numbers dropped), the words untouched.
+- **Length.** It ends its songs itself; `duration_sec` is the task limit capped
+  at heartlib's default 240 s (audio.cpp's own default is 120 s). It stays
+  `duration: own`.
+- **Lyrics always.** It needs lyrics and does not write them, so it is in
+  lyrics-to-song only.
+
+```bash
+./mib brief generate lyrics-0001 --model heartmula/oss-3b-q8_0 --experiment 2026-12-f1-lyrics-to-song --dry-run
+./mib brief generate --all --model heartmula/oss-3b-q8_0 --experiment 2026-12-f1-lyrics-to-song --import
+```
+
+**Lyria 3.5** (`google/lyria-3.5`) is generated in Google's Flow Music app
+through a local program: the unofficial
+[flowmusic-cli](https://github.com/JvanLeeuwen4/flowmusic-cli) (`uv tool install
+flowmusic-cli`, then `flowmusic auth` to sign in; `flowmusic whoami` shows the
+account and credits). It uses that account's Flow credits.
+
+- **Prompt verbatim.** Flow normally sends a request through its LLM "producer",
+  which rewrites the prompt and may ask questions. The adapter
+  (`cli/adapters/flowmusic.py`) uses `--direct` instead, which sends the prompt
+  as is to Flow's song tool and registers the lyrics as given.
+- **Per task.** Lyrics-to-song passes the brief's lyrics; text-to-song passes
+  none, so Lyria writes them; native instrumental uses `--instrumental` (Flow's
+  `[Instrumental]` lyrics). Lyria chooses its own length.
+- **Records.** The `MIB_FLOWMUSIC` line holds the clip's id and Flow link, the
+  prompt and lyrics Flow stored, its length, and the credits before and after.
+
+```bash
+./mib brief generate lyrics-0001 --model google/lyria-3.5 --experiment 2026-12-f1-lyrics-to-song --dry-run
+./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-f1-lyrics-to-song --import
 ```
 
 ### By hand

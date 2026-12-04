@@ -3,6 +3,7 @@ id: ace-studio/ace-music-v1
 vendor: ace-studio
 name: ACE Music v1
 weights: closed
+released: "2026-11-11"          # launched on acemusic.ai; debuted on Artificial Analysis AA-Music-Vocal
 url: https://acemusic.ai
 description: >-
   The model behind ACE Music, the ACE-Step team's hosted song service. It

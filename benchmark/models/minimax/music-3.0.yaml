@@ -3,6 +3,7 @@ id: minimax/music-3.0
 vendor: minimax
 name: MiniMax Music 3.0 (API)
 weights: closed
+released: "2026-07-16"          # MiniMax API release log: music-3.0
 url: https://www.minimax.io
 description: >-
   MiniMax's Music 3.0 as offered through the MiniMax API.

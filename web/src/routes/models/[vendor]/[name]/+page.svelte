@@ -96,6 +96,7 @@
 				{#if sm(s).description}<p class="how">{sm(s).description}</p>{/if}
 				<dl class="facts small">
 					{#if sm(s).access}<dt>Access</dt><dd>{sm(s).access}</dd>{/if}
+					{#if sm(s).url && sm(s).url !== meta.url}<dt>Link</dt><dd><a href={sm(s).url} rel="external noopener">{sm(s).url}</a></dd>{/if}
 					<dt>Song length</dt>
 					<dd>{sm(s).duration === 'requested' ? 'Told each task’s requested length and trimmed to it' : 'Chooses its own length and ending'}</dd>
 					{#if sm(s).licence && sm(s).licence !== meta.licence}<dt>Licence</dt><dd>{sm(s).licence}</dd>{/if}

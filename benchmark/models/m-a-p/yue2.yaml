@@ -3,6 +3,7 @@ id: m-a-p/yue2
 vendor: m-a-p
 name: YuE2-3B
 weights: open
+released: "2026-09-09"          # Hugging Face m-a-p/YuE2-3B created
 url: https://github.com/multimodal-art-projection/YuE
 licence: >-
   Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission

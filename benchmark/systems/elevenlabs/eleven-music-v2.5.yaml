@@ -12,12 +12,30 @@ configurations:
 output_policy:
   policy: all              # every output is kept and used
 # ElevenLabs' hosted MCP server; sign in once with ./mib systems login elevenlabs/eleven-music-v2.5
-# (OAuth in the browser: ElevenLabs account, workspace, permissions). The tool
-# and its arguments are set once the server's tool list has been checked.
+# (OAuth in the browser: ElevenLabs account, workspace, permissions). Music has no
+# tool of its own: it is a node on a Flow. Each take adds a music node (a new flow
+# per take, labelled with the brief), runs it once and polls the run; the answer
+# carries a signed download link that expires after about two hours, fetched
+# straight away. One take ≈ 900 credits (estimate_only, Dec 2026).
+# The model picks its own length (duration_seconds is left unset).
 generate:
   kind: mcp
   server:
     url: https://api.elevenlabs.io/v1/mcp
     auth: oauth
     client_metadata_url: https://burningtree.github.io/music-intelligence-benchmark/oauth/mib-cli.json   # ElevenLabs has no dynamic registration
+  model_version: eleven_music_v2_5
+  tool: creative_add_flow_node
+  arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: custom, lyrics: "{{lyrics}}" } }
+  then:
+    # One generation: the node type's default is 4 variations, each charged.
+    - { tool: creative_run_flow_nodes, arguments: { flow_id: "{{result.flow_id}}", node_ids: ["{{result.node_ids.0}}"], generations_count: 1 } }
+  poll: { tool: creative_get_flow_run_status, arguments: { flow_id: "{{steps.0.flow_id}}", session_ids: "{{result.session_ids}}" }, status: all_completed, ready: "true", failed_when: has_failures, interval_s: 10, timeout_s: 900 }
+  download: { each: "result.generations[]", url: content_url }   # thumbnail_url links the same file again
+  timeout_s: 120
+  by_task:
+    f1-text-to-song:          # description only: the model writes the lyrics
+      arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: auto } }
+    f1-native-instrumental:   # its own instrumental switch
+      arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: instrumental, instrumental: true } }
 verified: false            # set true once version, terms and output rights are checked

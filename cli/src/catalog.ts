@@ -90,12 +90,25 @@ export async function sync() {
 					systems=EXCLUDED.systems, config=EXCLUDED.config`;
 		}
 	});
-	// Report declarations that exist only in the database.
-	const declared = { families: b.families, vendors: b.vendors, models: b.models, systems: b.systems, experiments: b.experiments };
+	// Declarations that exist only in the database. Systems, models and vendors
+	// nothing refers to are removed (in that order, so a removed system frees its
+	// model); anything with outputs, votes or other rows stays and is reported.
+	const declared = { systems: b.systems, models: b.models, vendors: b.vendors, families: b.families, experiments: b.experiments };
+	const removable = new Set(['systems', 'models', 'vendors']);
 	for (const [table, ids] of Object.entries(declared)) {
 		const col = table === 'families' ? 'code' : 'id';
 		for (const row of await sql`SELECT ${sql(col)} AS id FROM ${sql(table)}`) {
-			if (!ids.has(row.id)) console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/`);
+			if (ids.has(row.id)) continue;
+			if (removable.has(table)) {
+				try {
+					await sql`DELETE FROM ${sql(table)} WHERE id = ${row.id}`;
+					console.log(`removed: ${table} ${row.id} (no longer in benchmark/)`);
+					continue;
+				} catch (e) {
+					if ((e as { code?: string }).code !== '23503') throw e; // only "still referenced" is expected
+				}
+			}
+			console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/${removable.has(table) ? ' (kept: other rows refer to it)' : ''}`);
 		}
 	}
 	console.log(`synced ${b.families.size} families, ${b.vendors.size} vendors, ${b.models.size} models, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);

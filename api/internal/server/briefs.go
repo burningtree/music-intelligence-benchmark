@@ -307,7 +307,7 @@ func (s *Server) listBriefs(w http.ResponseWriter, r *http.Request) {
 type take struct {
 	System   string  `json:"system"`
 	Take     int     `json:"take"`
-	Status   string  `json:"status"` // imported | failed | missing
+	Status   string  `json:"status"` // imported | generated (made, not imported yet) | failed
 	Duration float64 `json:"duration,omitempty"`
 	Note     string  `json:"note,omitempty"`
 	AudioURL string  `json:"audioUrl,omitempty"`
@@ -406,21 +406,38 @@ func (s *Server) getBrief(w http.ResponseWriter, r *http.Request) {
 			found[[2]any{t.System, t.Take}] = t
 		}
 		frows.Close()
-		takes := []take{}
-		for _, sys := range e.Systems {
-			for n := 1; n <= e.takes(sys); n++ {
-				t, ok := found[[2]any{sys, n}]
-				if !ok {
-					t = take{System: sys, Take: n, Status: "missing"}
-				}
-				takes = append(takes, t)
+		// Takes generated on this machine but not imported yet (mib's manifest).
+		for _, o := range s.manifestTakes(e.ID, b.ID) {
+			if _, ok := found[[2]any{o.System, o.Take}]; !ok {
+				found[[2]any{o.System, o.Take}] = o
 			}
+		}
+		// Only takes that exist, in the experiment's system order, then any others.
+		takes := []take{}
+		order := append([]string{}, e.Systems...)
+		for k := range found {
+			if sys := k[0].(string); !slices.Contains(order, sys) {
+				order = append(order, sys)
+			}
+		}
+		for _, sys := range order {
+			n := []take{}
+			for k, t := range found {
+				if k[0] == sys {
+					n = append(n, t)
+				}
+			}
+			slices.SortFunc(n, func(a, b take) int { return a.Take - b.Take })
+			takes = append(takes, n...)
 		}
 		out = append(out, expTakes{experimentBriefs: e, Takes: takes, Listenable: listenable})
 	}
 	systemIDs := []string{}
 	for _, e := range out {
 		systemIDs = append(systemIDs, e.Systems...)
+		for _, t := range e.Takes {
+			systemIDs = append(systemIDs, t.System)
+		}
 	}
 	systems, err := s.systemsByID(ctx, systemIDs)
 	if err != nil {

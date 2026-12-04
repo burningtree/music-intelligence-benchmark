@@ -3,6 +3,7 @@ id: suno/v6-mini
 vendor: suno
 name: Suno v6 mini
 weights: closed
+released: "2026-09-09"          # Suno blog: Introducing v6 (v6, v6-wild, v6-mini)
 url: https://suno.com
 description: >-
   Suno's v6 mini model, offered as its own model next to v6 in the Suno app

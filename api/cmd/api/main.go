@@ -18,14 +18,16 @@ import (
 func main() {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	cfg := server.Config{
-		Listen:       env("LISTEN", "127.0.0.1:8787"),
-		DatabaseURL:  env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
-		MediaDir:     env("MEDIA_DIR", "../.data/media"),
-		RPID:         env("RP_ID", "localhost"),
-		RPName:       env("RP_NAME", "Music Intelligence Benchmark"),
-		Origins:      strings.Split(env("ORIGINS", "http://localhost:5173"), ","),
-		CookieSecure: env("COOKIE_SECURE", "false") == "true",
-		SessionTTL:   30 * 24 * time.Hour,
+		Listen:      env("LISTEN", "127.0.0.1:8787"),
+		DatabaseURL: env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
+		MediaDir:    env("MEDIA_DIR", "../.data/media"),
+		// mib's local generation manifests, so editors see takes made but not imported yet.
+		GenerationDir: env("GENERATION_DIR", "../generation"),
+		RPID:          env("RP_ID", "localhost"),
+		RPName:        env("RP_NAME", "Music Intelligence Benchmark"),
+		Origins:       strings.Split(env("ORIGINS", "http://localhost:5173"), ","),
+		CookieSecure:  env("COOKIE_SECURE", "false") == "true",
+		SessionTTL:    30 * 24 * time.Hour,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

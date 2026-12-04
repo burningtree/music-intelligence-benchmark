@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
+	import ProgressChart from '#lib/components/ProgressChart.svelte';
 	import RatingTable from '#lib/components/RatingTable.svelte';
 
 	let { data } = $props();
@@ -26,7 +27,7 @@
 <svelte:head><title>{f.code} {f.title} · MIB</title></svelte:head>
 
 <div class="wrap page tone-{f.area}">
-	<p class="crumbs mono"><a href="/benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
+	<p class="crumbs mono"><a href="/#benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
 	<div class="head">
 		<span class="code big">{f.code}</span>
 		{#if f.status === 'active'}
@@ -69,6 +70,11 @@
 			</p>
 			{#if overall.length}
 				<RatingTable rows={overall} {systems} />
+				{#if board?.rows.some((r) => r.rating != null && systems[r.system]?.released)}
+					<h3 class="progress-head">Progress over time</h3>
+					<p class="muted">Each rated system at its model's release date. The dashed lines follow the best rating open and closed models had reached by then.</p>
+					<ProgressChart rows={overall} {systems} />
+				{/if}
 			{:else}
 				<div class="notice"><p>No experiment is collecting votes yet. The first one opens soon.</p></div>
 			{/if}
@@ -212,5 +218,8 @@
 		border-radius: 999px;
 		padding: 6px 12px;
 		font-size: 0.9rem;
+	}
+	.progress-head {
+		margin: 36px 0 4px;
 	}
 </style>

@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: levo/levo2-medium-mlx-4bit
+name: LeVo 2 Medium (MLX 4-bit)
+model: tencent/levo-2-medium
+variant: MLX 4-bit
+provider: Tencent
+weights: open
+url: https://huggingface.co/mlx-community/SongGeneration-v2-medium-4bit
+access: local inference
+licence: LeVo licence (Tencent)
+description: >-
+  LeVo 2 Medium (lglg666/SongGeneration-v2-medium) quantised to 4 bits for
+  Apple MLX by mlx-community. Tokens are generated in MLX; the song is decoded
+  by the official PyTorch Flow1dVAE on the GPU (MPS).
+configurations:
+  - id: default
+    description: top-k 50, temperature 0.9, the MLX port's documented settings; length up to the task limit or the model's 270 s, whichever is lower.
+output_policy:
+  policy: all              # every output is kept and used
+# SongGeneration-MLX (community port, github.com/ailuntx/SongGeneration-MLX) in
+# $LEVO_MLX_DIR, with .venv (MLX) and .venv-decoder (PyTorch); see GENERATING.md.
+# cli/adapters/levo_mlx.py converts the brief's lyrics to LeVo's format, generates
+# with upstream's early stop and end-of-song cut (the port lacks both) and decodes.
+# One song at a time, as for every local system.
+generate:
+  kind: command
+  run:
+    cwd: ${LEVO_MLX_DIR:-/Volumes/RemiqoraData/LeVo/SongGeneration-MLX}
+    command: [.venv/bin/python, "{{repo}}/cli/adapters/levo_mlx.py", --model, models/SongGeneration-v2-medium-4bit, --lyrics, "{{lyrics}}", --description, "{{prompt}}", --max-duration, "{{max_duration_s}}", --seed, "{{seed}}", --top-k, "50", --temperature, "0.9", --output, "{{out}}"]
+    output: flac
+    info:
+      - [git, rev-parse, HEAD]
+      - [sh, -c, "cat models/SongGeneration-v2-medium-4bit/mlx_manifest.json; shasum -a 256 models/SongGeneration-v2-medium-4bit/config.json third_party/SongGeneration/runtime/ckpt/model_septoken/model_2.safetensors third_party/SongGeneration/runtime/ckpt/vae/autoencoder_music_1320k.ckpt"]
+      - [.venv/bin/python, -c, "import mlx.core as mx, importlib.metadata as m; print('mlx', mx.__version__, 'transformers', m.version('transformers'))"]
+    timeout_s: 14400
+  model_version: LeVo 2 Medium (mlx-community 4-bit, SongGeneration-MLX + official Flow1dVAE decoder)
+verified: false            # set true once version, terms and output rights are checked

@@ -3,6 +3,7 @@ id: mureka/v9.5
 vendor: mureka
 name: Mureka V9.5
 weights: closed
+released: "2026-08-18"          # Kunlun Tech / Mureka launch, all platforms
 url: https://www.mureka.ai
 description: >-
   Mureka's V9.5 song model, available in the Mureka web app and API.

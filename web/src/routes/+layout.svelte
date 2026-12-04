@@ -36,11 +36,13 @@
 			<a class="battle" class:on={current('/battle')} href="/battle" aria-current={current('/battle') ? 'page' : undefined}>
 				<BattleIcon aria-hidden="true" />Battle
 			</a>
-			<a href="/benchmarks" class:on={current('/benchmarks')}>Benchmarks</a>
-			<a href={PUBLIC_SPEC_URL + '/introduction'} rel="external">Specification</a>
+			<a href="/leaderboards" class:on={current('/leaderboards')}>Leaderboards</a>
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
 		</nav>
 		<div class="right">
+			<a class="ext" href={PUBLIC_SPEC_URL + '/introduction'} rel="external">
+				<span class="long">Specification</span><span class="short">Spec</span><span class="arrow" aria-hidden="true">↗</span>
+			</a>
 			<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
 			{#if data.me}
 				<div class="menu">
@@ -133,6 +135,34 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
+	}
+	/* Leaves the app for the specification site, so it sits apart with an outward arrow. */
+	.ext {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 4px;
+		text-decoration: none;
+		padding: 7px 12px;
+		border-radius: 999px;
+		color: var(--ink-2);
+		font-size: 0.93rem;
+		white-space: nowrap;
+	}
+	.ext:hover {
+		background: var(--surface-2);
+		color: var(--ink);
+	}
+	.ext .arrow {
+		font-size: 0.85em;
+		color: var(--muted);
+		transition: transform 0.15s;
+	}
+	.ext:hover .arrow {
+		color: var(--ink);
+		transform: translate(1px, -1px);
+	}
+	.ext .short {
+		display: none;
 	}
 	/* Battle is the one thing to do here, so it leads the menu in the signal colour. */
 	nav a.battle {
@@ -263,6 +293,15 @@
 		.right {
 			flex-shrink: 0;
 			gap: 2px;
+		}
+		.ext {
+			padding: 7px 8px;
+		}
+		.ext .long {
+			display: none;
+		}
+		.ext .short {
+			display: inline;
 		}
 		nav a.battle {
 			margin-right: 2px;

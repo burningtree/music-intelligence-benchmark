@@ -60,7 +60,7 @@ generate:
   # string with one entry per song; mib reads it as JSON. A failed job says why
   # only in progress_text (its log, ending with the exception). An unknown task id
   # (the server restarted) also says status 0 but with an empty result: `lost`.
-  poll: { each: result.data.task_id, method: POST, path: /query_result, json: { task_id_list: ["{{item}}"] }, status: data.0.status, ready: "1", failed: ["2"], lost: "data.0.result[]", error: data.0.progress_text, interval_s: 5, timeout_s: 3600 }
+  poll: { each: result.data.task_id, method: POST, path: /query_result, json: { task_id_list: ["{{item}}"] }, status: data.0.status, ready: "1", failed: ["2"], lost: "data.0.result[]", error: data.0.progress_text, active: { path: /v1/stats, at: [data.jobs.queued, data.jobs.running] }, interval_s: 5, timeout_s: 3600 }
   # The language model is loaded by the first request that needs it, from that
   # request's lm_model_path (0.6B in every request here), and then kept. After the
   # job the LM must be loaded, or ACE-Step silently skipped it (it auto-disables

@@ -3,7 +3,14 @@ id: tencent/songgeneration
 vendor: tencent
 name: SongGeneration (LeVo)
 weights: open
-url: https://github.com/tencent-ailab/SongGeneration
+released: "2025-06-16"          # SongGeneration (LeVo) README: series released
+url: https://github.com/levo-demo/LeVo
+licence: LeVo licence (Tencent)
 description: >-
   Tencent AI Lab's open-weight song generation model (LeVo), which makes
   full songs with vocals and accompaniment.
+links:
+  - { label: Demo, url: https://levo-demo.github.io/ }
+  - { label: Paper (LeVo), url: https://arxiv.org/abs/2506.07520 }
+  - { label: Licence, url: https://github.com/levo-demo/LeVo/blob/main/LICENSE }
+  - { label: Weights (base-full), url: https://huggingface.co/lglg666/SongGeneration-base-full }

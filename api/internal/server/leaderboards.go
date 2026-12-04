@@ -136,5 +136,27 @@ func (s *Server) getFamilyLeaderboard(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Systems entered since the board was computed are listed without a rating,
+	// and still need their names.
+	if b != nil {
+		var extra []string
+		for _, e := range exps {
+			for _, id := range e.Experiment.Systems {
+				if _, ok := b.Systems[id]; !ok {
+					extra = append(extra, id)
+				}
+			}
+		}
+		if len(extra) > 0 {
+			more, err := s.systemsByID(ctx, extra)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+			for id, x := range more {
+				b.Systems[id] = x
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"family": f, "board": b, "experiments": exps})
 }

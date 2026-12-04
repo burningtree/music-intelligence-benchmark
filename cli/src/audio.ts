@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 import { type Benchmark, load, releaseBriefs, sha256 } from './declarations.ts';
+import { sync } from './catalog.ts';
 import { db, fail, mediaDir, rel, repoRoot } from './env.ts';
 
 export const AUDIO_EXT = ['.wav', '.flac', '.mp3', '.m4a', '.ogg', '.aiff', '.aif'];
@@ -207,6 +208,9 @@ export async function importOutputs(experiment: string, only?: (o: ManifestEntry
 	const b = load();
 	if (b.errors.length) fail('benchmark/ has errors; run `mib validate`');
 	const { e, task, briefs } = experimentOf(b, experiment);
+	// Outputs refer to systems, briefs and the experiment in the database: load the
+	// current declarations first, so a system added since the last sync can be imported.
+	await sync();
 	const target = task.audio?.loudness_lufs ?? -16;
 	const peak = task.audio?.peak_dbfs ?? -1;
 	const maxDur: number | undefined = task.output?.max_duration_s;

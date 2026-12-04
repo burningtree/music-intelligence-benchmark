@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.15 · December 2026
+
+**Platform**
+- Every model records its release date. The music generation benchmark page plots each rated system's rating against its model's release date, with the best rating open and closed models had reached by then, so progress over time is visible.
+- New generators: Eleven Music v2.5 (official MCP), LeVo 2 Medium (MLX), HeartMuLa-oss-3B through [audio.cpp](https://github.com/0xShug0/audio.cpp) (one adapter for every audio.cpp model), and Lyria 3.5 through Flow Music. A closed model is one system, however it is reached.
+- Leaderboards have their own page; the benchmarks are on the home page. The specification link sits at the right of the header.
+- The brief explorer lists every take generated for a brief, each with its own page: player, waveform and the full generation record.
+
 ## v0.14 · December 2026
 
 **Method**

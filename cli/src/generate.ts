@@ -17,7 +17,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { AUDIO_EXT, generationDir, importOutputs, type ManifestEntry, plan, readManifest, slug, writeManifest } from './audio.ts';
 import { type Benchmark, type Brief, type Data, load, releaseBriefs, sha256 } from './declarations.ts';
-import { fail, rel } from './env.ts';
+import { fail, rel, repoRoot } from './env.ts';
 import { FileOAuthProvider, logout, waitForCode } from './oauth.ts';
 import { provenance } from './provenance.ts';
 
@@ -56,10 +56,18 @@ interface GenerateConfig {
 	run?: Run;
 	tool?: string;
 	arguments?: Record<string, unknown>;
+	/**
+	 * mcp: more calls after `tool`, in order, for servers where a generation takes
+	 * several steps (ElevenLabs: add a music node to a flow, then run it). In each,
+	 * {{result.x}} is the previous call's answer and {{steps.N.x}} any earlier one
+	 * (steps.0 is `tool`'s). The last call's answer is what poll, download and used
+	 * see as `first`.
+	 */
+	then?: { tool: string; arguments?: Record<string, unknown> }[];
 	/** http: the request that starts a generation. Object values of `form` are sent as JSON text. */
 	submit?: { method?: string; path: string; json?: unknown; form?: Record<string, unknown> };
 	/** Per task: replaces tool/arguments/submit/run/model_version when generating for that task. */
-	by_task?: Record<string, Partial<Pick<GenerateConfig, 'tool' | 'arguments' | 'submit' | 'run' | 'model_version'>>>;
+	by_task?: Record<string, Partial<Pick<GenerateConfig, 'tool' | 'arguments' | 'then' | 'submit' | 'run' | 'model_version'>>>;
 	poll?: {
 		tool?: string;
 		/** http: GET this for each value at `each` (e.g. result.jobs[].id → {{item}}). */
@@ -75,6 +83,8 @@ interface GenerateConfig {
 		status?: string;
 		ready?: string;
 		failed?: string[];
+		/** mcp: a path that is true when the generation failed (ElevenLabs: has_failures). */
+		failed_when?: string;
 		/**
 		 * http: a path that is empty when the server no longer knows the job (ACE-Step
 		 * answers an unknown id with status 0 and no songs, as if it were queued, e.g.
@@ -83,6 +93,13 @@ interface GenerateConfig {
 		lost?: string;
 		/** http: path to why a failed job failed (default `error`); the message keeps its last line. */
 		error?: string;
+		/**
+		 * http: GET `path` and add up the numbers at `at` (queued + running jobs).
+		 * Zero while a job is not done means the server no longer has it: ACE-Step
+		 * keeps a job's last state across a restart, so a forgotten job still reads
+		 * as in progress. Checked when resuming and on every poll round.
+		 */
+		active?: { path: string; at: string[] };
 	};
 	/** One more call per song, when audio comes from a separate download tool. {{item}} is the song. */
 	download?: { each: string; tool?: string; arguments?: Record<string, unknown>; url?: string; path?: string };
@@ -208,7 +225,7 @@ function placeholders(template: unknown): string[] {
 		else if (v && typeof v === 'object') Object.values(v).forEach(walk);
 	};
 	walk(template);
-	return [...out].filter((k) => !['result', 'item', 'first', 'seed', 'take', 'experiment', 'out'].includes(k));
+	return [...out].filter((k) => !['result', 'item', 'first', 'steps', 'seed', 'take', 'experiment', 'out', 'repo'].includes(k));
 }
 
 /** The settings for one task: the system's block with that task's overrides. */
@@ -300,6 +317,18 @@ function serverRecord(client: Client, server: Server) {
 	};
 }
 
+/** Every tool the server has: tools/list is paged, so follow nextCursor. */
+async function allTools(client: Client) {
+	const tools: Awaited<ReturnType<Client['listTools']>>['tools'] = [];
+	let cursor: string | undefined;
+	do {
+		const page = await client.listTools(cursor ? { cursor } : undefined);
+		tools.push(...page.tools);
+		cursor = page.nextCursor;
+	} while (cursor);
+	return tools;
+}
+
 export async function listTools(system: string) {
 	const b = load();
 	const { cfg } = configOf(b, systemId(system));
@@ -307,7 +336,7 @@ export async function listTools(system: string) {
 	try {
 		const info = client.getServerVersion();
 		console.log(`${info?.name ?? 'server'} ${info?.version ?? ''}\n`);
-		for (const t of (await client.listTools()).tools) {
+		for (const t of await allTools(client)) {
 			console.log(`■ ${t.name}${t.description ? ` — ${t.description.split('\n')[0]}` : ''}`);
 			console.log(JSON.stringify(t.inputSchema, null, 2).replace(/^/gm, '    '));
 		}
@@ -449,7 +478,7 @@ export async function generate(briefIds: string[], model: string, opts: Generate
 		if (cfg.kind !== 'command' && !cfg.server) fail(`${system}: generate.server is not set in ${s._path}`);
 		// A system may only use what the task supplies; anything else would give it more information than the others.
 		const allowed = new Set(['id', 'instrumental', ...job.supplied, ...(job.max_duration_s != null ? ['max_duration_s'] : []), ...(job.duration_s != null ? ['duration_s'] : [])]);
-		const extra = placeholders([cfg.arguments, cfg.submit, cfg.run?.command, cfg.poll?.arguments, cfg.download?.arguments]).filter((k) => !allowed.has(k));
+		const extra = placeholders([cfg.arguments, cfg.submit, cfg.run?.command, cfg.poll?.arguments, cfg.download?.arguments, cfg.then?.map((t) => t.arguments)]).filter((k) => !allowed.has(k));
 		if (extra.length) fail(`${system} uses {{${extra.join('}}, {{')}}} for ${task}, which the task does not supply (supplies: ${job.supplied.join(', ')})`);
 	}
 
@@ -458,11 +487,12 @@ export async function generate(briefIds: string[], model: string, opts: Generate
 			const vars = { ...jobVars(j), seed: '<seed>', take: j.entry.take, experiment: j.experiment };
 			if (j.cfg.kind === 'command') {
 				console.log(`${j.experiment} · ${system} · ${j.brief.id} t${j.entry.take} → ${j.cfg.run!.cwd ? `(in ${expandEnv(j.cfg.run!.cwd, system)}) ` : ''}`);
-				console.log(JSON.stringify(fill(j.cfg.run!.command, { ...vars, out: '<out>' }), null, 2));
+				console.log(JSON.stringify(fill(j.cfg.run!.command, { ...vars, out: '<out>', repo: repoRoot() }), null, 2));
 				continue;
 			}
 			console.log(`${j.experiment} · ${system} · ${j.brief.id} t${j.entry.take} → ${j.cfg.kind === 'http' ? `${j.cfg.submit!.method ?? 'POST'} ${j.cfg.submit!.path}` : j.cfg.tool}`);
 			console.log(JSON.stringify(fill(j.cfg.kind === 'http' ? j.cfg.submit : (j.cfg.arguments ?? {}), vars), null, 2));
+			for (const t of j.cfg.then ?? []) console.log(`  then → ${t.tool} ${JSON.stringify(t.arguments ?? {})}`);
 		}
 		return;
 	}
@@ -496,10 +526,12 @@ export async function generate(briefIds: string[], model: string, opts: Generate
 	} else {
 		const client = await connect(base.server, system);
 		try {
-			const tools = (await client.listTools()).tools;
+			const tools = await allTools(client);
 			const server = serverRecord(client, base.server);
 			for (const job of jobs) {
 				const tool = tools.find((t) => t.name === job.cfg.tool) ?? fail(`${system}: the server has no tool '${job.cfg.tool}' (has: ${tools.map((t) => t.name).join(', ')})`);
+				for (const name of [...(job.cfg.then ?? []).map((t) => t.tool), job.cfg.poll?.tool, job.cfg.download?.tool])
+					if (name && !tools.some((t) => t.name === name)) fail(`${system}: the server has no tool '${name}'`);
 				await everyTake(job, (j) => generateOne(client, server, tool, s, j.cfg, j));
 			}
 		} finally {
@@ -657,7 +689,8 @@ function failed(record: Record<string, any>, save: () => void, stem: string, e: 
 	save();
 	process.stdout.write('\r');
 	console.log(`  ✗ ${record.brief}: ${record.error}`);
-	console.log(`    record: ${rel(stem + '.json')}. If the system refused or produced no usable song, mark the take failed in the manifest.`);
+	const lost = /no longer known|will never finish/.test(record.error);
+	console.log(`    record: ${rel(stem + '.json')}. ${lost ? 'The server lost the job: run the same command again to start this take over.' : 'If the system refused or produced no usable song, mark the take failed in the manifest.'}`);
 	return [] as number[];
 }
 
@@ -681,7 +714,8 @@ async function generateOne(client: Client, server: unknown, tool: any, s: Data, 
 		brief_sha256: brief.sha256,
 		take: entry.take,
 		server,
-		tool: { name: tool.name, description: tool.description ?? null, input_schema: tool.inputSchema, input_schema_sha256: sha256(JSON.stringify(tool.inputSchema)) },
+		// `tool` is mib itself (provenance, below); the server's tool is mcp_tool.
+		mcp_tool: { name: tool.name, description: tool.description ?? null, input_schema: tool.inputSchema, input_schema_sha256: sha256(JSON.stringify(tool.inputSchema)) },
 		arguments: args,
 		calls,
 		started_at: started.toISOString(),
@@ -704,6 +738,12 @@ async function generateOne(client: Client, server: unknown, tool: any, s: Data, 
 	try {
 		let result = await call(cfg.tool!, args);
 		if (result.isError) throw new Error(`tool error: ${JSON.stringify(result.content).slice(0, 300)}`);
+		const steps: unknown[] = [resultValue(result)];
+		for (const t of cfg.then ?? []) {
+			result = await call(t.tool, fill(t.arguments ?? {}, { ...jobVars(job), result: steps.at(-1), steps }) as Record<string, unknown>);
+			if (result.isError) throw new Error(`${t.tool} error: ${JSON.stringify(result.content).slice(0, 300)}`);
+			steps.push(resultValue(result));
+		}
 		let audio = findAudio(result);
 		const first = resultValue(result);
 		// Asynchronous servers: poll until the songs are ready (poll.status) or the result carries audio.
@@ -717,11 +757,12 @@ async function generateOne(client: Client, server: unknown, tool: any, s: Data, 
 			do {
 				if (Date.now() > deadline) throw new Error(`not ready after ${poll.timeout_s ?? 900}s of polling`);
 				await Bun.sleep((poll.interval_s ?? 10) * 1000);
-				result = await call(poll.tool, fill(poll.arguments ?? {}, { ...jobVars(job), result: first }) as Record<string, unknown>);
+				result = await call(poll.tool, fill(poll.arguments ?? {}, { ...jobVars(job), result: first, steps }) as Record<string, unknown>);
 				if (result.isError) throw new Error(`poll error: ${JSON.stringify(result.content).slice(0, 300)}`);
 				const st = poll.status ? statuses() : [String((resultValue(result) as any)?.status ?? '').toLowerCase()];
 				const bad = st.find((v) => failedWords.includes(v));
 				if (bad) throw new Error(`generation ${bad}`);
+				if (poll.failed_when && get(resultValue(result), poll.failed_when) === true) throw new Error(`generation failed: ${JSON.stringify(resultValue(result)).slice(0, 400)}`);
 				if (poll.status) process.stdout.write(`\r  ${brief.id}: ${st.join(', ')} (${Math.round((Date.now() - started.getTime()) / 1000)}s)   `);
 				audio = findAudio(result);
 			} while (!ready());
@@ -729,6 +770,14 @@ async function generateOne(client: Client, server: unknown, tool: any, s: Data, 
 		const used = usedBy(cfg, { result: resultValue(result), first }, brief);
 		if (used) record.used = used;
 		if (cfg.manual) return keepManual(get({ result: resultValue(result), first }, cfg.manual.each), record, save, cfg, system, job);
+		// Servers whose answer links each song in a known field (ElevenLabs also links the
+		// same file as a "thumbnail"): take only that field, one song per item.
+		if (cfg.download && !cfg.download.tool && cfg.download.url) {
+			const items = [get({ result: resultValue(result), first }, cfg.download.each)].flat().filter((x) => x != null);
+			const links = items.map((item) => get(item, cfg.download!.url!)).filter((u): u is string => typeof u === 'string');
+			if (!links.length) throw new Error(`no audio links at ${cfg.download.each} → ${cfg.download.url}`);
+			audio = { inline: [], urls: links };
+		}
 		// Servers that hand out audio through a download tool: one call per song, in order.
 		if (cfg.download?.tool) {
 			const items = [get({ result: resultValue(result), first }, cfg.download.each)].flat().filter((x) => x != null);
@@ -901,6 +950,8 @@ async function generateHttp(server: HttpServer, s: Data, job: Job) {
 			const failedWords = (poll.failed ?? ['failed', 'error', 'cancelled', 'canceled']).map((w) => w.toLowerCase());
 			const last = new Map<unknown, string>();
 			const answers = new Map<unknown, unknown>();
+			let idle = false;
+			let answered = false;
 			while (true) {
 				for (const id of ids) {
 					if (answers.has(id)) continue;
@@ -941,8 +992,27 @@ async function generateHttp(server: HttpServer, s: Data, job: Job) {
 						const reason = why.map(String).join('\n').trim().split('\n').filter((l) => l.trim()).pop() ?? 'no reason given';
 						throw new Error(`job ${id} ${st}: ${reason.slice(0, 400)}`);
 					}
-					if (st === (poll.ready ?? 'done').toLowerCase()) answers.set(id, r.response);
+					if (st === (poll.ready ?? 'done').toLowerCase()) {
+						answers.set(id, r.response);
+						answered = true;
+					}
 				}
+				if (poll.active && answers.size < ids.length && !answered) {
+					// Nothing queued or running while a job is not done: the server lost it. A job that
+					// finished between the poll and this check is caught on the next round instead.
+					const st = (await call('GET', poll.active.path)).response;
+					const busy = poll.active.at.reduce((n, at) => n + (Number(get(st, at)) || 0), 0);
+					if (busy === 0) {
+						if (idle) {
+							(record.lost_check ??= []).push({ at: new Date().toISOString(), path: poll.active.path, response: st });
+							throw new Error(`the server has no queued or running jobs, so job${ids.length > 1 ? 's' : ''} ${ids.filter((id) => !answers.has(id)).join(', ')} will never finish (it restarted); nothing was kept`);
+						}
+						idle = true;
+						continue; // poll once more right away before giving up
+					}
+					idle = false;
+				}
+				answered = false;
 				const states = ids.map((id) => (last.get(id) ?? 'no answer yet|').replace('|', ' · ')).join(', ');
 				process.stdout.write(`\r  ${brief.id}: ${states} (${Math.round((Date.now() - started.getTime()) / 1000)}s)   `);
 				if (answers.size === ids.length) break;
@@ -1029,7 +1099,7 @@ async function generateCommand(info: CommandInfo, s: Data, job: Job) {
 	const stem = join(dir, `${brief.id}-t${entry.take}`);
 	const out = `${stem}.partial.${run.output}`;
 	const seed = newSeed();
-	const command = (fill(run.command, { ...jobVars(job), seed, take: entry.take, experiment, out }) as unknown[]).map((a) => String(a ?? ''));
+	const command = (fill(run.command, { ...jobVars(job), seed, take: entry.take, experiment, out, repo: repoRoot() }) as unknown[]).map((a) => String(a ?? ''));
 	const started = new Date();
 	const record: Record<string, any> = {
 		schema: 'mib.generation/1',
