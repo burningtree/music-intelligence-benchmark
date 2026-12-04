@@ -163,6 +163,15 @@ export interface Me {
 	about?: { question: string; answers: string[] }[];
 	/** Only on /me: a registered judge who hasn't answered or dismissed the judge questionnaire yet. */
 	onboarding?: boolean;
+	/** Only on /me: agreed to the current community rules (needed before the first battle). */
+	rulesAccepted?: boolean;
+}
+
+/** The community rules (GET /rules). */
+export interface Rules {
+	version: number;
+	rules: { title: string; text: string }[];
+	note: string;
 }
 
 export type TasteVisibility = 'full' | 'aggregate' | 'hidden';

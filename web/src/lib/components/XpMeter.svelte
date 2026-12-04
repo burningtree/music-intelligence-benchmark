@@ -104,7 +104,7 @@
 	);
 </script>
 
-<a class="xp" class:pulse href="/judges" bind:this={meter} title={tip} aria-label={tip}>
+<a class="xp" class:pulse href="/xp" bind:this={meter} title={tip} aria-label={tip}>
 	<svg class="ring" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
 		<circle cx="16" cy="16" r={R} class="track" />
 		<circle cx="16" cy="16" r={R} class="arc" stroke-dasharray={C} stroke-dashoffset={C * (1 - fill)} />

@@ -3,7 +3,8 @@
 	import { page } from '$app/state';
 	import { api, ApiError, type JudgeAnswers, type JudgeProfile, type Me, type TasteVisibility } from '#lib/api.ts';
 	import { announce } from '#lib/achievements.svelte.ts';
-	import { describeLink } from '#lib/links.ts';
+	import { uploadAvatar, AVATAR_TYPES } from '#lib/avatar.ts';
+	import LinksField from '#lib/components/LinksField.svelte';
 	import JudgeQuestionField from '#lib/components/JudgeQuestionField.svelte';
 	import { addPasskey, passkeyError } from '#lib/passkeys.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -109,30 +110,13 @@
 		}
 	}
 
-	/** Crop to a centred square and scale to 256 px before upload. */
-	async function resize(file: File): Promise<Blob> {
-		const bitmap = await createImageBitmap(file);
-		const side = Math.min(bitmap.width, bitmap.height);
-		const canvas = document.createElement('canvas');
-		canvas.width = canvas.height = 256;
-		const ctx = canvas.getContext('2d')!;
-		ctx.imageSmoothingQuality = 'high';
-		ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
-		const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', 0.88));
-		if (blob && blob.type === 'image/webp') return blob;
-		return new Promise((r) => canvas.toBlob((b) => r(b!), 'image/png'));
-	}
-
 	async function onFile(e: Event) {
 		const file = (e.currentTarget as HTMLInputElement).files?.[0];
 		if (!file) return;
 		avatarBusy = true;
 		avatarMsg = null;
 		try {
-			const blob = await resize(file);
-			const form = new FormData();
-			form.append('avatar', blob, 'avatar');
-			await api<Me>('/me/avatar', { method: 'PUT', body: form });
+			await uploadAvatar(file);
 			await invalidate('app:me');
 		} catch (err) {
 			avatarMsg = err instanceof ApiError ? err.message : 'That image could not be used.';
@@ -214,7 +198,7 @@
 				<p class="hint">PNG, JPEG, WebP or GIF. It is cropped to a square and resized to 256 px in your browser.</p>
 				{#if avatarMsg}<p class="error">{avatarMsg}</p>{/if}
 			</div>
-			<input bind:this={fileInput} class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange={onFile} />
+			<input bind:this={fileInput} class="visually-hidden" type="file" accept={AVATAR_TYPES} onchange={onFile} />
 		</div>
 	</section>
 
@@ -235,28 +219,9 @@
 		<h3>Links</h3>
 		<p class="muted small">Your website or accounts elsewhere: X, Spotify, RateYourMusic, Bandcamp, SoundCloud… Shown on your profile.</p>
 		<form onsubmit={saveLinks}>
-			<div class="links">
-				{#each links as _, i (i)}
-					<div class="link-row">
-						<input
-							type="text"
-							inputmode="url"
-							autocapitalize="none"
-							spellcheck="false"
-							maxlength="300"
-							bind:value={links[i]}
-							placeholder="https://open.spotify.com/user/…"
-							aria-label="Link {i + 1}"
-						/>
-						<span class="site hint">{links[i].trim() ? describeLink(links[i].includes('://') ? links[i] : 'https://' + links[i]).site : ''}</span>
-						<button type="button" class="btn btn-sm btn-ghost" onclick={() => (links = links.length > 1 ? links.filter((_, j) => j !== i) : [''])} aria-label="Remove link {i + 1}">✕</button>
-					</div>
-				{/each}
-			</div>
+			<LinksField bind:links />
 			<div class="row between">
-				{#if links.length < 6}
-					<button type="button" class="btn btn-sm" onclick={() => (links = [...links, ''])}>Add a link</button>
-				{:else}<span class="hint">Up to 6 links.</span>{/if}
+				<span></span>
 				<button class="btn btn-sm btn-primary" disabled={savingLinks || !linksChanged}>{savingLinks ? 'Saving…' : 'Save'}</button>
 			</div>
 			{#if linksMsg}<p class={linksMsg.ok ? 'success' : 'error'}>{linksMsg.text}</p>{/if}
@@ -394,20 +359,6 @@
 	.between {
 		justify-content: space-between;
 		margin-top: 8px;
-	}
-	.links {
-		display: grid;
-		gap: 8px;
-	}
-	.link-row {
-		display: grid;
-		grid-template-columns: 1fr auto auto;
-		gap: 8px;
-		align-items: center;
-	}
-	.site {
-		min-width: 90px;
-		margin: 0;
 	}
 	.choices {
 		display: grid;

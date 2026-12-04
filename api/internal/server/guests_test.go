@@ -103,6 +103,16 @@ func TestGuestFlow(t *testing.T) {
 
 	// A guest battle and vote, under the usual rules.
 	var bt battleResp
+	// The community rules come first: no battle before agreeing.
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, nil); code != 403 {
+		t.Fatalf("battle before the rules: want 403, got %d", code)
+	}
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion + 1}, nil); code != 409 {
+		t.Fatalf("old rules: want 409, got %d", code)
+	}
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil); code != 200 {
+		t.Fatalf("agree to rules: %d", code)
+	}
 	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
 		t.Fatalf("guest battle: %d", code)
 	}
@@ -242,6 +252,36 @@ func TestGuestFlow(t *testing.T) {
 		t.Fatalf("hidden taste: %d %+v", code, hidden)
 	}
 
+	// The judge's own XP page: the vote as one entry, achievements earned and to earn.
+	var mine struct {
+		XP           xpInfo              `json:"xp"`
+		Votes        int                 `json:"votes"`
+		Entries      []xpEntry           `json:"entries"`
+		Achievements []achievementStatus `json:"achievements"`
+		Rank         int                 `json:"rank"`
+	}
+	if code := c.do("GET", "/api/me/xp", nil, &mine); code != 200 || mine.XP.Total != wantXP || mine.Votes != 1 || mine.Rank < 1 ||
+		len(mine.Achievements) != len(achievementDefs) {
+		t.Fatalf("my xp: %d %+v", code, mine)
+	}
+	battles := 0
+	for _, e := range mine.Entries {
+		if e.Kind == "battle" {
+			battles++
+			if e.Base != 10 || e.Battle != bt.ID {
+				t.Fatalf("battle entry: %+v", e)
+			}
+		}
+	}
+	if battles != 1 {
+		t.Fatalf("one battle entry, got %d: %+v", battles, mine.Entries)
+	}
+	for _, a := range mine.Achievements {
+		if a.Code == "votes.10" && (a.EarnedAt != nil || a.Have != 1 || a.Need != 10) {
+			t.Fatalf("milestone progress: %+v", a)
+		}
+	}
+
 	// The Judges board lists people, never guests.
 	var board struct {
 		People []judgeRow `json:"people"`
@@ -266,6 +306,7 @@ func TestGuestFlow(t *testing.T) {
 	var g2 Me
 	g.do("POST", "/api/guest", nil, &g2)
 	var b2 battleResp
+	g.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil)
 	g.do("POST", "/api/battles", map[string]string{"experiment": exp}, &b2)
 	if code := g.do("DELETE", "/api/me", nil, nil); code != 204 {
 		t.Fatalf("remove guest: %d", code)

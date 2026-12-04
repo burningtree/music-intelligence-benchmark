@@ -39,6 +39,8 @@ type publicUser struct {
 	Admin bool `json:"admin,omitempty"`
 	// Only on /me: a registered judge who has not yet answered or dismissed the judge questionnaire.
 	Onboarding bool `json:"onboarding,omitempty"`
+	// Only on /me: whether this judge has agreed to the current community rules.
+	RulesAccepted bool `json:"rulesAccepted"`
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
@@ -72,6 +74,11 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Admin = u.Admin
+	var err2 error
+	if p.RulesAccepted, err2 = s.acceptedRules(r.Context(), u.ID); err2 != nil {
+		s.internal(w, err2)
+		return
+	}
 	if u.Kind == "person" {
 		if err := s.db.QueryRow(r.Context(), `SELECT onboarded_at IS NULL FROM users WHERE id = $1`, u.ID).Scan(&p.Onboarding); err != nil {
 			s.internal(w, err)

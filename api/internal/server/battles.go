@@ -131,6 +131,13 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 		Weights    string `json:"weights"`    // optional: "open" deals only pairs of open-weight systems
 	}
 	_ = readJSON(r, &body)
+	if need, err := s.needsRules(r, u); err != nil {
+		s.internal(w, err)
+		return
+	} else if need {
+		writeErr(w, http.StatusForbidden, "rules", "Agree to the community rules before your first battle.")
+		return
+	}
 	if body.Weights != "" && body.Weights != "open" {
 		writeErr(w, http.StatusBadRequest, "bad_weights", `weights is "open" or empty.`)
 		return

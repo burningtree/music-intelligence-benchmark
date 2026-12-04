@@ -33,7 +33,7 @@
 			</p>
 			<a class="level" href="/judges" title="How XP works">
 				<span class="lv mono">{xp.level}</span>
-				<span><strong>{xp.title}</strong> <span class="mono muted">{xp.total.toLocaleString('en')} XP</span></span>
+				<span class="lvl-text"><strong>{xp.title}</strong><span class="mono muted">{xp.total.toLocaleString('en')} XP</span></span>
 				<span class="bar" aria-hidden="true"><span style:width="{Math.round(share * 100)}%"></span></span>
 				{#if xp.next !== null}<span class="mono muted small">{(xp.next - xp.total).toLocaleString('en')} to level {xp.level + 1}</span>{/if}
 			</a>
@@ -57,7 +57,7 @@
 			{#each u.links as l (l)}
 				{@const d = describeLink(l)}
 				<li>
-					<a href={l} rel="nofollow ugc noopener noreferrer" target="_blank"><strong>{d.site}</strong>{#if d.rest}<span class="muted"> {d.rest}</span>{/if}<span class="arrow" aria-hidden="true"> ↗</span></a>
+					<a href={l} rel="nofollow ugc noopener noreferrer" target="_blank"><strong>{d.site}</strong>{#if d.rest}<span class="muted">{d.rest}</span>{/if}<span class="arrow" aria-hidden="true">↗</span></a>
 				</li>
 			{/each}
 		</ul>
@@ -164,6 +164,11 @@
 		font-weight: 700;
 		font-size: 0.85rem;
 	}
+	.lvl-text {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 7px;
+	}
 	.level .bar {
 		width: 140px;
 		height: 6px;
@@ -186,7 +191,9 @@
 		gap: 8px;
 	}
 	.links a {
-		display: inline-block;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 6px;
 		padding: 5px 12px;
 		border: 1px solid var(--line);
 		border-radius: 999px;

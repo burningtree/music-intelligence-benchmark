@@ -50,7 +50,12 @@
 	$effect(() => {
 		mounted = true;
 	});
-	const offerOnboarding = $derived.by(() => {
+	// Once open it stays until closed: finishing marks it done (me.onboarding turns false) before its finish screen shows.
+	let onboardingOpen = $state(false);
+	$effect(() => {
+		if (wantOnboarding) onboardingOpen = true;
+	});
+	const wantOnboarding = $derived.by(() => {
 		if (!mounted || !data.me?.onboarding || onboardingClosed) return false;
 		const path = page.url.pathname;
 		if (['/signin', '/signup', '/oauth'].some((p) => path.startsWith(p))) return false;
@@ -59,6 +64,7 @@
 	});
 	function closeOnboarding() {
 		onboardingClosed = true;
+		onboardingOpen = false;
 		sessionStorage.removeItem('mib:joined');
 	}
 
@@ -93,12 +99,6 @@
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
 		</nav>
 		<div class="right">
-			<a class="ext" href={PUBLIC_SPEC_URL + '/introduction'} rel="external">
-				<span class="long">Specification</span><span class="short">Spec</span><span class="arrow" aria-hidden="true">↗</span>
-			</a>
-			<a class="ext gh" href="https://github.com/burningtree/music-intelligence-benchmark" rel="external" aria-label="Source code on GitHub" title="Source code on GitHub">
-				<svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-			</a>
 			{#if !(data.me && signedIn)}
 				<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
 			{/if}
@@ -148,7 +148,7 @@
 	{@render children()}
 </main>
 
-{#if offerOnboarding}
+{#if onboardingOpen}
 	<JudgeOnboarding onclose={closeOnboarding} />
 {/if}
 
@@ -159,7 +159,8 @@
 			<span>Music Intelligence Benchmark · an open, independent benchmark of music AI</span>
 		</div>
 		<div class="links">
-			<a href={PUBLIC_SPEC_URL + '/introduction'}>Specification</a>
+			<a href={PUBLIC_SPEC_URL + '/introduction'} rel="external">Specification<span class="arrow" aria-hidden="true">↗</span></a>
+			<a href="/rules">Rules</a>
 			<a href="/vendors">Vendors</a>
 			<a href={PUBLIC_SPEC_URL + '/governance'}>Openness</a>
 			<a href="https://github.com/burningtree/music-intelligence-benchmark">Source</a>
@@ -259,37 +260,17 @@
 		align-items: center;
 		gap: 6px;
 	}
-	/* Leaves the app for the specification site, so it sits apart with an outward arrow. */
-	.ext {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 4px;
-		text-decoration: none;
-		padding: 7px 12px;
-		border-radius: 999px;
-		color: var(--ink-2);
-		font-size: 0.93rem;
-		white-space: nowrap;
-	}
-	.ext:hover {
-		background: var(--surface-2);
-		color: var(--ink);
-	}
-	.ext .arrow {
+	/* The footer's link to the specification site leaves the app: an outward arrow. */
+	.arrow {
+		display: inline-block;
+		margin-left: 3px;
 		font-size: 0.85em;
 		color: var(--muted);
 		transition: transform 0.15s;
 	}
-	.ext:hover .arrow {
+	a:hover .arrow {
 		color: var(--ink);
 		transform: translate(1px, -1px);
-	}
-	.ext.gh {
-		padding: 7px 9px;
-		align-items: center;
-	}
-	.ext .short {
-		display: none;
 	}
 	/* Battle is the one thing to do here, so it leads the menu in the signal colour. */
 	nav a.battle {
@@ -434,19 +415,6 @@
 		.right {
 			flex-shrink: 0;
 			gap: 2px;
-		}
-		.ext {
-			padding: 7px 8px;
-		}
-		.ext .long {
-			display: none;
-		}
-		.ext.gh {
-		padding: 7px 9px;
-		align-items: center;
-	}
-	.ext .short {
-			display: inline;
 		}
 		nav a.battle {
 			margin-right: 2px;

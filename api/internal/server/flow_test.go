@@ -274,6 +274,16 @@ func TestPasskeyFlow(t *testing.T) {
 		}
 	}
 	var bt battleResp
+	// The community rules come first: no battle before agreeing.
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, nil); code != 403 {
+		t.Fatalf("battle before the rules: want 403, got %d", code)
+	}
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion + 1}, nil); code != 409 {
+		t.Fatalf("old rules: want 409, got %d", code)
+	}
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil); code != 200 {
+		t.Fatalf("agree to rules: %d", code)
+	}
 	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
 		t.Fatalf("battle: %d", code)
 	}

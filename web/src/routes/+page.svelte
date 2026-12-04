@@ -2,6 +2,7 @@
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { AREA_LABEL, type Area } from '#lib/api.ts';
 	import FamilyCard from '#lib/components/FamilyCard.svelte';
+	import GithubStars from '#lib/components/GithubStars.svelte';
 
 	let { data } = $props();
 	const liveExps = $derived(data.experiments.filter((x) => x.experiment.status === 'active'));
@@ -10,7 +11,10 @@
 
 <section class="hero">
 	<div class="wrap">
-		<p class="eyebrow">Open benchmark · Phase 1</p>
+		<div class="top">
+			<p class="eyebrow">Open benchmark · Phase 1</p>
+			<GithubStars url={data.github?.url ?? 'https://github.com/burningtree/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
+		</div>
 		<h1>How good is music AI, <em>really?</em></h1>
 		<p class="lede">
 			Listen to two tracks made from the same brief, without knowing which system made them, and pick the one you prefer.
@@ -54,6 +58,17 @@
 </section>
 
 <style>
+	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin-bottom: 10px;
+	}
+	.top .eyebrow {
+		margin: 0;
+	}
 	.hero {
 		padding: 72px 0 56px;
 		border-bottom: 1px solid var(--line);

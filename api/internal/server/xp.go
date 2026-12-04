@@ -8,6 +8,7 @@ package server
 import (
 	"context"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -128,4 +129,122 @@ func (s *Server) judges(w http.ResponseWriter, r *http.Request) {
 		levelList[i] = map[string]any{"level": i + 1, "title": l.Title, "xp": l.XP}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"period": period, "people": people, "ai": ai, "levels": levelList})
+}
+
+// ── one judge's own XP page ──────────────────────────────────
+
+type xpEntry struct {
+	At     time.Time `json:"at"`
+	Kind   string    `json:"kind"`             // battle, or achievement.<code>
+	Battle string    `json:"battle,omitempty"` // for battles
+	Title  string    `json:"title,omitempty"`  // for achievements
+	Base   int       `json:"base"`             // the vote's XP (battles), or the achievement's
+	Bonus  int       `json:"bonus"`            // the listening bonus (battles)
+}
+
+type achievementStatus struct {
+	achievementDef
+	EarnedAt *time.Time `json:"earnedAt"`
+	// For battle milestones not yet earned: how far along (votes so far, votes needed).
+	Have int `json:"have,omitempty"`
+	Need int `json:"need,omitempty"`
+}
+
+// myXP: GET /api/me/xp, the signed-in judge's level, recent XP, achievements
+// (earned and still to earn) and standing.
+func (s *Server) myXP(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	u := userFrom(r)
+	var total, votes, week, rank int
+	err := s.db.QueryRow(ctx, `SELECT u.xp,
+			(SELECT count(*) FROM battles WHERE user_id = u.id AND voted_at IS NOT NULL),
+			(SELECT coalesce(sum(amount), 0) FROM xp_events WHERE user_id = u.id AND created_at >= now() - interval '7 days'),
+			CASE WHEN u.kind = 'guest' THEN 0 ELSE (SELECT count(*) + 1 FROM users o WHERE o.kind = u.kind AND o.xp > u.xp) END
+		FROM users u WHERE u.id = $1`, u.ID).Scan(&total, &votes, &week, &rank)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+
+	// The last 60 rewards, a battle's vote and listening bonus as one entry.
+	rows, err := s.db.Query(ctx, `SELECT kind, amount, source_id::text, created_at FROM xp_events
+		WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 120`, u.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	entries := []xpEntry{}
+	byBattle := map[string]int{}
+	for rows.Next() {
+		var kind string
+		var amount int
+		var source *string
+		var at time.Time
+		if err := rows.Scan(&kind, &amount, &source, &at); err != nil {
+			rows.Close()
+			s.internal(w, err)
+			return
+		}
+		if strings.HasPrefix(kind, "battle.") && source != nil {
+			i, seen := byBattle[*source]
+			if !seen {
+				if len(entries) >= 60 {
+					continue
+				}
+				i = len(entries)
+				byBattle[*source] = i
+				entries = append(entries, xpEntry{At: at, Kind: "battle", Battle: *source})
+			}
+			if kind == "battle.listening" {
+				entries[i].Bonus += amount
+			} else {
+				entries[i].Base += amount
+			}
+			continue
+		}
+		if len(entries) >= 60 {
+			continue
+		}
+		e := xpEntry{At: at, Kind: kind, Base: amount}
+		if a, ok := achievementByCode(strings.TrimPrefix(kind, "achievement.")); ok {
+			e.Title = a.Title
+		}
+		entries = append(entries, e)
+	}
+	rows.Close()
+
+	earned, err := s.achievementsOf(ctx, u.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	when := map[string]time.Time{}
+	for _, a := range earned {
+		when[a.Code] = a.EarnedAt
+	}
+	achievements := []achievementStatus{}
+	for _, a := range achievementDefs {
+		st := achievementStatus{achievementDef: a}
+		if at, ok := when[a.Code]; ok {
+			st.EarnedAt = &at
+		} else {
+			for _, m := range voteMilestones {
+				if m.code == a.Code {
+					st.Have, st.Need = votes, m.n
+				}
+			}
+		}
+		achievements = append(achievements, st)
+	}
+
+	levelList := make([]map[string]any, len(levels))
+	for i, l := range levels {
+		levelList[i] = map[string]any{"level": i + 1, "title": l.Title, "xp": l.XP}
+	}
+	out := map[string]any{"xp": xpFor(total), "votes": votes, "week": week, "entries": entries,
+		"achievements": achievements, "levels": levelList, "kind": u.Kind}
+	if rank > 0 {
+		out["rank"] = rank
+	}
+	writeJSON(w, http.StatusOK, out)
 }

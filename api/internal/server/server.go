@@ -125,10 +125,14 @@ func (s *Server) Handler() http.Handler {
 
 	// Guests: battles without an account (votes kept, never rated).
 	mux.HandleFunc("POST /api/guest", s.startGuest)
+	mux.HandleFunc("GET /api/rules", s.rules)
+	mux.HandleFunc("GET /api/github", s.github)
+	mux.HandleFunc("POST /api/me/rules", s.requireUser(s.acceptRules))
 	mux.HandleFunc("DELETE /api/me", s.requireUser(s.removeMe))
 	mux.HandleFunc("GET /api/me/battles", s.requireUser(s.myBattles))
 	mux.HandleFunc("GET /api/me/taste", s.requireUser(s.myTaste))
 	mux.HandleFunc("GET /api/me/profile", s.requireUser(s.myProfile))
+	mux.HandleFunc("GET /api/me/xp", s.requireUser(s.myXP))
 	mux.HandleFunc("PUT /api/me/profile", s.requireUser(s.saveProfile))
 
 	mux.HandleFunc("GET /api/media/{key...}", s.media)

@@ -5,6 +5,7 @@
 	import Taste from '#lib/components/Taste.svelte';
 	import { announce } from '#lib/achievements.svelte.ts';
 	import GuestNotice from '#lib/components/GuestNotice.svelte';
+	import BattleIntro from '#lib/components/BattleIntro.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
@@ -92,6 +93,11 @@
 		} catch (e) {
 			battle = null;
 			message = e instanceof ApiError ? e.message : 'Could not load the next battle.';
+			// The rules changed since this judge agreed: show the intro again.
+			if (e instanceof ApiError && e.code === 'rules') {
+				message = null;
+				invalidate('app:me');
+			}
 		} finally {
 			loading = false;
 		}
@@ -186,11 +192,31 @@
 		reasons = reasons.includes(r) ? reasons.filter((x) => x !== r) : [...reasons, r];
 	}
 
+	/** The first time, a one-screen intro with the community rules; agreeing is the only way on. AI judges never see it. */
+	const needIntro = $derived(!page.data.me || (page.data.me.kind !== 'service' && !page.data.me.rulesAccepted));
+	let introBusy = $state(false);
+	let introError = $state<string | null>(null);
+	async function agree(version: number) {
+		introBusy = true;
+		introError = null;
+		try {
+			// No account yet: the agreement makes a guest (votes kept, never rated) and is kept with it.
+			if (!page.data.me) await api('/guest', { method: 'POST' });
+			await api('/me/rules', { method: 'POST', json: { version } });
+			await invalidate('app:me');
+		} catch (e) {
+			introError = e instanceof ApiError ? e.message : 'Something went wrong. Try again?';
+		} finally {
+			introBusy = false;
+		}
+	}
+
 	$effect(() => {
 		if (!prefsRead) {
 			prefsRead = true;
 			prefs = loadPrefs();
 		}
+		if (needIntro) return;
 		if (page.data.me && !battle && !loading && !message) next();
 		else if (!page.data.me && !startingGuest && !message) startGuest();
 	});
@@ -216,6 +242,9 @@
 <svelte:head><title>Blind battle · MIB</title></svelte:head>
 
 <div class="wrap page">
+	{#if needIntro}
+	<BattleIntro onagree={agree} busy={introBusy} error={introError} />
+	{:else}
 	<GuestNotice />
 	{#if page.data.me}
 		<BattlePrefsPanel {prefs} disabled={loading || sending} onchange={setPrefs} />
@@ -234,6 +263,7 @@
 				{/if}
 			{/if}
 			{#if battle}<a class="btn btn-sm" href="/benchmarks/{battle.familySlug}#{battle.experiment}">Leaderboard</a>{/if}
+			<a class="btn btn-sm btn-ghost" href="/rules" title="How battles work and the community rules">Rules</a>
 		</div>
 	</div>
 
@@ -404,6 +434,7 @@
 		{/if}
 	{:else}
 		<p class="muted">Loading the next battle…</p>
+	{/if}
 	{/if}
 </div>
 

@@ -7,6 +7,19 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.32 · December 2026
+
+**Specification**
+- New [Community rules](/spec/community#community-rules): five short rules every judge agrees to before their first battle.
+
+**Platform**
+- Before the first battle, one screen explains how battles work and shows the rules; agreeing is the only way on. The rules are at *Rules* in the battle bar and the footer.
+- The new judge's setup is a short wizard: the rules (the one required step), your profile (picture, a few words, links), the four judge-profile questions, and a finish screen with what to do first.
+- Clicking your XP opens **Your XP**: level and progress, your rank, achievements earned and still to earn (with progress towards battle milestones), and every recent reward.
+- Fixed missing spaces between a link's site and name, and between a level's title and XP, on profiles.
+- The link to this specification moved from the header to the footer.
+- The GitHub icon left the header; the homepage now has a *Star* button with the repository's star count.
+
 ## v0.31 · December 2026
 
 **Specification**
