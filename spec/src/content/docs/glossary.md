@@ -7,6 +7,8 @@ order: 50
 
 **Anchor configuration**: A system kept fixed across benchmark versions so that ratings stay comparable over time.
 
+**Automated judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Automated judges are validated before use.
+
 **Battle**: One blind pairwise comparison in the listening arena, with one primary question.
 
 **Both bad**: An arena response meaning neither output is acceptable. An absolute-quality signal, not a vote for either side.
@@ -29,9 +31,17 @@ order: 50
 
 **Judge**: Anyone who votes in battles: a person, a guest, or an *AI judge* (a model voting through its own account, ranked on a separate board).
 
-**Automated judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Automated judges are validated before use.
+**Judge profile**: A judge's answers to four optional questions about their musical background: private unless the judge shows them on their profile, and used in research only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).
+
+**Lab**: Personal blind comparisons on a judge's own brief and chosen systems. Never part of benchmark evidence. See [Lab & missions](/spec/lab).
+
+**Lab allowance**: The monthly amount of Lab generation an eligible judge may use. Given by standing, never earned per vote, not tradable.
+
+**Mission**: A community question run as a pre-registered experiment, with a coverage goal and published results.
 
 **Modality gap**: The difference in accuracy between symbolic and audio versions of the same musical question.
+
+**Model family**: Models of one line that share a name in the catalog, such as Suno v6, v6 mini and v6 wild. Not to be confused with a benchmark family (F1–F10).
 
 **MUSHRA**: A multi-stimulus listening test with a hidden reference and anchors (ITU-R BS.1534).
 
@@ -44,5 +54,3 @@ order: 50
 **Sentinel prompt**: A fixed prompt run on a schedule to detect silent model updates.
 
 **XP**: Experience points earned by judging: 10 per vote plus up to 10 for listening, and achievements. A record of contribution that never affects vote weight. See [XP](/spec/evaluation#xp).
-
-**Judge profile**: A judge's answers to four optional questions about their musical background: private unless the judge shows them on their profile, and used in research only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).

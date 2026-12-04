@@ -215,7 +215,7 @@
 				{#each groups as g (g.label)}
 					{#if g.rows.length}
 						<tbody>
-							{#if g.label}<tr class="group"><th colspan="6" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
+							{#if g.label}<tr class="band"><th colspan="6" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
 							{#each g.rows as e (e.id)}
 								<tr class:dim={e.status === 'discontinued'}>
 									<td class="name">
@@ -492,7 +492,7 @@
 		font-size: 0.7rem;
 		margin-top: 2px;
 	}
-	.group th {
+	.band th {
 		display: table-cell;
 		text-align: left;
 		padding: 10px 12px;
@@ -501,7 +501,7 @@
 		border-bottom: 1px solid var(--line);
 		background: color-mix(in srgb, var(--ink) 4%, transparent);
 	}
-	.group .mono {
+	.band .mono {
 		color: var(--muted);
 		font-size: 0.8rem;
 		font-weight: 400;
@@ -512,7 +512,7 @@
 		border-bottom: 1px solid var(--line);
 		vertical-align: middle;
 	}
-	tbody tr:not(.group):hover td {
+	tbody tr:not(.band):hover td {
 		background: color-mix(in srgb, var(--ink) 3%, transparent);
 	}
 	tr.dim td {
@@ -560,7 +560,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	tbody tr:not(.group) td {
+	tbody tr:not(.band) td {
 		height: 64px;
 		box-sizing: border-box;
 	}

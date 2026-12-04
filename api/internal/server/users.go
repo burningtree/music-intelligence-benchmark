@@ -41,6 +41,8 @@ type publicUser struct {
 	Onboarding bool `json:"onboarding,omitempty"`
 	// Only on /me: whether this judge has agreed to the current community rules.
 	RulesAccepted bool `json:"rulesAccepted"`
+	// Only on /me: the newest rules version agreed to (0 for none), so a changed version can say what is new.
+	RulesAgreed int `json:"rulesAgreed"`
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
@@ -75,10 +77,11 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	}
 	p.Admin = u.Admin
 	var err2 error
-	if p.RulesAccepted, err2 = s.acceptedRules(r.Context(), u.ID); err2 != nil {
+	if p.RulesAgreed, err2 = s.agreedRulesVersion(r.Context(), u.ID); err2 != nil {
 		s.internal(w, err2)
 		return
 	}
+	p.RulesAccepted = p.RulesAgreed >= rulesVersion
 	if u.Kind == "person" {
 		if err := s.db.QueryRow(r.Context(), `SELECT onboarded_at IS NULL FROM users WHERE id = $1`, u.ID).Scan(&p.Onboarding); err != nil {
 			s.internal(w, err)

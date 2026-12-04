@@ -7,7 +7,7 @@ order: 1
 
 The **Music Intelligence Benchmark (MIB)** is an independent suite for measuring how well AI systems **create, understand, transform and collaborate on music**: from a single drum hit to a full song, an editable DAW project or a live performance.
 
-It measures the *capabilities* of music AI, not the popularity of music AI products. Proprietary and open-weight systems are tested on the same tasks under declared conditions, and progress is tracked over time. The primary outputs are benchmark results, reproducible experiments and evidence-backed comparisons. The model registry and the listening community exist to support those outputs.
+It measures the *capabilities* of music AI, not the popularity of music AI products. Proprietary and open-weight systems are tested on the same tasks under declared conditions, and progress is tracked over time. The primary outputs are benchmark results, reproducible experiments and evidence-backed comparisons. The catalog, the listening community and the Lab exist to support those outputs (see [vision & growth](/spec/vision)).
 
 > [!NOTE] How to read this specification
 > This is a whitepaper for the complete vision. It describes the whole stack, but it will be built and launched in parts. Each page states the phase in which its capability is planned (see the [roadmap](/spec/roadmap)). Nothing in this document is a measured result: every number, chart and interface shown is illustrative.
@@ -47,7 +47,7 @@ Comparing generalist and specialist systems on controlled musical tasks shows wh
 
 ## What MIB is not
 
-- **Not a generation service.** It does not host or sell music generation.
-- **Not a product directory.** The registry identifies exactly which system was tested, and nothing more.
+- **Not a generation service.** It generates music only to compare systems: for experiments, and in the [Lab](/spec/lab) within a limited allowance. It never sells generation or resells a provider's service.
+- **Not a product directory.** The catalog maps what exists and what each system can do; it takes no listing fees and gives no recommendations beyond what blind results show.
 - **Not a popularity contest.** Judges' votes measure blind preference on controlled tasks, not brand loyalty.
 - **Not a copyright authority.** Similarity screening flags cases for review; it does not decide infringement.

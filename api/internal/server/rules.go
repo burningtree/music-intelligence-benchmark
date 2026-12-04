@@ -13,7 +13,8 @@ import (
 	"net/http"
 )
 
-const rulesVersion = 1
+// Version 2 added the open-data agreement (votes published as open data).
+const rulesVersion = 2
 
 type rule struct {
 	Title string `json:"title"`
@@ -30,9 +31,27 @@ var communityRules = []rule{
 
 const rulesNote = "Votes that break these rules may be removed, and accounts that keep breaking them closed."
 
+// openData is agreed together with the rules: what of a judge's votes MIB
+// publishes. Keep the spec's Open data section (governance.md) in step.
+var openData = rule{"Your votes are open data",
+	"So anyone can check and reuse the results, MIB publishes every counted vote: the brief, the two systems, " +
+		"your choice and how long you listened, under a random number that changes with every release, never your " +
+		"name or profile answers. Releases are licensed CC BY 4.0, and votes already released stay in them."}
+
+// rulesChanges: what changed since the previous version, for judges who agreed to it.
+const rulesChanges = "New since you last agreed: your votes become open data, as described below."
+
 // GET /api/rules: the current rules.
 func (s *Server) rules(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"version": rulesVersion, "rules": communityRules, "note": rulesNote})
+	writeJSON(w, http.StatusOK, map[string]any{"version": rulesVersion, "rules": communityRules, "note": rulesNote,
+		"data": openData, "changes": rulesChanges})
+}
+
+// agreedRulesVersion: the newest rules version this judge agreed to (0 for none).
+func (s *Server) agreedRulesVersion(ctx context.Context, userID string) (int, error) {
+	var v int
+	err := s.db.QueryRow(ctx, `SELECT coalesce(max(version), 0) FROM rule_acceptances WHERE user_id = $1`, userID).Scan(&v)
+	return v, err
 }
 
 func (s *Server) acceptedRules(ctx context.Context, userID string) (bool, error) {

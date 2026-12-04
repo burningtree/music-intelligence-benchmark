@@ -15,7 +15,7 @@ The community is both an **evaluation workforce** and a **music discovery experi
 
 ## Community rules
 
-Every judge agrees to five short rules before their first battle, on a one-screen introduction to how battles work; a new account's setup asks for the same agreement as its one required step. The rules stay readable on the site at `/rules`. They are versioned: a change asks every judge to agree again, and each agreement is kept with its version.
+Every judge agrees to five short rules before their first battle, on a one-screen introduction to how battles work; a new account's setup asks for the same agreement as its one required step. With them, the judge agrees that their counted votes are published as [open data](/spec/governance#open-data), without their name. The rules stay readable on the site at `/rules`. They are versioned: a change asks every judge to agree again before their next battle, saying what changed, and each agreement is kept with its version. Version 2 added the open-data agreement.
 
 1. **Listen, then judge.** Hear both songs before you vote, and judge the music you heard.
 2. **Judge blind.** Don't try to find out which system made a song. Judge every battle on its own.
@@ -40,9 +40,30 @@ Votes that break these rules may be removed, and accounts that keep breaking the
 - Parent-genre roll-ups are computed for display but kept separate from earned XP, so nothing is double-counted.
 - XP is a record of contribution. It does not establish expertise or statistical authority.
 
-Other mechanics: levels, achievements (*Genre explorer*, *Founding contributor*), listening quests, community milestones, favourite tracks and a personal musical profile.
+Other mechanics: levels, achievements (*Genre explorer*, *Founding judge*), listening quests, community milestones, favourite tracks and a personal musical profile.
 
 <Profile />
+
+## Musical identity
+
+A judge's profile grows into a picture of their musical life, built from what they say and, above all, from what they do.
+
+| Dimension | Meaning | Source |
+| --- | --- | --- |
+| **Favourite genres** | What I enjoy | Self-reported (judge profile) |
+| **Genre familiarity** | What I know | Self-reported, per genre |
+| **Genre experience** | What I have judged | Earned: XP split by each battle's intended genres |
+| **Taste** | What I choose | Derived from blind votes: favourite systems overall and per genre |
+| **Specialisation** | What I can contribute | Opt-in tasks (below) |
+
+Built on these, in order of evidence needed:
+
+- **Genre experience** on the profile and genre levels, from the brief tags MIB already stores.
+- **Personal rankings** that start from the public ranking and follow the judge's own votes as they accumulate (see [vision](/spec/vision#taste-is-plural-so-results-are-personal-too)).
+- **Taste neighbours**: judges who chose alike on the same pairs, shown only once two judges share enough battles for the agreement to mean something.
+- **A yearly summary** of a judge's listening: genres explored, systems they preferred, missions they helped finish.
+
+Every derived view follows the judge's privacy choices: taste shown fully, only in aggregate or not at all, and profile answers private unless made public. Nothing is inferred about a judge beyond their votes and answers.
 
 ## Specialisation
 

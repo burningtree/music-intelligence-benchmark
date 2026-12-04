@@ -44,6 +44,32 @@ Openness never changes how a system is scored. Proprietary and open systems are 
 - Corrections are traceable, with a public [changelog](/spec/changelog).
 - **Nobody can buy a higher rank.** Providers may report factual errors; they may not remove unfavourable results.
 
+## Working with providers
+
+Providers (commercial companies, labs and open-weight projects) can work with MIB in defined ways. Each is disclosed beside the results it touches.
+
+| Provider may | Provider may not |
+| --- | --- |
+| Give access, API credits or compute, and fund generation for a [mission](/spec/lab#missions) about its system | Choose the briefs, the systems it is compared with or the judges |
+| Submit a system or a new version for evaluation | Keep a system out of a benchmark it qualifies for |
+| Ask for an evaluation before a release, under embargo | Delay publication past the release, or change the result |
+| Report factual errors and ask for corrections | Withdraw or hide an unfavourable result |
+| Receive aggregated, anonymised feedback on its own system | Receive individual votes, judge identities or other providers' unpublished data |
+
+> [!PRINCIPLE] Fund the process, never the outcome
+> Money and access can make an evaluation happen sooner or at larger scale. They never decide what it finds, whether it is published or how it is presented. A pre-release evaluation is published, unchanged, when the system is released.
+
+## Open data
+
+Votes are the community's contribution, and they are published back to everyone, so anyone can check a ranking or build on it.
+
+- **What a release contains:** every counted vote, with its brief, the two systems and their outputs, the choice, the secondary answers and how long each song was listened to.
+- **Who voted:** a random judge number that changes with every release, so votes can be grouped by judge within one release but not followed across releases or linked to an account. Usernames, profile answers and guest votes are never included.
+- **Cohorts:** results by listener cohort (musicians, regular users of AI music…) are published only in aggregate, under the same [publication gates](/spec/evaluation#publication-gates) as any slice.
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each release is versioned with the leaderboard it supports.
+
+Judges agree to this together with the [community rules](/spec/community#community-rules) (version 2 onwards). Votes already in a release stay in it; a removed account's votes leave the releases that follow.
+
 ## Community contributions
 
 Contributors can propose tasks, prompts and genre challenges, contribute reference material and annotations, review flagged outputs and run listening sessions. Contributions improve coverage and datasets; they never change how votes are weighted.

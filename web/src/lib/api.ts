@@ -167,6 +167,8 @@ export interface Me {
 	onboarding?: boolean;
 	/** Only on /me: agreed to the current community rules (needed before the first battle). */
 	rulesAccepted?: boolean;
+	/** The newest rules version agreed to (0 for none). */
+	rulesAgreed?: number;
 }
 
 /** The community rules (GET /rules). */
@@ -174,6 +176,10 @@ export interface Rules {
 	version: number;
 	rules: { title: string; text: string }[];
 	note: string;
+	/** What of a judge's votes is published, agreed together with the rules. */
+	data: { title: string; text: string };
+	/** What changed since the previous version. */
+	changes: string;
 }
 
 export type TasteVisibility = 'full' | 'aggregate' | 'hidden';

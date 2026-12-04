@@ -14,12 +14,13 @@
 <div class="wrap page">
 	<p class="eyebrow">Community</p>
 	<h1>How battles work</h1>
-	<p class="lede">Blind listening battles between music AI systems, judged by people. Every judge agrees to these rules before their first battle.</p>
+	<p class="lede">Blind listening battles between music AI systems, judged by people. Every judge agrees to these rules, and to their votes becoming open data, before their first battle.</p>
 	<HowItWorks />
 
 	<h2>Community rules</h2>
 	<RulesList bind:rules />
-	{#if me?.rulesAccepted}<p class="success small">You have agreed to these rules.</p>{/if}
+	{#if me?.rulesAccepted}<p class="success small">You have agreed to these rules.</p>
+	{:else if me?.rulesAgreed}<p class="muted small">These rules changed since you agreed. You'll be asked to agree again before your next battle.</p>{/if}
 
 	<p class="muted small more">
 		Why the rules matter, and how votes are checked: <a href="{PUBLIC_SPEC_URL}/community#community-rules" rel="external">Community rules in the specification</a>.

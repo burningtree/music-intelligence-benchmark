@@ -7,6 +7,20 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.35 · December 2026
+
+**Specification**
+- New [Vision & growth](/spec/vision): four pillars (Catalog, Benchmarks, Community, Lab), who MIB serves, personal vs benchmark rankings, three growth loops, channels, and measures of success based on evidence rather than traffic.
+- New [Lab & missions](/spec/lab): personal custom battles and multi-battles kept out of all rankings; open-weight systems first and no reselling of commercial services; a monthly Lab allowance by standing instead of credits earned per vote; missions as pre-registered experiments.
+- [Openness & independence](/spec/governance#working-with-providers): what providers may and may not do, *fund the process, never the outcome*, pre-release results published unchanged; open vote data.
+- [Community](/spec/community#musical-identity): musical identity (favourite genres, familiarity, genre experience, taste, specialisation) and what is built on it.
+- [Roadmap](/spec/roadmap#community--ecosystem-track): a community & ecosystem track in five stages, each opened by people and evidence rather than dates.
+- Introduction: what *not a generation service* and *not a product directory* mean now that the catalog and Lab exist. Glossary: Lab, Lab allowance, mission, model family.
+- [Open data](/spec/governance#open-data) in detail: what a vote release contains, a judge number that changes with every release, cohorts only in aggregate, CC BY 4.0.
+
+**Platform**
+- Community rules version 2: judges also agree that their counted votes are published as open data, without their name. Everyone who agreed to version 1 is asked again before their next battle, with a short note on what changed.
+
 ## v0.34 · December 2026
 
 **Platform**

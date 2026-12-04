@@ -281,8 +281,29 @@ func TestPasskeyFlow(t *testing.T) {
 	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion + 1}, nil); code != 409 {
 		t.Fatalf("old rules: want 409, got %d", code)
 	}
-	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil); code != 200 {
-		t.Fatalf("agree to rules: %d", code)
+	// A judge who agreed to an earlier version is asked again, and told what is new.
+	if _, err := srv.db.Exec(ctx, `INSERT INTO rule_acceptances (user_id, version) SELECT id, $2 FROM users WHERE username = $1`,
+		username, rulesVersion-1); err != nil {
+		t.Fatal(err)
+	}
+	var older Me
+	if c.do("GET", "/api/me", nil, &older); older.RulesAccepted || older.RulesAgreed != rulesVersion-1 {
+		t.Fatalf("after agreeing to an older version: accepted %v, agreed %d", older.RulesAccepted, older.RulesAgreed)
+	}
+	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, nil); code != 403 {
+		t.Fatalf("battle under older rules: want 403, got %d", code)
+	}
+	var shown struct {
+		Version int    `json:"version"`
+		Changes string `json:"changes"`
+		Data    rule   `json:"data"`
+	}
+	if c.do("GET", "/api/rules", nil, &shown); shown.Version != rulesVersion || shown.Changes == "" || shown.Data.Text == "" {
+		t.Fatalf("rules: %+v", shown)
+	}
+	var agreed Me
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, &agreed); code != 200 || !agreed.RulesAccepted || agreed.RulesAgreed != rulesVersion {
+		t.Fatalf("agree to rules: %d %+v", code, agreed.RulesAgreed)
 	}
 	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
 		t.Fatalf("battle: %d", code)
