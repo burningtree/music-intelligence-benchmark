@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.38 · 4 December 2026
+
+**Site**
+- A new homepage that explains what MIB is for and why to judge: what a judge gets back (their own taste, early access to new systems, a say in an independent reference, standing), how a blind vote works, the four pillars, the benchmark suite by area, who MIB serves, its principles of independence, and an invitation to join the founding jury.
+- The live numbers under the hero: blind votes counted, models and tools catalogued, models ranked blind, and models with open weights.
+- The GitHub star button is now the hero's third action, the same size as the others.
+
 ## v0.37 · 4 December 2026
 
 **Site**

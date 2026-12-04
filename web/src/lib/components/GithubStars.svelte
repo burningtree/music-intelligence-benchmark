@@ -1,10 +1,11 @@
 <script lang="ts">
 	// "Star on GitHub" with the star count, in the two-part style people know.
-	let { url, stars }: { url: string; stars: number | null } = $props();
+	// large: sized like a .btn, to sit in a row of actions.
+	let { url, stars, large = false }: { url: string; stars: number | null; large?: boolean } = $props();
 	const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : String(n));
 </script>
 
-<a class="gh" href={url} rel="external noopener" target="_blank" aria-label="Star on GitHub{stars !== null ? `, ${stars} stars` : ''}">
+<a class="gh" class:large href={url} rel="external noopener" target="_blank" aria-label="Star on GitHub{stars !== null ? `, ${stars} stars` : ''}">
 	<span class="label">
 		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
 			><path
@@ -37,6 +38,23 @@
 		transition:
 			border-color 0.15s,
 			color 0.15s;
+	}
+	.gh.large {
+		font: 500 0.95rem/1 var(--font-sans);
+		color: var(--ink);
+		border-color: var(--line-strong);
+		background: var(--surface);
+	}
+	.gh.large .label {
+		gap: 8px;
+		padding: 12px 14px 12px 18px;
+	}
+	.gh.large .count {
+		padding: 12px 18px 12px 14px;
+		border-left-color: var(--line-strong);
+	}
+	.gh.large:hover {
+		border-color: var(--ink);
 	}
 	.gh:hover {
 		border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
