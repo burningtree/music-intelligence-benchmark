@@ -88,7 +88,7 @@ func validateUsername(name string) string {
 		return "Use lowercase letters, digits, - and _, starting and ending with a letter or digit."
 	case strings.Contains(name, "--") || strings.Contains(name, "__"):
 		return "Avoid repeated - or _."
-	case reserved[name]:
+	case reserved[name] || strings.HasPrefix(name, guestPrefix):
 		return "This username is reserved."
 	}
 	return ""
@@ -177,8 +177,12 @@ func (s *Server) takeCeremony(ctx context.Context, w http.ResponseWriter, r *htt
 func hashToken(t string) []byte { h := sha256.Sum256([]byte(t)); return h[:] }
 
 func (s *Server) startSession(ctx context.Context, w http.ResponseWriter, userID string) error {
+	return s.startSessionFor(ctx, w, userID, s.cfg.SessionTTL)
+}
+
+func (s *Server) startSessionFor(ctx context.Context, w http.ResponseWriter, userID string, ttl time.Duration) error {
 	tok := randomToken(32)
-	exp := time.Now().Add(s.cfg.SessionTTL)
+	exp := time.Now().Add(ttl)
 	if _, err := s.db.Exec(ctx, `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
 		hashToken(tok), userID, exp); err != nil {
 		return err
@@ -337,13 +341,19 @@ func (s *Server) registerBegin(w http.ResponseWriter, r *http.Request) {
 	}
 	waID := make([]byte, 32)
 	_, _ = rand.Read(waID)
+	// A guest who registers keeps its account: history and votes stay, and the
+	// votes start counting (registerFinish).
+	var guestID string
+	if cur, _ := s.currentUser(r); cur != nil && cur.Kind == "guest" {
+		guestID, waID = cur.ID, cur.WAID
+	}
 	u := &user{Username: name, WAID: waID}
 	creation, session, err := s.wa.BeginRegistration(u, registrationOptions(nil)...)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	if err := s.saveCeremony(r.Context(), w, ceremony{Kind: "register", Username: name, WebAuthnID: waID, Session: *session}); err != nil {
+	if err := s.saveCeremony(r.Context(), w, ceremony{Kind: "register", Username: name, UserID: guestID, WebAuthnID: waID, Session: *session}); err != nil {
 		s.internal(w, err)
 		return
 	}
@@ -370,7 +380,21 @@ func (s *Server) registerFinish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(ctx)
-	err = tx.QueryRow(ctx, `INSERT INTO users (username, webauthn_id) VALUES ($1, $2) RETURNING id::text`, c.Username, c.WebAuthnID).Scan(&u.ID)
+	if c.UserID != "" {
+		// The guest who began this must still be the one signed in here.
+		if cur, _ := s.currentUser(r); cur == nil || cur.ID != c.UserID {
+			writeErr(w, http.StatusBadRequest, "ceremony", "Registration expired. Please try again.")
+			return
+		}
+		err = tx.QueryRow(ctx, `UPDATE users SET username = $1, kind = 'person', created_at = now() WHERE id = $2 AND kind = 'guest' RETURNING id::text`,
+			c.Username, c.UserID).Scan(&u.ID)
+		if isNotFound(err) {
+			writeErr(w, http.StatusConflict, "registered", "This guest account is already registered.")
+			return
+		}
+	} else {
+		err = tx.QueryRow(ctx, `INSERT INTO users (username, webauthn_id) VALUES ($1, $2) RETURNING id::text`, c.Username, c.WebAuthnID).Scan(&u.ID)
+	}
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 		writeErr(w, http.StatusConflict, "username_taken", "This username was just taken. Please choose another.")
@@ -382,6 +406,21 @@ func (s *Server) registerFinish(w http.ResponseWriter, r *http.Request) {
 	if err := insertCredential(ctx, tx, u.ID, cred); err != nil {
 		s.internal(w, err)
 		return
+	}
+	if c.UserID != "" {
+		// The guest's year-long session ends; a normal one starts below.
+		if _, err := tx.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1`, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+		// Its votes count from now on: rate every experiment it voted in.
+		if _, err := tx.Exec(ctx, `INSERT INTO jobs (kind, payload)
+			SELECT 'ratings', jsonb_build_object('experiment', x.experiment_id) FROM (SELECT DISTINCT experiment_id FROM battles
+				WHERE user_id = $1 AND voted_at IS NOT NULL) x
+			WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.kind = 'ratings' AND j.status = 'queued' AND j.payload->>'experiment' = x.experiment_id)`, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		s.internal(w, err)
@@ -472,6 +511,9 @@ func (s *Server) loginFinish(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) addPasskeyBegin(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
+	if forbidGuest(w, u) {
+		return
+	}
 	if err := s.loadCredentials(r.Context(), u); err != nil {
 		s.internal(w, err)
 		return

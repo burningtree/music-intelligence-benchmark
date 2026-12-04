@@ -480,10 +480,13 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusConflict, "already_voted", "You already voted in this battle.")
 		return
 	}
-	// Queue a ratings refresh (one queued job per experiment is enough).
-	_, _ = s.db.Exec(ctx, `INSERT INTO jobs (kind, payload, run_after)
-		SELECT 'ratings', jsonb_build_object('experiment', $1::text), now() + interval '30 seconds'
-		WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE kind = 'ratings' AND status = 'queued' AND payload->>'experiment' = $1::text)`, experiment)
+	// Queue a ratings refresh (one queued job per experiment is enough). Guests'
+	// votes are never rated, so theirs change nothing.
+	if u.Kind != "guest" {
+		_, _ = s.db.Exec(ctx, `INSERT INTO jobs (kind, payload, run_after)
+			SELECT 'ratings', jsonb_build_object('experiment', $1::text), now() + interval '30 seconds'
+			WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE kind = 'ratings' AND status = 'queued' AND payload->>'experiment' = $1::text)`, experiment)
+	}
 
 	rev, err := s.reveal(r, r.PathValue("id"))
 	if err != nil {

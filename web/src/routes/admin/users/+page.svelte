@@ -6,6 +6,15 @@
 
 	const people = $derived(data.users.filter((u) => u.kind === 'person'));
 	const judges = $derived(data.users.filter((u) => u.kind === 'service'));
+	// Guests: most recently active first. Those who never voted are hidden unless asked for
+	// (they are removed after a week anyway).
+	let idleGuests = $state(false);
+	const guests = $derived(
+		data.users
+			.filter((u) => u.kind === 'guest')
+			.sort((a, b) => (b.lastVoteAt ?? b.createdAt).localeCompare(a.lastVoteAt ?? a.createdAt))
+	);
+	const shownGuests = $derived(idleGuests ? guests : guests.filter((u) => u.votes > 0));
 
 	// New AI judge.
 	let username = $state('');
@@ -74,7 +83,8 @@
 	<h1>Users</h1>
 	<p class="lede">
 		People sign in with passkeys. AI judges are service accounts: one per model, named after it, voting through an agent with an API key.
-		Their votes make their own board and never count toward people's.
+		Their votes make their own board and never count toward people's. Guests try battles without an account; their votes are kept but
+		never rated until they register.
 	</p>
 
 	<section>
@@ -167,6 +177,36 @@
 			</table>
 		</div>
 	</section>
+
+	<section>
+		<h2>Guests <span class="n">{guests.filter((u) => u.votes > 0).length} voted · {guests.length} in all</span></h2>
+		<p class="muted small">
+			Accounts made by trying a battle without signing up, kept by a cookie in one browser. Their votes are not rated; guests who never
+			voted are removed after a week.
+		</p>
+		<label class="toggle small"><input type="checkbox" bind:checked={idleGuests} /> Show guests without votes</label>
+		{#if shownGuests.length}
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr><th>Guest</th><th class="num">Votes</th><th>Last vote</th><th>Started</th></tr>
+					</thead>
+					<tbody>
+						{#each shownGuests as u (u.id)}
+							<tr>
+								<td><a href="/u/{u.username}">@{u.username}</a></td>
+								<td class="num">{u.votes}</td>
+								<td>{day(u.lastVoteAt)}</td>
+								<td>{day(u.createdAt)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{:else}
+			<p class="muted">{guests.length ? 'No guest has voted yet.' : 'No guests yet.'}</p>
+		{/if}
+	</section>
 </div>
 
 <style>
@@ -189,6 +229,13 @@
 	}
 	.muted {
 		color: var(--muted);
+	}
+	.toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 10px;
+		cursor: pointer;
 	}
 	.small {
 		font-size: 0.82rem;

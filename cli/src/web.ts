@@ -25,7 +25,7 @@ export async function web(login?: string) {
 	const child = spawn('pnpm', ['exec', 'vite', 'dev', '--port', String(PORT), '--strictPort', '--bypass-lock'], {
 		cwd: join(repoRoot(), 'web'),
 		stdio: 'inherit',
-		env: { ...process.env, API_URL: api }
+		env: { ...process.env, API_URL: api, API_ORIGIN: new URL(api).origin }
 	});
 	const stop = () => child.kill('SIGTERM');
 	process.on('SIGINT', stop);

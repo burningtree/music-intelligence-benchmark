@@ -34,7 +34,8 @@
 				<h1>{pb.choice ? VERDICT[pb.choice] : STATUS[pb.status]}</h1>
 				<p class="mono muted">
 					{#if pb.mine}Your vote{:else}Judged by <a href="/u/{pb.user}">@{pb.user}</a>{/if}{#if pb.userKind === 'service'}
-						<span class="badge" title="A model judging through an agent; its votes rank systems on a separate board">AI judge</span>{/if}
+						<span class="badge" title="A model judging through an agent; its votes rank systems on a separate board">AI judge</span>{/if}{#if pb.userKind === 'guest'}
+						<span class="badge" title="A guest without an account: the vote is kept but doesn't count in the leaderboards">Guest · not counted</span>{/if}
 					· {when(pb.votedAt ?? pb.createdAt)}
 				</p>
 			</div>

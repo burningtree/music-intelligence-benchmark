@@ -11,6 +11,8 @@
 	let error = $state<string | null>(null);
 	let supported = $state(true);
 	let timer: ReturnType<typeof setTimeout>;
+	/** A guest registering keeps its account: history and votes come along and start counting. */
+	const guest = $derived(page.data.me?.kind === 'guest' ? page.data.me : null);
 
 	const name = $derived(username.trim().toLowerCase());
 	const canSubmit = $derived(!!check && check.username === name && check.available && !busy);
@@ -56,7 +58,13 @@
 <div class="auth wrap">
 	<div class="card box">
 		<p class="eyebrow">Join the listening community</p>
-		<h1>Create your account</h1>
+		<h1>{guest ? 'Register to keep your votes' : 'Create your account'}</h1>
+		{#if guest}
+			<p class="keep">
+				{#if guest.votes}Your {guest.votes} guest vote{guest.votes === 1 ? '' : 's'} and battle history move to the new account and
+					start counting in the leaderboards.{:else}The battles you started as a guest move to the new account.{/if}
+			</p>
+		{/if}
 		<p class="muted">
 			Pick a username and save a passkey on this device. No password and no email: your device's screen lock (Face ID, Touch ID,
 			Windows Hello or a security key) is how you sign in.
@@ -101,6 +109,9 @@
 </div>
 
 <style>
+	.keep {
+		font-weight: 600;
+	}
 	.auth {
 		display: grid;
 		place-items: center;

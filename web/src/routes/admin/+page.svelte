@@ -108,7 +108,7 @@
 						<tr class="row" onclick={() => goto(adminBattleHref(b.id))}>
 							<td class="mono nowrap"><a href={adminBattleHref(b.id)}>{when(b.createdAt)}</a></td>
 							<td>
-								<a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a>{#if b.userKind === 'service'}<span class="badge ai" title="An AI judge: a model voting through an agent">AI</span>{/if}{#if b.comment}<span class="has-comment" title={b.comment} aria-label="Has a comment">💬</span>{/if}
+								<a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a>{#if b.userKind === 'service'}<span class="badge ai" title="An AI judge: a model voting through an agent">AI</span>{/if}{#if b.userKind === 'guest'}<span class="badge ai" title="A guest without an account: the vote is kept but never rated">Guest</span>{/if}{#if b.comment}<span class="has-comment" title={b.comment} aria-label="Has a comment">💬</span>{/if}
 							</td>
 							<td><span class="mono">{b.brief}</span> <span class="muted">{b.briefTitle}</span></td>
 							<td class:win={won(b, 'a')}>{b.a.name} <span class="mono muted">t{b.a.take}</span>{#if changed(b.a)}<span class="dot" title="The service changed the request">●</span>{/if}</td>

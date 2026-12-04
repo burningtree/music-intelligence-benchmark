@@ -145,8 +145,9 @@ export interface Me {
 	avatarUrl: string | null;
 	createdAt: string;
 	votes: number;
-	/** person, or service (an AI judge that votes through an agent with an API key). */
-	kind: 'person' | 'service';
+	/** person, service (an AI judge that votes through an agent with an API key), or guest
+	 * (trying battles without an account: votes kept in this browser, never rated). */
+	kind: 'person' | 'service' | 'guest';
 	/** What a service account stands for ("GPT-6.2 sol in Codex CLI"). */
 	note?: string;
 	/** Present and true only for editors allowed to open /admin. */
@@ -182,7 +183,7 @@ export interface AdminBattle {
 	prompt: string;
 	lyrics: string | null;
 	user: string;
-	userKind: 'person' | 'service';
+	userKind: 'person' | 'service' | 'guest';
 	createdAt: string;
 	votedAt: string | null;
 	unlistenable: 'a' | 'b' | 'both' | null;
@@ -394,7 +395,7 @@ export interface AdminTake {
 
 export interface TakeComment {
 	user: string;
-	userKind: 'person' | 'service';
+	userKind: 'person' | 'service' | 'guest';
 	/** What the vote meant for this take. */
 	outcome: 'won' | 'lost' | 'tie' | 'both_bad' | 'unlistenable';
 	comment: string;
@@ -413,7 +414,7 @@ export interface AdminKey {
 export interface AdminUser {
 	id: string;
 	username: string;
-	kind: 'person' | 'service';
+	kind: 'person' | 'service' | 'guest';
 	note: string;
 	admin: boolean;
 	createdAt: string;
@@ -439,7 +440,7 @@ export interface PublicBattle {
 	task: string;
 	familySlug: string;
 	user: string;
-	userKind: 'person' | 'service';
+	userKind: 'person' | 'service' | 'guest';
 	mine: boolean;
 	status: 'voted' | 'open' | 'skipped' | 'put_back' | 'abandoned';
 	createdAt: string;
@@ -486,3 +487,41 @@ export const LANGUAGE_LABEL: Record<string, string> = {
 };
 
 export const genreLabel = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('-', ' ');
+
+/** How one system fared in one listener's own votes. */
+export interface Preference {
+	system: string;
+	name: string;
+	weights: Weights;
+	battles: number;
+	wins: number;
+	ties: number;
+	losses: number;
+	bothBad: number;
+	/** (wins + ties/2) / battles: the share of its battles it won. */
+	score: number;
+}
+
+/** One listener's own ranking in one benchmark: their taste, not a rating. */
+export interface TasteBoard {
+	family: string;
+	slug: string;
+	title: string;
+	votes: number;
+	systems: Preference[];
+}
+
+/** One of your votes (GET /me/battles), with both systems named. */
+export interface HistoryItem {
+	id: string;
+	votedAt: string;
+	experiment: string;
+	task: string;
+	brief: string;
+	briefTitle: string;
+	choice: 'a' | 'b' | 'tie' | 'both_bad';
+	adherence: string | null;
+	unlistenable: string | null;
+	a: Reveal['a'];
+	b: Reveal['b'];
+}

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { invalidate, replaceState } from '$app/navigation';
-	import { api, ApiError, battleHref, type Battle, type Reveal } from '#lib/api.ts';
+	import { api, ApiError, battleHref, type Battle, type Reveal, type TasteBoard } from '#lib/api.ts';
+	import Taste from '#lib/components/Taste.svelte';
+	import GuestNotice from '#lib/components/GuestNotice.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
@@ -28,6 +30,10 @@
 	let message = $state<string | null>(null);
 	let sending = $state(false);
 	let votesThisSession = $state(0);
+	/** The listener's own ranking in this battle's benchmark, refreshed after each vote. */
+	let taste = $state<TasteBoard[] | null>(null);
+	/** Without an account, a guest is made on the first visit (votes kept, never rated). */
+	let startingGuest = $state(false);
 	let playerA: Player | undefined = $state();
 	let playerB: Player | undefined = $state();
 	let lyricsOpen = $state(false);
@@ -103,6 +109,9 @@
 			playerA?.pause();
 			playerB?.pause();
 			invalidate('app:me');
+			api<TasteBoard[]>(`/me/taste?family=${encodeURIComponent(battle.familySlug)}`)
+				.then((t) => (taste = t))
+				.catch(() => (taste = null));
 		} catch (e) {
 			message = e instanceof ApiError ? e.message : 'Your vote could not be saved.';
 		} finally {
@@ -181,7 +190,21 @@
 			prefs = loadPrefs();
 		}
 		if (page.data.me && !battle && !loading && !message) next();
+		else if (!page.data.me && !startingGuest && !message) startGuest();
 	});
+
+	/** No account: try battles as a guest. The banner says plainly that its votes don't count. */
+	async function startGuest() {
+		startingGuest = true;
+		try {
+			await api('/guest', { method: 'POST' });
+			await invalidate('app:me');
+		} catch (e) {
+			message = e instanceof ApiError ? e.message : 'Could not start a battle.';
+		} finally {
+			startingGuest = false;
+		}
+	}
 
 	const choiceLabel: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'about the same', both_bad: 'both are bad' };
 </script>
@@ -191,6 +214,7 @@
 <svelte:head><title>Blind battle · MIB</title></svelte:head>
 
 <div class="wrap page">
+	<GuestNotice />
 	{#if page.data.me}
 		<BattlePrefsPanel {prefs} disabled={loading || sending} onchange={setPrefs} />
 	{/if}
@@ -211,15 +235,11 @@
 		</div>
 	</div>
 
-	{#if !page.data.me}
-		<div class="card gate">
-			<h3>Sign in to vote</h3>
-			<p>Votes need an account so each listener counts once. Accounts use passkeys: no password, no email.</p>
-			<div class="row">
-				<a class="btn btn-primary" href="/signup?next={encodeURIComponent(page.url.pathname)}">Create an account</a>
-				<a class="btn" href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a>
-			</div>
-		</div>
+	{#if !page.data.me && message}
+		<div class="notice"><p>{message}</p></div>
+		<div class="retry"><button class="btn" onclick={() => ((message = null), startGuest())}>Try again</button></div>
+	{:else if !page.data.me}
+		<p class="muted">Loading a battle…</p>
 	{:else if message && !battle}
 		<div class="notice"><p>{message}</p></div>
 		<div class="retry">
@@ -366,6 +386,19 @@
 				<p class="mono muted">{votesThisSession} vote{votesThisSession === 1 ? '' : 's'} this session</p>
 				<button class="btn btn-signal" onclick={next} disabled={loading}>Next battle →</button>
 			</div>
+			{#if taste?.length}
+				<div class="taste card">
+					<div class="taste-head">
+						<h2>Models you like the most so far</h2>
+						<a href="/battles">All your battles →</a>
+					</div>
+					<p class="muted small">
+						From your {taste[0].votes} vote{taste[0].votes === 1 ? '' : 's'} in {taste[0].title}: the share of each system's battles you
+						gave it{page.data.me?.kind === 'guest' ? '. As a guest, these votes are only yours: they don\'t count in the leaderboards.' : '.'}
+					</p>
+					<Taste boards={taste} titles={false} />
+				</div>
+			{/if}
 		{/if}
 	{:else}
 		<p class="muted">Loading the next battle…</p>
@@ -373,6 +406,23 @@
 </div>
 
 <style>
+	.taste {
+		margin-top: 16px;
+	}
+	.taste-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.taste h2 {
+		font-size: 1.25rem;
+		margin: 0;
+	}
+	.small {
+		font-size: 0.88rem;
+	}
 	.retry {
 		display: flex;
 		gap: 10px;
@@ -398,11 +448,6 @@
 		display: flex;
 		gap: 8px;
 		align-items: center;
-	}
-	.gate .row {
-		display: flex;
-		gap: 10px;
-		flex-wrap: wrap;
 	}
 	.brief {
 		margin-bottom: 16px;

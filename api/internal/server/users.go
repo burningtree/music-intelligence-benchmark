@@ -24,7 +24,7 @@ type publicUser struct {
 	AvatarURL *string   `json:"avatarUrl"`
 	CreatedAt time.Time `json:"createdAt"`
 	Votes     int       `json:"votes"`
-	Kind      string    `json:"kind"` // person, or service (an AI judge)
+	Kind      string    `json:"kind"` // person, service (an AI judge) or guest (votes never rated)
 	Note      string    `json:"note,omitempty"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
@@ -80,6 +80,9 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u := userFrom(r)
+	if forbidGuest(w, u) {
+		return
+	}
 	if body.Bio != nil {
 		bio := strings.TrimSpace(strings.ReplaceAll(*body.Bio, "\r\n", "\n"))
 		if utf8.RuneCountInString(bio) > maxBio {
@@ -98,6 +101,9 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 var avatarTypes = map[string]string{"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}
 
 func (s *Server) putAvatar(w http.ResponseWriter, r *http.Request) {
+	if forbidGuest(w, userFrom(r)) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxAvatar+4096)
 	if err := r.ParseMultipartForm(maxAvatar + 4096); err != nil {
 		writeErr(w, http.StatusBadRequest, "too_large", "The image must be smaller than 1 MB.")

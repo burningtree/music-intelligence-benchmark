@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.21 · December 2026
+
+**Platform**
+- Battles without an account: anyone can try them as a guest. Guests vote under the same rules and see their history and favourite systems, but their votes never count in the leaderboards, and a banner on every page says so. Registering keeps the guest's history and makes its votes count; a guest can also remove its account. See [Guests](/spec/evaluation#guests).
+- A new *Battles* page lists your votes with both systems named.
+- After each vote, and on every listener's profile, a personal ranking shows the systems you have preferred so far in each benchmark. See [Your own rankings](/spec/evaluation#your-own-rankings).
+
 ## v0.20 · December 2026
 
 **Platform**

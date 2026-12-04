@@ -1,5 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { API_URL } from '$app/env/private';
+import { API_ORIGIN, API_URL } from '$app/env/private';
 
 // Everything under /api is served by the Go API. Proxying it here keeps the
 // browser on one origin, which passkeys and the session cookie rely on. In
@@ -11,10 +11,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const target = new URL(event.url.pathname + event.url.search, API_URL);
 	const headers = new Headers(event.request.headers);
 	for (const h of HOP) headers.delete(h);
-	// A request from this app's own pages is same-origin for the API too (that is
-	// what the proxy is for); say so, so an API elsewhere (mib web against the
-	// server) accepts it. Foreign origins are passed on unchanged and rejected there.
-	if (headers.get('origin') === event.url.origin) headers.set('origin', target.origin);
+	// `mib web` runs this app on localhost against the production API, which only
+	// accepts its own origin: requests from this app's pages are sent on as from
+	// there. Foreign origins are passed on unchanged and rejected by the API.
+	if (API_ORIGIN && headers.get('origin') === event.url.origin) headers.set('origin', API_ORIGIN);
 	const method = event.request.method;
 	const body = method === 'GET' || method === 'HEAD' ? undefined : await event.request.arrayBuffer();
 	const res = await fetch(target, { method, headers, body, redirect: 'manual' });

@@ -22,7 +22,7 @@
 	<h1>{b.choice ? CHOICE_LABEL[b.choice] : STATUS[b.status]}</h1>
 	<div class="badges">
 		<a class="badge" href="/u/{b.user}">@{b.user}</a>
-		{#if b.userKind === 'service'}<span class="badge">AI judge</span>{/if}
+		{#if b.userKind === 'service'}<span class="badge">AI judge</span>{/if}{#if b.userKind === 'guest'}<span class="badge">Guest · not rated</span>{/if}
 		<span class="badge">{b.experiment}</span>
 		<a class="badge" href="/admin/briefs/{b.brief}">{b.brief} · {b.briefTitle}</a>
 		<a class="badge" href={battleHref(b.id)}>Public page</a>

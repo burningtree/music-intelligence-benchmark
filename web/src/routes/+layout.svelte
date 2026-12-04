@@ -27,6 +27,19 @@
 		await invalidateAll();
 		goto('/');
 	}
+
+	const guest = $derived(data.me?.kind === 'guest');
+	/** A guest shows as signed in once it has voted; before that it is just a visitor trying a battle. */
+	const signedIn = $derived(!!data.me && (!guest || data.me.votes > 0));
+
+	/** Remove a guest account and everything it did, after asking. */
+	async function removeGuest() {
+		const n = data.me?.votes ?? 0;
+		if (!confirm(`Remove this guest account and its ${n} vote${n === 1 ? '' : 's'}? This can't be undone.`)) return;
+		await api('/me', { method: 'DELETE' });
+		await invalidateAll();
+		goto('/');
+	}
 </script>
 
 <svelte:head>
@@ -55,18 +68,24 @@
 				<svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
 			</a>
 			<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
-			{#if data.me}
+			{#if data.me && signedIn}
 				<div class="menu">
 					<button class="me" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen} aria-haspopup="menu">
 						<Avatar username={data.me.username} url={data.me.avatarUrl} size={30} />
-						<span class="who">{data.me.username}</span>
+						<span class="who">{guest ? 'Guest' : data.me.username}</span>
 					</button>
 					{#if menuOpen}
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_interactive_supports_focus -->
 						<div class="dropdown" role="menu" onclick={() => (menuOpen = false)}>
 							<a role="menuitem" href="/u/{data.me.username}">Profile</a>
-							<a role="menuitem" href="/settings">Settings</a>
-							<button role="menuitem" class="signout" onclick={signOut}>Sign out</button>
+							<a role="menuitem" href="/battles">Battles</a>
+							{#if guest}
+								<a role="menuitem" href="/signup?next=%2Fbattles">Register</a>
+								<button role="menuitem" class="signout" onclick={removeGuest}>Remove this account</button>
+							{:else}
+								<a role="menuitem" href="/settings">Settings</a>
+								<button role="menuitem" class="signout" onclick={signOut}>Sign out</button>
+							{/if}
 						</div>
 					{/if}
 				</div>
