@@ -22,7 +22,7 @@ export async function index(site: URL): Promise<string> {
     '',
     `> ${SUMMARY}`,
     '',
-    `Version ${VERSION}, ${VERSION_DATE}. A draft that changes in public: every change is in the [changelog](${new URL('/spec/changelog', site).href}). The running benchmark, with live rankings and its own llms.txt, is at ${APP} (${APP}/llms.txt). Source: ${REPO}.`,
+    `Version ${VERSION}, ${VERSION_DATE}. A draft that changes in public: every change is in the [changelog](${new URL('/spec/changelog/', site).href}). The running benchmark, with live rankings and its own llms.txt, is at ${APP} (${APP}/llms.txt). Source: ${REPO}. Licence: the text is CC BY 4.0 (attribute as "Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0"); the code is MIT.`,
     '',
     `The whole specification as one Markdown file: ${new URL('/llms-full.txt', site).href}`,
     '',
@@ -31,7 +31,7 @@ export async function index(site: URL): Promise<string> {
     const inPart = docs.filter((d) => d.data.part === part.id);
     if (!inPart.length) continue;
     lines.push(`## ${part.label}`, '');
-    for (const d of inPart) lines.push(`- [${d.data.code ? `${d.data.code} ` : ''}${d.data.title}](${new URL(href(d), site).href}): ${d.data.description}`);
+    for (const d of inPart) lines.push(`- [${d.data.code ? `${d.data.code} ` : ''}${d.data.title}](${new URL(href(d) + '/', site).href}): ${d.data.description}`);
     lines.push('');
   }
   return lines.join('\n');
@@ -41,7 +41,7 @@ export async function full(site: URL): Promise<string> {
   const docs = await getDocs();
   const out = [`# Music Intelligence Benchmark: specification ${VERSION} (${VERSION_DATE})`, '', `> ${SUMMARY}`, ''];
   for (const d of docs) {
-    out.push(`---`, '', `# ${d.data.title}`, '', `Source: ${new URL(href(d), site).href}`, '', `> ${d.data.description}`, '', plain(d, site), '');
+    out.push(`---`, '', `# ${d.data.title}`, '', `Source: ${new URL(href(d) + '/', site).href}`, '', `> ${d.data.description}`, '', plain(d, site), '');
   }
   return out.join('\n');
 }

@@ -13,7 +13,7 @@ export async function GET({ fetch, url }) {
 		'',
 		`> ${SUMMARY}`,
 		'',
-		`Source: ${o} · Method: ${SPEC_ROOT}/spec/introduction · Generated ${new Date().toISOString().slice(0, 10)}`,
+		`Source: ${o} · Method: ${SPEC_ROOT}/spec/introduction/ · Licence: CC BY 4.0, attribute as "Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0" · Generated ${new Date().toISOString().slice(0, 10)}`,
 		'',
 		'Ratings are Bradley–Terry estimates on an Elo-like scale from blind pairwise votes by people. The 95% interval shows the uncertainty: systems whose intervals overlap are not clearly different. There is no overall score across benchmarks.',
 		'',

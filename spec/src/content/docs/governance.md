@@ -70,6 +70,19 @@ Votes are the community's contribution, and they are published back to everyone,
 
 Judges agree to this together with the [community rules](/spec/community#community-rules) (version 2 onwards). Votes already in a release stay in it; a removed account's votes leave the releases that follow.
 
+## Licences
+
+| What | Licence |
+| --- | --- |
+| **This specification** (text and figures) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| **Benchmark declarations**: families, tasks, protocols, briefs and their lyrics, system and model descriptions | CC BY 4.0 |
+| **Data and results**: vote data releases, leaderboards, ratings | CC BY 4.0 |
+| **Code**: the web app, API, command line and schemas | [MIT](https://github.com/burningtree/music-intelligence-benchmark/blob/main/LICENSE) |
+| **Generated audio** | The output licence of the system that made it; MIB does not relicense it |
+| **Vendor and model logos** | Their owners; shown only to identify them |
+
+Attribute the CC BY material as *Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0*, with a link where possible.
+
 ## Community contributions
 
 Contributors can propose tasks, prompts and genre challenges, contribute reference material and annotations, review flagged outputs and run listening sessions. Contributions improve coverage and datasets; they never change how votes are weighted.

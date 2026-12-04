@@ -7,6 +7,15 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.41 · 4 December 2026
+
+**Specification**
+- [Licences](/spec/governance#licences): the specification, the benchmark declarations (briefs, tasks, model descriptions) and all data and results are under CC BY 4.0, and the code under MIT. Generated audio keeps each system's own output licence. The licences are in the repository and in every page's footer.
+- The specification's sitemap and `llms.txt` link to the pages' final addresses (with a trailing slash), not to redirects.
+
+**Site**
+- A *Licence* link in the footer, and the licence and how to attribute it in `llms.txt`.
+
 ## v0.40 · 4 December 2026
 
 **Site**

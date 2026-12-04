@@ -260,3 +260,9 @@ musicintelligence.xyz {
 | `XDG_CONFIG_HOME` | mib (where sign-in tokens are kept) | `~/.config` |
 
 In production, set `RP_ID` to the site's domain and `ORIGINS` to its HTTPS origin. Passkeys are bound to that domain.
+
+## Licence
+
+- **Code** (the web app, API, CLI, schemas and everything else that runs): [MIT](LICENSE).
+- **Specification, benchmark declarations and data** (the spec text, `benchmark/` YAML, vote data, leaderboards and ratings): [CC BY 4.0](LICENSE-DATA.md).
+- Generated audio follows each system's own output licence, and vendor logos belong to their owners. See [LICENSE-DATA.md](LICENSE-DATA.md).

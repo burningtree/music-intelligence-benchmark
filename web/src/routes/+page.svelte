@@ -71,7 +71,7 @@
 
 	const principles = [
 		{ title: 'Blind', text: 'Names stay hidden until you vote. Order is random and loudness is matched.' },
-		{ title: 'Open', text: 'Method, code and anonymised vote data are public, under CC BY 4.0.' },
+		{ title: 'Open', text: 'The method and anonymised vote data are public under CC BY 4.0, and the code under MIT.' },
 		{ title: 'Not for sale', text: 'Developers may fund the process, never the outcome. Every result is published.' },
 		{ title: 'Honest', text: 'Ratings carry confidence intervals and appear only once they pass their gates.' }
 	];

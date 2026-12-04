@@ -37,6 +37,7 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
     url: new URL(Astro.url.pathname, Astro.site).href,
     inLanguage: 'en',
     version: VERSION,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
     isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence Benchmark specification', url: new URL('/spec/introduction', Astro.site).href },
     publisher: { '@type': 'Organization', name: 'Music Intelligence Benchmark', url: APP },
   }}

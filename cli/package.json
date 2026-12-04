@@ -1,5 +1,6 @@
 {
   "name": "mib-cli",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "mib: the Music Intelligence Benchmark command line",
