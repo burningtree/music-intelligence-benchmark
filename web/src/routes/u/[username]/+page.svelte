@@ -75,6 +75,15 @@
 		</div>
 	{/if}
 
+	{#if u.about?.length}
+		<dl class="about">
+			{#each u.about as a (a.question)}
+				<dt>{a.question}</dt>
+				<dd>{#each a.answers as x (x)}<span class="tag">{x}</span>{/each}</dd>
+			{/each}
+		</dl>
+	{/if}
+
 	{#if mine && u.kind === 'person' && doneSteps < steps.length}
 		<section class="card complete">
 			<div class="complete-head">
@@ -91,7 +100,7 @@
 					</li>
 				{/each}
 			</ul>
-			<p class="muted small">Answers stay private and are only used in aggregate.</p>
+			<p class="muted small">Answers are private unless you choose to show them on your profile.</p>
 		</section>
 	{/if}
 
@@ -189,6 +198,36 @@
 	}
 	.arrow {
 		color: var(--muted);
+	}
+	.about {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 8px 18px;
+		margin: 24px 0 0;
+		font-size: 0.92rem;
+	}
+	.about dt {
+		color: var(--muted);
+	}
+	.about dd {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 5px;
+	}
+	.tag {
+		padding: 1px 10px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--ink) 7%, transparent);
+	}
+	@media (max-width: 640px) {
+		.about {
+			grid-template-columns: 1fr;
+			gap: 2px;
+		}
+		.about dd {
+			margin-bottom: 8px;
+		}
 	}
 	.complete {
 		margin-top: 32px;

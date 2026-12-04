@@ -45,4 +45,4 @@ order: 50
 
 **XP**: Experience points earned by judging: 10 per vote plus up to 10 for listening, and achievements. A record of contribution that never affects vote weight. See [XP](/spec/evaluation#xp).
 
-**Judge profile**: A judge's private answers to four optional questions about their musical background, used only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).
+**Judge profile**: A judge's answers to four optional questions about their musical background: private unless the judge shows them on their profile, and used in research only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).

@@ -3,8 +3,9 @@ package server
 // The judge profile: four optional questions asked after signing up and
 // editable in Settings. Answers are stable ids from a versioned questionnaire,
 // never free text, so votes can later be compared by who cast them. Every
-// save is kept (judge_profiles), answers stay private to their judge, and the
-// first answer to each question earns its achievement.
+// save is kept (judge_profiles); answers are private unless the judge chooses
+// to show them on their profile; the first answer to each question earns its
+// achievement.
 
 import (
 	"encoding/json"
@@ -56,6 +57,8 @@ type judgeProfile struct {
 	Answers       map[string]any `json:"answers"`
 	// Whether the questionnaire has been answered or dismissed (it is offered until then).
 	Onboarded bool `json:"onboarded"`
+	// Whether the answers show on the judge's public profile.
+	Public bool `json:"public"`
 	// Only after a save: achievements earned by it.
 	Earned []achievementDef `json:"earned,omitempty"`
 }
@@ -104,9 +107,9 @@ func cleanAnswers(in map[string]json.RawMessage) (map[string]any, bool) {
 func (s *Server) loadProfile(r *http.Request, u *user) (judgeProfile, error) {
 	p := judgeProfile{Questionnaire: questionnaire, Questions: judgeQuestions, Answers: map[string]any{}}
 	var raw []byte
-	err := s.db.QueryRow(r.Context(), `SELECT u.onboarded_at IS NOT NULL,
+	err := s.db.QueryRow(r.Context(), `SELECT u.onboarded_at IS NOT NULL, u.profile_public,
 			(SELECT answers FROM judge_profiles WHERE user_id = u.id ORDER BY created_at DESC, id DESC LIMIT 1)
-		FROM users u WHERE u.id = $1`, u.ID).Scan(&p.Onboarded, &raw)
+		FROM users u WHERE u.id = $1`, u.ID).Scan(&p.Onboarded, &p.Public, &raw)
 	if err == nil && raw != nil {
 		err = json.Unmarshal(raw, &p.Answers)
 	}
@@ -142,6 +145,7 @@ func (s *Server) saveProfile(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Answers map[string]json.RawMessage `json:"answers"`
 		Done    bool                       `json:"done"`
+		Public  *bool                      `json:"public"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid request.")
@@ -191,6 +195,12 @@ func (s *Server) saveProfile(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if body.Public != nil {
+		if _, err := s.db.Exec(ctx, `UPDATE users SET profile_public = $1 WHERE id = $2`, *body.Public, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
 	if body.Done {
 		if _, err := s.db.Exec(ctx, `UPDATE users SET onboarded_at = coalesce(onboarded_at, now()) WHERE id = $1`, u.ID); err != nil {
 			s.internal(w, err)
@@ -204,6 +214,53 @@ func (s *Server) saveProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	p.Earned = earned
 	writeJSON(w, http.StatusOK, p)
+}
+
+// aboutAnswer is one answered question as a public profile shows it.
+type aboutAnswer struct {
+	Question string   `json:"question"`
+	Answers  []string `json:"answers"` // option labels
+}
+
+// publicAnswers: the judge's current answers in words, when they chose to
+// show them (nil otherwise).
+func (s *Server) publicAnswers(r *http.Request, userID string) ([]aboutAnswer, error) {
+	var public bool
+	var raw []byte
+	err := s.db.QueryRow(r.Context(), `SELECT u.profile_public,
+			(SELECT answers FROM judge_profiles WHERE user_id = u.id ORDER BY created_at DESC, id DESC LIMIT 1)
+		FROM users u WHERE u.id = $1`, userID).Scan(&public, &raw)
+	if err != nil || !public || raw == nil {
+		return nil, err
+	}
+	var answers map[string]any
+	if err := json.Unmarshal(raw, &answers); err != nil {
+		return nil, err
+	}
+	out := []aboutAnswer{}
+	for _, q := range judgeQuestions {
+		var ids []string
+		switch v := answers[q.ID].(type) {
+		case string:
+			ids = []string{v}
+		case []any:
+			for _, x := range v {
+				if id, ok := x.(string); ok {
+					ids = append(ids, id)
+				}
+			}
+		}
+		labels := []string{}
+		for _, o := range q.Options {
+			if slices.Contains(ids, o.ID) {
+				labels = append(labels, o.Label)
+			}
+		}
+		if len(labels) > 0 {
+			out = append(out, aboutAnswer{Question: q.Title, Answers: labels})
+		}
+	}
+	return out, nil
 }
 
 // ── links ─────────────────────────────────────────────────────

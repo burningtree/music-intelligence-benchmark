@@ -33,6 +33,8 @@ type publicUser struct {
 	// Favourite models on the profile: full, aggregate (totals by kind of weights) or hidden.
 	TasteVisibility string              `json:"tasteVisibility"`
 	Achievements    []earnedAchievement `json:"achievements"`
+	// The judge-profile answers, in words, only when the judge chose to show them.
+	About []aboutAnswer `json:"about,omitempty"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
 	// Only on /me: a registered judge who has not yet answered or dismissed the judge questionnaire.
@@ -55,7 +57,10 @@ func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
 		return p, err
 	}
 	p.XP = xpFor(xp)
-	p.Achievements, err = s.achievementsOf(r.Context(), u.ID)
+	if p.Achievements, err = s.achievementsOf(r.Context(), u.ID); err != nil {
+		return p, err
+	}
+	p.About, err = s.publicAnswers(r, u.ID)
 	return p, err
 }
 

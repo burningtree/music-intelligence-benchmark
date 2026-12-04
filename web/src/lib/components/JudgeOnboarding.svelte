@@ -12,6 +12,8 @@
 
 	let profile = $state<JudgeProfile | null>(null);
 	let answers = $state<JudgeAnswers>({});
+	/** Show the answers on the public profile; private unless the judge turns it on. */
+	let isPublic = $state(false);
 	let step = $state(0);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
@@ -22,6 +24,7 @@
 			.then((p) => {
 				profile = p;
 				answers = { ...p.answers };
+				isPublic = p.public;
 			})
 			.catch(() => onclose());
 	});
@@ -39,7 +42,7 @@
 		error = null;
 		try {
 			const clean = Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== undefined));
-			const p = await api<JudgeProfile>('/me/profile', { method: 'PUT', json: { answers: clean, done } });
+			const p = await api<JudgeProfile>('/me/profile', { method: 'PUT', json: { answers: clean, done, public: isPublic } });
 			announce(p.earned);
 			if (p.earned?.length || done) await invalidate('app:me');
 			return true;
@@ -77,8 +80,8 @@
 			<p class="eyebrow">Welcome, judge</p>
 			<h2 id="onb-title">Get to know your ears</h2>
 			<p class="muted">
-				Four quick questions, all optional. Answers stay private: they are only ever used in aggregate, to compare how different
-				listeners hear music AI.
+				Four quick questions, all optional. They help compare how different listeners hear music AI; for that they are only ever
+				used in aggregate.
 			</p>
 		</div>
 		<div class="progress" aria-label="Question {step + 1} of {questions.length}">
@@ -92,6 +95,13 @@
 			{/key}
 			<p class="reward mono">+25 XP for answering · {answered}/{questions.length} answered</p>
 		</div>
+		<label class="public">
+			<input type="checkbox" bind:checked={isPublic} />
+			<span>
+				<strong>Show my answers on my profile</strong>
+				<span class="muted">{isPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'} You can change this in Settings.</span>
+			</span>
+		</label>
 		{#if error}<p class="error">{error}</p>{/if}
 		<div class="actions">
 			<button class="btn btn-ghost" onclick={later} disabled={busy}>Later</button>
@@ -167,6 +177,25 @@
 		margin: 16px 0 0;
 		font-size: 0.78rem;
 		color: var(--muted);
+	}
+	.public {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+		margin-top: 18px;
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		cursor: pointer;
+		font-size: 0.92rem;
+	}
+	.public input {
+		margin-top: 3px;
+		accent-color: var(--signal);
+	}
+	.public .muted {
+		display: block;
+		font-size: 0.85rem;
 	}
 	.actions {
 		display: flex;

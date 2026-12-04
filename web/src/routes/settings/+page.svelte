@@ -14,12 +14,14 @@
 	let bio = $state('');
 	let links = $state<string[]>([]);
 	let answers = $state<JudgeAnswers>({});
+	let answersPublic = $state(false);
 	let bioInit = false;
 	$effect(() => {
 		if (!bioInit && data.me) {
 			bio = data.me.bio;
 			links = data.me.links.length ? [...data.me.links] : [''];
 			answers = { ...(data.profile?.answers ?? {}) };
+			answersPublic = data.profile?.public ?? false;
 			bioInit = true;
 		}
 	});
@@ -65,13 +67,15 @@
 	let profileMsg = $state<{ ok: boolean; text: string } | null>(null);
 	let savingProfile = $state(false);
 	const clean = (a: JudgeAnswers) => Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined));
-	const profileChanged = $derived(JSON.stringify(clean(answers)) !== JSON.stringify(data.profile?.answers ?? {}));
+	const profileChanged = $derived(
+		JSON.stringify(clean(answers)) !== JSON.stringify(data.profile?.answers ?? {}) || answersPublic !== (data.profile?.public ?? false)
+	);
 	async function saveProfile(e: SubmitEvent) {
 		e.preventDefault();
 		savingProfile = true;
 		profileMsg = null;
 		try {
-			const p = await api<JudgeProfile>('/me/profile', { method: 'PUT', json: { answers: clean(answers), done: true } });
+			const p = await api<JudgeProfile>('/me/profile', { method: 'PUT', json: { answers: clean(answers), done: true, public: answersPublic } });
 			announce(p.earned);
 			await Promise.all([invalidate('app:me'), invalidate('app:profile')]);
 			profileMsg = { ok: true, text: p.earned?.length ? `Saved: +${p.earned.reduce((n, a) => n + a.xp, 0)} XP.` : 'Saved.' };
@@ -277,8 +281,7 @@
 		<section class="card">
 			<h3>Judge profile</h3>
 			<p class="muted small">
-				Private: only you see your answers. They are used only in aggregate, to compare how different listeners hear music AI. Each
-				first answer earns 25 XP.
+				They help compare how different listeners hear music AI, used for that only in aggregate. Each first answer earns 25 XP.
 			</p>
 			<form onsubmit={saveProfile} class="questions">
 				{#each data.profile.questions as q (q.id)}
@@ -287,6 +290,14 @@
 						<p class="hint">{earned(q.achievement) ? '✓ Achievement earned' : '+25 XP'}</p>
 					</div>
 				{/each}
+				<label class="choice" class:on={answersPublic}>
+					<input type="checkbox" bind:checked={answersPublic} />
+					<span
+						><strong>Show my answers on my profile</strong><span class="hint"
+							>{answersPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'}</span
+						></span
+					>
+				</label>
 				<div class="row between">
 					<span></span>
 					<button class="btn btn-sm btn-primary" disabled={savingProfile || !profileChanged}>{savingProfile ? 'Saving…' : 'Save answers'}</button>

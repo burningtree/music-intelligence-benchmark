@@ -159,6 +159,8 @@ export interface Me {
 	/** Favourite models on the public profile: every system, only totals by kind of weights, or nothing. */
 	tasteVisibility: TasteVisibility;
 	achievements: EarnedAchievement[];
+	/** The judge-profile answers in words, only when the judge chose to show them. */
+	about?: { question: string; answers: string[] }[];
 	/** Only on /me: a registered judge who hasn't answered or dismissed the judge questionnaire yet. */
 	onboarding?: boolean;
 }
@@ -212,6 +214,8 @@ export interface JudgeProfile {
 	questions: JudgeQuestion[];
 	answers: JudgeAnswers;
 	onboarded: boolean;
+	/** Whether the answers show on the judge's public profile. */
+	public: boolean;
 	/** After a save: achievements it earned. */
 	earned?: Achievement[];
 }

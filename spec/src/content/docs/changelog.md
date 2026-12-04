@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.31 · December 2026
+
+**Specification**
+- [Judge profiles](/spec/evaluation#judge-profiles): answers stay private by default, and each judge can now choose to show them on their public profile. Research still uses them only in aggregate.
+
+**Platform**
+- A *Show my answers on my profile* switch in the judge-profile dialog and in Settings; profiles show the answers of judges who turn it on.
+
 ## v0.30 · December 2026
 
 **Platform**

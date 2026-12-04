@@ -19,7 +19,7 @@
 </script>
 
 <fieldset>
-	<legend>{question.title}{#if question.multi}<span class="hint"> · pick any</span>{/if}</legend>
+	<legend>{question.title}{#if question.multi}<span class="hint">{' · pick any'}</span>{/if}</legend>
 	<div class="chips">
 		{#each question.options as o (o.id)}
 			<button type="button" class="chip" class:on={chosen(o.id)} aria-pressed={chosen(o.id)} onclick={() => toggle(o.id)}>

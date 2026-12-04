@@ -198,6 +198,17 @@ func TestGuestFlow(t *testing.T) {
 	if snapshots != 2 {
 		t.Fatalf("profile snapshots: want 2, got %d", snapshots)
 	}
+	if code := newClient().do("GET", "/api/users/"+registered, nil, &me); code != 200 || me.About != nil {
+		t.Fatalf("answers are private by default: %d %+v", code, me.About)
+	}
+	prof = judgeProfile{}
+	if code := c.do("PUT", "/api/me/profile", map[string]any{"public": true}, &prof); code != 200 || !prof.Public || len(prof.Earned) != 0 {
+		t.Fatalf("make answers public: %d %+v", code, prof)
+	}
+	me = Me{}
+	if code := newClient().do("GET", "/api/users/"+registered, nil, &me); code != 200 || len(me.About) != 3 || me.About[0].Answers[0] != "DJ" {
+		t.Fatalf("public answers: %d %+v", code, me.About)
+	}
 	wantXP += 75
 	me = Me{}
 	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Onboarding || me.XP.Total != wantXP || len(me.Achievements) != 4 {
