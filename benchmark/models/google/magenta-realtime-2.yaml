@@ -19,6 +19,9 @@ links:
   - label: Release and downloads
     url: https://magenta.withgoogle.com/magenta-realtime-2
     type: docs
+  - label: Weights and terms
+    url: https://huggingface.co/google/magenta-realtime-2
+    type: model-card
 features:
   realtime:
     status: yes
@@ -45,3 +48,4 @@ specs:
 relations:
   - type: succeeds
     model: google/magenta-realtime
+licence: CC BY 4.0 weights; Apache-2.0 inference code

@@ -8,9 +8,9 @@ capabilities: [ F1 ] # what it does: benchmark family codes
 released: "2026-08-13" # open weights on Hugging Face (MiniMaxAI/MiniMax-Music3)
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 licence: MiniMax-Music3 Community License
-description: MiniMax’s downloadable Music 3 checkpoint. The documented local workflow takes lyrics
-  and a style caption, supports instrumental input and generates 44.1 kHz stereo. The hosted API
-  offers a separate lyrics optimizer.
+description: The downloadable MiniMax Music 3 checkpoint. It takes lyrics and a detailed music
+  description and produces stereo 32 kHz WAV. Global and local language models predict musical
+  structure and acoustic details for the flow-based decoder.
 links:
   - label: Open weights and inference
     url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
@@ -18,6 +18,9 @@ links:
   - label: Music 3.0 technical overview
     url: https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model
     type: docs
+  - label: Checkpoint license
+    url: https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE
+    type: terms
 access:
   - weights
   - source
@@ -28,13 +31,16 @@ features:
   custom-lyrics:
     status: yes
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
-  instrumental:
-    status: yes
-    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   full-song:
     status: yes
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  structure-control:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   stereo:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  lossless:
     status: yes
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   local-inference:
@@ -44,9 +50,22 @@ features:
     status: no
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 specs:
+  max-duration:
+    value: 300
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   sample-rate:
-    value: 44100
+    value: 32000
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  formats:
+    value:
+      - WAV
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  parameters:
+    value: 8B global LM and 0.6B local LM
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   architecture:
-    value: Autoregressive music language model with a flow decoder.
+    value: Global and local autoregressive models with flow-matching synthesis and a Flow-VAE.
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  hardware:
+    value: The reference implementation requires CUDA.
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3

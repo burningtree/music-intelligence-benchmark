@@ -28,7 +28,7 @@ features:
     group: generation
     label: Instrumentals
     definition: Generates music without vocals on request.
-    families: [F1]
+    families: [F1, F10]
   - id: lyrics-writing
     group: generation
     label: Writes its own lyrics
@@ -97,12 +97,12 @@ features:
     group: control
     label: Tempo
     definition: Follows a requested tempo (BPM).
-    families: [F1, F2, F4]
+    families: [F1, F2, F4, F10]
   - id: key-control
     group: control
     label: Key
     definition: Follows a requested key or scale.
-    families: [F1, F2]
+    families: [F1, F2, F10]
   - id: vocal-control
     group: control
     label: Choice of voice
@@ -161,7 +161,7 @@ features:
     group: output
     label: Stereo
     definition: Delivers stereo audio.
-    families: [F1, F4, F5, F7]
+    families: [F1, F4, F5, F7, F10]
   - id: lossless
     group: output
     label: Lossless download
@@ -263,13 +263,19 @@ specs:
     definition: The languages it sings in, as its maker states them.
     type: text
     families: [F1, F3]
+  - id: max-input-duration
+    group: inputs
+    label: Longest input recording
+    definition: The longest recording the model can analyse in one request or context window.
+    type: duration
+    families: [F8]
   - id: sample-rate
     group: output
     label: Sample rate
     definition: The sample rate of the audio it produces.
     type: number
     unit: Hz
-    families: [F1, F3, F4, F5, F7]
+    families: [F1, F3, F4, F5, F7, F10]
   - id: formats
     group: output
     label: Formats

@@ -45,3 +45,16 @@ features:
 relations:
   - type: succeeds
     model: tencent/songgeneration
+specs:
+  max-duration:
+    value: 270
+    source: https://github.com/levo-demo/LeVo
+  sample-rate:
+    value: 48000
+    source: https://github.com/levo-demo/LeVo
+  languages:
+    value: Chinese, English, Spanish, Japanese and others
+    source: https://github.com/levo-demo/LeVo
+  hardware:
+    value: The official table lists 22 GB without reference audio and 28 GB with it.
+    source: https://github.com/levo-demo/LeVo

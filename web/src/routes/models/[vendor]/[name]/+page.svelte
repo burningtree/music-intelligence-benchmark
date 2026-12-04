@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FamilyChip from '#lib/components/FamilyChip.svelte';
 	// A model's profile: what it is and how to get it (facts), what it can do
 	// (capabilities, with where each claim comes from), what it is (specs, and
 	// what MIB measured in the audio it received), how it did (ratings and
@@ -196,11 +197,15 @@
 		community: 'Community',
 		other: 'Link'
 	};
-	const links = $derived(
-		[...(meta.url ? [{ url: meta.url as string, label: 'Website', type: '' }] : []), ...((meta.links ?? []) as { url: string; label?: string; type?: string }[])].map(
-			(l) => ({ ...l, host: (() => { try { return new URL(l.url).hostname.replace(/^www\./, ''); } catch { return l.url; } })() })
-		)
-	);
+	// The website first, then the declared links, each address once: a declared
+	// link that repeats the website keeps its own, more telling label.
+	const links = $derived.by(() => {
+		const declared = (meta.links ?? []) as { url: string; label?: string; type?: string }[];
+		const all = [...(meta.url && !declared.some((l) => l.url === meta.url) ? [{ url: meta.url as string, label: 'Website', type: '' }] : []), ...declared];
+		return all
+			.filter((l, i) => all.findIndex((o) => o.url === l.url) === i)
+			.map((l) => ({ ...l, host: (() => { try { return new URL(l.url).hostname.replace(/^www\./, ''); } catch { return l.url; } })() }));
+	});
 
 	const sections = $derived(
 		[
@@ -274,7 +279,7 @@
 		<dt>Maker</dt><dd><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></dd>
 		{#if does.length}
 			<dt>What it does</dt>
-			<dd>{#each does as f, i (f!.code)}{i ? ', ' : ''}<a href="/catalog?type={f!.slug}">{f!.title}</a>{/each}</dd>
+			<dd class="chips">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd>
 		{/if}
 		{#if meta.series}
 			<dt>Model family</dt>
@@ -1088,5 +1093,10 @@
 		.vs {
 			display: none;
 		}
+	}
+	dd.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
 	}
 </style>

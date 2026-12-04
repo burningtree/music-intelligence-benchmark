@@ -51,12 +51,6 @@ features:
   duration-control:
     status: yes
     source: https://platform.mureka.ai/docs/en/changelog.html
-specs:
-  max-duration:
-    value: 300
-    source: https://platform.mureka.ai/docs/en/changelog.html
-    note: Upper bound of the API target setting for prompt-to-song and instrumental generation. The
-      Remix API separately accepts up to 480 seconds of input.
 relations:
   - type: succeeds
     model: mureka/v9

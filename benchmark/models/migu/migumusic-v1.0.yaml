@@ -12,8 +12,8 @@ description: Research on generating stereo songs from lyrics and style descripti
   language model predicts semantic and acoustic codes, then two diffusion transformers render and
   refine the audio. The rearrangement workflow uses feedback and an ABC score to revise passages.
 links:
-  - label: Technical report
-    url: https://arxiv.org/abs/2612.01638
+  - label: Full technical report
+    url: https://arxiv.org/html/2612.01638v1
     type: paper
 features:
   text-prompt:

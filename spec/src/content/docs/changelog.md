@@ -7,6 +7,19 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.45 · 4 December 2026
+
+**Site**
+- The [catalog](https://musicintelligence.xyz/catalog) table fits the page again. *What it does* shows the capabilities that fit at full width, and a **+N** chip lists the rest on hover. Long names and makers are shortened with an ellipsis. On narrower screens the *Kind* and *What it does* columns step aside, since the filters above the table cover both. Rows stay one height.
+- Fixed model pages that failed to open from a link when a model's website was also listed among its links, for example ACE Music v1 Flash.
+- On model pages, *What it does* shows each family as a chip in its area's colour with its code (F1, F5…), as in the catalog.
+
+**Catalog**
+- 91 entries. New: ACE-Step 1.5 XL (ACE Music), Lyria 3 Clip, HeartTranscriptor-oss, MuLaCover, MERT v2 30s, AudioGen, Mureka Co and the Retrieval-based Voice Conversion WebUI.
+- Removed Spotify's AI remixes and covers and Udio's next-generation platform. Both are announcements with nothing to use yet, and the catalog lists things people can actually use or study.
+- More sourced detail for many entries, among them ACE Music, Amadeus (its Amadeus-S weights are now public), DiffRhythm 2, Eleven Music, HeartMuLa, Lyria 3 Pro, Magenta RealTime, MiniMax Music 3, Music Flamingo, StepAudio 3 Music (now a public preview), Suno Studio 2.0 and Suno v6.
+- The capability registry adds *longest input recording* for music understanding, and real-time models can now declare tempo, key, instrumental, stereo and sample-rate support.
+
 ## v0.44 · 4 December 2026
 
 **Specification**

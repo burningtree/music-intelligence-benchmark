@@ -41,6 +41,10 @@ specs:
     value: 300
     source: https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model
     note: Music 3.0 family limit reported by MiniMax.
+  sample-rate:
+    value: 44100
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+    note: Requested sample rate in the maker’s API example.
 relations:
   - type: alternative-to
     model: minimax/music3

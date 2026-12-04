@@ -16,8 +16,8 @@ links:
   - label: Research paper
     url: https://arxiv.org/abs/2511.10289
     type: paper
-  - label: Project and checkpoint links
-    url: https://research.nvidia.com/labs/adlr/MF/
+  - label: 2601 model card, weights and terms
+    url: https://huggingface.co/nvidia/music-flamingo-2601-hf
     type: model-card
 features:
   local-inference:
@@ -35,4 +35,16 @@ features:
 specs:
   parameters:
     value: 7B
-    source: https://research.nvidia.com/labs/adlr/MF/
+    source: https://huggingface.co/nvidia/music-flamingo-2601-hf
+  architecture:
+    value: Audio encoder, audio projection and language model for reasoning over music.
+    source: https://huggingface.co/nvidia/music-flamingo-2601-hf
+  max-input-duration:
+    value: 1200
+    source: https://huggingface.co/nvidia/music-flamingo-2601-hf
+    note: Maximum audio input for the 2601 checkpoint.
+licence: NVIDIA OneWay Noncommercial License for the 2601 checkpoint
+events:
+  - date: 2025-11-13
+    title: Research preprint posted
+    url: https://arxiv.org/abs/2511.10289

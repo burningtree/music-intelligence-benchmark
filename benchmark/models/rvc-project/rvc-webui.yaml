@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: rvc-project/rvc-webui
+vendor: rvc-project
+name: Retrieval-based Voice Conversion WebUI
+kind: app
+weights: open
+capabilities:
+  - F3
+url: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+description: A local interface for training and running retrieval-based voice conversion models. It
+  provides pitch extraction and VC inference for recorded voice and singing.
+licence: MIT code; check individual checkpoint terms
+access:
+  - weights
+  - source
+links:
+  - label: Repository and model setup
+    url: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+    type: repo
+features:
+  voice-conversion:
+    status: yes
+    source: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+  voice-reference:
+    status: yes
+    source: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+  local-inference:
+    status: yes
+    source: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI

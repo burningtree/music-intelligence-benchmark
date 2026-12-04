@@ -24,17 +24,33 @@ features:
   full-song:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  lossless:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
   multiple-takes:
     status: yes
     source: https://acemusic.ai/help/articles/credits-usage/
     via:
       - web
       - mcp
+  lyrics-writing:
+    status: yes
+    source: https://acemusic.ai/acemusic-v1/
+  duration-control:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  negative-prompt:
+    status: no
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
 specs:
   takes-per-request:
     value: 2
     source: https://acemusic.ai/help/articles/credits-usage/
     note: Normally two versions on the website and MCP.
+  max-duration:
+    value: 600
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+    note: Maximum target length in the web Custom workflow.
 links:
   - label: Model picker and inputs
     url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
@@ -42,11 +58,14 @@ links:
   - label: Official API
     url: https://acemusic.ai/api-docs/
     type: docs
-  - label: Web and MCP credits
-    url: https://acemusic.ai/help/articles/credits-usage/
-    type: pricing
+  - label: API early access
+    url: https://acemusic.ai/music-api/
+    type: docs
   - label: API pricing
     url: https://acemusic.ai/api-docs/pricing/
+    type: pricing
+  - label: Web plans
+    url: https://acemusic.ai/pricing/
     type: pricing
   - label: Web service terms
     url: https://acemusic.ai/terms/
@@ -58,7 +77,7 @@ rights:
   source: https://acemusic.ai/terms/
   as_of: 2026-12-04
 pricing:
-  free: false
-  summary: Official API US$0.12 per song. Web and MCP use a separate credit balance.
+  free: true
+  summary: Free daily credits on the website. The early-access API lists US$0.12 per song.
   source: https://acemusic.ai/api-docs/pricing/
   as_of: 2026-12-04

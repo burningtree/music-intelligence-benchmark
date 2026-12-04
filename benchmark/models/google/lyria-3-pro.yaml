@@ -8,18 +8,17 @@ capabilities:
   - F1
 released: "2026-03-25" # Google launch and Gemini rollout
 url: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
-description: Google DeepMind’s long-form Lyria 3 variant, launched in Gemini and ProducerAI. It
-  generates tracks with vocals or instrumentals and supports longer structured arrangements.
+description: Google DeepMind’s long-form Lyria 3 variant, launched in Gemini and ProducerAI before
+  Google introduced Lyria 3.5. It supports vocals, instrumentals and structured tracks up to three
+  minutes.
 access:
-  - web
-  - mobile
   - api
 links:
   - label: Release announcement
     url: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
     type: docs
-  - label: API music documentation
-    url: https://ai.google.dev/gemini-api/docs/music-generation
+  - label: Gemini API model pricing
+    url: https://ai.google.dev/gemini-api/docs/pricing
     type: docs
 features:
   text-prompt:
@@ -38,3 +37,4 @@ specs:
   max-duration:
     value: 180
     source: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
+status: preview

@@ -23,7 +23,10 @@ links:
   - label: Official demos
     url: https://heartmula.github.io/
     type: demo
-access: [ weights, source ]
+access:
+  - web
+  - weights
+  - source
 features:
   custom-lyrics:
     status: yes
@@ -55,8 +58,12 @@ specs:
     source: https://github.com/HeartMuLa/heartlib
     note: Reference pipeline default for the maximum generation length.
 events:
-  - {
-      date: "2026-02",
-      title: "The happy-new-year checkpoint, which its authors recommend",
-      url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B-happy-new-year
-    }
+  - date: 2026-01-20
+    title: Code and original related weights relicensed to Apache 2.0
+    url: https://github.com/HeartMuLa/heartlib
+  - date: 2026-02-13
+    title: Updated happy-new-year checkpoint released
+    url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B-happy-new-year
+  - date: 2026-04-10
+    title: Official browser demo released
+    url: https://github.com/HeartMuLa/heartlib

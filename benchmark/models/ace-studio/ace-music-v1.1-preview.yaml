@@ -8,8 +8,9 @@ status: preview
 capabilities:
   - F1
   - F6
-url: https://acemusic.ai/
-description: An ACE Music preview supporting text and lyrics, melody or score references, covers and mashups.
+url: https://acemusic.ai/acemusic-v1-1-preview/
+description: A hosted preview that plans in ABC notation before rendering audio. It can generate
+  from supplied lyrics, a melody or score, and re-render music after score edits.
 access:
   - web
   - api
@@ -23,11 +24,14 @@ links:
   - label: Official API
     url: https://acemusic.ai/api-docs/
     type: docs
-  - label: Web and MCP credits
-    url: https://acemusic.ai/help/articles/credits-usage/
-    type: pricing
+  - label: API early access
+    url: https://acemusic.ai/music-api/
+    type: docs
   - label: API pricing
     url: https://acemusic.ai/api-docs/pricing/
+    type: pricing
+  - label: Web plans
+    url: https://acemusic.ai/pricing/
     type: pricing
   - label: Web service terms
     url: https://acemusic.ai/terms/
@@ -40,6 +44,9 @@ features:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
   full-song:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  lossless:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
   multiple-takes:
@@ -62,6 +69,9 @@ specs:
     value: 2
     source: https://acemusic.ai/help/articles/credits-usage/
     note: Normally two versions on the website and MCP.
+  architecture:
+    value: ABC score planning before audio rendering.
+    source: https://acemusic.ai/acemusic-v1-1-preview/
 rights:
   commercial: paid-plans
   note: For the web service under its terms, paid-at-generation outputs may be used commercially,
@@ -69,7 +79,7 @@ rights:
   source: https://acemusic.ai/terms/
   as_of: 2026-12-04
 pricing:
-  free: false
-  summary: Official API US$0.15 per song. Web and MCP use a separate credit balance.
+  free: true
+  summary: Free daily credits on the website. The early-access API lists US$0.15 per song.
   source: https://acemusic.ai/api-docs/pricing/
   as_of: 2026-12-04

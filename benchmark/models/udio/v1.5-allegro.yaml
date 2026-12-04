@@ -22,6 +22,12 @@ links:
   - label: Changelog
     url: https://help.udio.com/en/articles/10748731-changelog-what-s-new-with-udio
     type: docs
+  - label: Download restrictions
+    url: https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership
+    type: docs
+  - label: Credits and free tier
+    url: https://help.udio.com/en/articles/10739134-credits-and-credit-limits
+    type: pricing
 features:
   text-prompt:
     status: yes
@@ -35,3 +41,18 @@ features:
   reference-audio:
     status: yes
     source: https://help.udio.com/en/articles/12874375-udio-warner-music-group-wmg-partnership
+  lossless:
+    status: no
+    source: https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership
+  stems-export:
+    status: no
+    source: https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership
+pricing:
+  free: true
+  summary: Udio documents free credits and subscription credit limits.
+  source: https://help.udio.com/en/articles/10739134-credits-and-credit-limits
+  as_of: 2026-12-04
+events:
+  - date: 2025-10-29
+    title: UMG partnership transition, including suspended audio and stem downloads
+    url: https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership

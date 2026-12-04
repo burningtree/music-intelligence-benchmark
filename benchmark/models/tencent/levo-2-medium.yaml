@@ -49,9 +49,20 @@ features:
     status: yes
     source: https://github.com/levo-demo/LeVo
 specs:
-  max-duration: 270
-  sample-rate: 48000
-  architecture: A language model plans mixed and separate vocal and accompaniment tokens; a flow VAE
-    renders them.
+  max-duration:
+    value: 270
+    source: https://github.com/levo-demo/LeVo
+  sample-rate:
+    value: 48000
+    source: https://github.com/levo-demo/LeVo
+  languages:
+    value: Chinese, English, Spanish, Japanese and others
+    source: https://github.com/levo-demo/LeVo
+  hardware:
+    value: The official table lists 12 GB without reference audio and 18 GB with it.
+    source: https://github.com/levo-demo/LeVo
+  architecture:
+    value: Hybrid language-model and diffusion architecture for song generation.
+    source: https://github.com/levo-demo/LeVo
 relations:
   - { type: succeeds, model: tencent/songgeneration }

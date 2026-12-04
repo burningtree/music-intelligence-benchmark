@@ -5,7 +5,6 @@ name: AethrMusik
 weights: announced
 capabilities: [ F1 ] # what it does: benchmark family codes
 status: announced
-expected: "2027" # announcement on X by @GrimfelOfficial
 url: https://x.com/GrimfelOfficial/status/2128218537290273275
 description: An announced music generation project associated with Grimfel.
 links:

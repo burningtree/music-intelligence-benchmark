@@ -45,6 +45,12 @@ features:
   lossless:
     status: yes
     source: https://elevenlabs.io/blog/music-v2-5-model
+  own-length:
+    status: yes
+    note: For a prompt with no duration supplied to the Compose API.
+    source: https://elevenlabs.io/docs/api-reference/music/compose
+    via:
+      - api
 series: Eleven Music
 links:
   - label: Release and downloads
@@ -56,13 +62,17 @@ links:
   - label: Composition plans
     url: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
     type: docs
-  - label: Music-specific terms
-    url: https://elevenlabs.io/eleven-music-model-specific-terms
+  - label: Compose API
+    url: https://elevenlabs.io/docs/api-reference/music/compose
+    type: docs
+  - label: Music terms by plan
+    url: https://elevenlabs.io/music-terms
     type: terms
 specs:
-  max-duration:
-    value: 300
-    source: https://elevenlabs.io/docs/overview/capabilities/music
+  sample-rate:
+    value: 48000
+    note: Default for v2 models on the Compose API.
+    source: https://elevenlabs.io/docs/api-reference/music/compose
 relations:
   - type: succeeds
     model: elevenlabs/eleven-music-v2

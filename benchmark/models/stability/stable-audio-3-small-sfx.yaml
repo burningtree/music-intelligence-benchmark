@@ -37,6 +37,9 @@ features:
   lossless:
     status: yes
     source: https://github.com/Stability-AI/stable-audio-3
+  reference-audio:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
 specs:
   max-duration:
     value: 120

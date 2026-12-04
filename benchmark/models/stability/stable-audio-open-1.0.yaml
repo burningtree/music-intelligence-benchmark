@@ -41,3 +41,6 @@ links:
   - label: Inference code
     url: https://github.com/Stability-AI/stable-audio-tools
     type: repo
+  - label: Research paper
+    url: https://stability.ai/news-updates/stable-audio-open-research-paper
+    type: paper

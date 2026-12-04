@@ -10,6 +10,7 @@ capabilities:
   - F5
   - F6
   - F7
+  - F8
   - F9
 url: https://help.suno.com/en/articles/13670529
 description: Suno’s multitrack production app with an arrangement timeline, mixer automation,
@@ -18,7 +19,10 @@ description: Suno’s multitrack production app with an arrangement timeline, mi
 access:
   - web
 links:
-  - label: Studio 2.0 documentation
+  - label: Studio 2.0 announcement
+    url: https://suno.com/blog/studio-2
+    type: docs
+  - label: Studio documentation
     url: https://help.suno.com/en/articles/13670529
     type: docs
   - label: Plans
@@ -29,6 +33,12 @@ features:
     status: yes
     source: https://help.suno.com/en/articles/13670529
   source-separation:
+    status: yes
+    source: https://help.suno.com/en/articles/13670529
+  lossless:
+    status: yes
+    source: https://help.suno.com/en/articles/13670529
+  music-transcription:
     status: yes
     source: https://help.suno.com/en/articles/13670529
   editable-project:
@@ -49,3 +59,10 @@ relations:
   - type: uses
     model: suno/v6
     note: Suno documents v6 as powering its creation and editing workflows.
+released: "2026-08-13" # Suno’s Studio 2.0 launch post
+specs:
+  formats:
+    value:
+      - 32-bit WAV
+      - MP3
+    source: https://help.suno.com/en/articles/13670529

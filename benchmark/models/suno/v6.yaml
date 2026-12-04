@@ -42,12 +42,18 @@ features:
   extend:
     status: yes
     source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
   inpaint:
     status: yes
     source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
   cover:
     status: yes
     source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
 specs:
   max-duration:
     value: 480
@@ -67,6 +73,12 @@ links:
     type: pricing
   - label: Output rights
     url: https://help.suno.com/en/articles/9601665
+    type: terms
+  - label: Download credits
+    url: https://help.suno.com/en/articles/13876865
+    type: docs
+  - label: Service terms
+    url: https://suno.com/terms
     type: terms
 pricing:
   free: false

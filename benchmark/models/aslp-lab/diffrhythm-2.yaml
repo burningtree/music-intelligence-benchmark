@@ -14,9 +14,18 @@ access:
   - weights
   - source
 links:
-  - label: Project and model downloads
+  - label: Project demos
     url: https://aslp-lab.github.io/DiffRhythm2.github.io/
     type: demo
+  - label: Inference code
+    url: https://github.com/ASLP-lab/DiffRhythm2
+    type: repo
+  - label: Weights and release log
+    url: https://huggingface.co/ASLP-lab/DiffRhythm2
+    type: model-card
+  - label: Technical report
+    url: https://arxiv.org/abs/2510.22950
+    type: paper
 features:
   text-prompt:
     status: yes
@@ -40,3 +49,5 @@ specs:
   architecture:
     value: Block flow matching for song generation.
     source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+released: "2025-10-30" # Authors’ release log dates code and weights to 2025-10-30
+licence: Apache-2.0

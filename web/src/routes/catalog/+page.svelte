@@ -9,6 +9,7 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 
 	let { data } = $props();
@@ -21,6 +22,24 @@
 	/** Entries picked for the compare page, up to four. */
 	let picked = $state<string[]>([]);
 	const pick = (id: string) => (picked = picked.includes(id) ? picked.filter((x) => x !== id) : picked.length < 4 ? [...picked, id] : picked);
+	// What an entry does (the chosen type first): the chips that fit the column at
+	// full width, measured in characters with room for the chip padding; the rest
+	// are counted in a "+N" chip.
+	const CAPS_ROOM = 42;
+	function capsOf(e: CatalogEntry) {
+		const all = e.capabilities.map((c) => byCode.get(c)).filter((f): f is Family => !!f);
+		const ordered = type ? [...all.filter((f) => f.code === type.code), ...all.filter((f) => f.code !== type.code)] : all;
+		let n = 0;
+		let used = 0;
+		for (const f of ordered) {
+			const w = f.title.length + 3;
+			const reserve = n + 1 < ordered.length ? 4 : 0; // the "+N" chip
+			if (n > 0 && used + w + reserve > CAPS_ROOM) break;
+			used += w;
+			n++;
+		}
+		return { shown: ordered.slice(0, n), more: ordered.slice(n) };
+	}
 	const nameOf = (id: string) => data.entries.find((e) => e.id === id)?.name ?? id;
 	const WEIGHTS = { open: 'Open weights', closed: 'Closed' } as const;
 
@@ -244,7 +263,7 @@
 									</td>
 									<td class="name">
 										<span class="mark"><MakerLogo logo={e.logo} name={e.vendorName} size={28} /></span>
-										<a class="nm" href="/models/{e.id}">{e.name}</a>
+										<a class="nm" href="/models/{e.id}" title={e.name.length > 30 ? e.name : undefined}>{e.name}</a>
 										<span class="sub">
 											<span class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a></span>
 											{#if e.meta.series}<button class="series" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show the {e.meta.series} family">{e.meta.series} family</button>{/if}
@@ -252,10 +271,13 @@
 									</td>
 									<td class="c-caps">
 										<span class="caps">
-											{#each e.capabilities as c (c)}
-												{@const f = byCode.get(c)}
-												{#if f}<button class="cap tone-{f.area}" class:here={type?.code === c} onclick={() => set('type', f.slug)}>{f.title}</button>{/if}
+											{#each capsOf(e).shown as f (f.code)}
+												<button class="cap tone-{f.area}" class:here={type?.code === f.code} title={f.title} onclick={() => set('type', f.slug)}>{f.title}</button>
 											{/each}
+											{#if capsOf(e).more.length}
+												{@const more = capsOf(e).more}
+												<Tip text="Also: {more.map((f) => f.title).join(', ')}"><span class="cap more">+{more.length}</span></Tip>
+											{/if}
 										</span>
 									</td>
 									<td class="c-kind muted">{KINDS[e.kind] ?? e.kind}</td>
@@ -624,6 +646,7 @@
 	.nm,
 	.sub {
 		display: block;
+		max-width: 270px;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -638,6 +661,8 @@
 	.by {
 		color: var(--muted);
 		font-size: 0.82rem;
+		min-width: 0;
+		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
@@ -694,6 +719,16 @@
 		flex-wrap: nowrap;
 		overflow: hidden;
 		gap: 4px;
+		max-width: 270px;
+	}
+	.caps > :global(*) {
+		flex-shrink: 0;
+	}
+	.caps > .cap {
+		flex-shrink: 1;
+		min-width: 3.5em;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.cap {
 		font: inherit;
@@ -709,6 +744,13 @@
 	.cap.here {
 		border-color: var(--c);
 		color: var(--ink);
+	}
+	.cap.more {
+		display: inline-block;
+		border-color: var(--line-strong);
+		background: none;
+		color: var(--muted);
+		cursor: help;
 	}
 	.sr {
 		position: absolute;
@@ -732,6 +774,17 @@
 	@media (max-width: 900px) {
 		.areas {
 			grid-template-columns: 1fr 1fr;
+		}
+	}
+	/* Narrower screens drop the columns the filters above already cover. */
+	@media (max-width: 1100px) {
+		.c-kind {
+			display: none;
+		}
+	}
+	@media (max-width: 960px) {
+		.c-caps {
+			display: none;
 		}
 	}
 	@media (max-width: 640px) {

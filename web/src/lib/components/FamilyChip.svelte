@@ -1,0 +1,34 @@
+<script lang="ts">
+	import type { Family } from '#lib/api.ts';
+
+	/** A benchmark family as a chip in its area's colour, with its code, linked to the catalog. */
+	let { family, href = `/catalog?type=${family.slug}` }: { family: Family; href?: string } = $props();
+</script>
+
+<a class="fam-chip tone-{family.area}" {href}><span class="code">{family.code}</span>{family.title}</a>
+
+<style>
+	.fam-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 1px 10px 1px 3px;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+		background: color-mix(in srgb, var(--c) 8%, transparent);
+		color: var(--ink);
+		font-size: 0.88rem;
+		line-height: 1.6;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.fam-chip:hover {
+		border-color: var(--c);
+	}
+	.code {
+		border-radius: 999px;
+		padding: 0 6px;
+		font-size: 0.68rem;
+		line-height: 1.5;
+	}
+</style>
