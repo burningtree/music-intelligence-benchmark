@@ -18,9 +18,9 @@ echo "main at $(git log --oneline -1)"
 set -a; . "$APP/mib.env"; set +a
 echo "· api"; (cd api && go build -o "$APP/bin/mib-api" ./cmd/api && go build -o "$APP/bin/mib-migrate" ./cmd/migrate)
 echo "· migrate"; "$APP/bin/mib-migrate" -dir db/migrations
-echo "· cli"; (cd cli && bun install --frozen-lockfile --silent)
+echo "· cli"; (cd cli && bun install --frozen-lockfile)
 echo "· sync"; bun cli/src/main.ts sync
-echo "· web"; (cd web && pnpm install --frozen-lockfile --silent && pnpm build >/dev/null)
+echo "· web"; (cd web && pnpm install --frozen-lockfile --reporter=silent && pnpm build >/dev/null)
 
 UNITS="$HOME/.config/systemd/user"
 mkdir -p "$UNITS"
