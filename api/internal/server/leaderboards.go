@@ -8,7 +8,7 @@ import (
 )
 
 // board is the latest family leaderboard: one ranking pooled over the votes of
-// every experiment in the family (computed by the workers).
+// every experiment in the family (computed by package ratings).
 type board struct {
 	ComputedAt  time.Time         `json:"computedAt"`
 	Method      string            `json:"method"`

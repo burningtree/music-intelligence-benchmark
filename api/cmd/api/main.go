@@ -28,6 +28,8 @@ func main() {
 		Origins:       strings.Split(env("ORIGINS", "http://localhost:5173"), ","),
 		CookieSecure:  env("COOKIE_SECURE", "false") == "true",
 		SessionTTL:    30 * 24 * time.Hour,
+		// Rate votes in the background (JOBS=false leaves the queue to another process).
+		Jobs: env("JOBS", "true") == "true",
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

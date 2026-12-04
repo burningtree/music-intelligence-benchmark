@@ -7,7 +7,7 @@ PG_PORT   ?= 54329
 export DATABASE_URL ?= postgres://mib@localhost:$(PG_PORT)/mib?sslmode=disable
 export MEDIA_DIR    ?= $(CURDIR)/.data/media
 
-.PHONY: help setup db-init db-start db-stop migrate sync api web spec worker ratings validate check
+.PHONY: help setup db-init db-start db-stop migrate sync api web spec ratings validate check
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}'
@@ -46,11 +46,8 @@ web: ## Run the SvelteKit web app on :5173
 spec: ## Run the specification site on :4321
 	cd spec && npx astro dev --port 4321
 
-worker: ## Run background jobs (ratings)
-	./mib worker
-
-ratings: ## Recompute all leaderboards now
-	./mib ratings
+ratings: ## Recompute all leaderboards now (the API also does it after votes)
+	cd api && go run ./cmd/ratings
 
 check: ## Lint and test everything
 	cd api && go vet ./... && go test ./...

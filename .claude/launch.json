@@ -42,6 +42,14 @@
         "cd web && API_URL=http://127.0.0.1:8788 pnpm exec vite dev --port 5174 --strictPort --bypass-lock"
       ],
       "port": 5174
+    },
+    {
+      "name": "mib-web-prod",
+      "runtimeExecutable": "./mib",
+      "runtimeArgs": [
+        "web"
+      ],
+      "port": 5174
     }
   ]
 }

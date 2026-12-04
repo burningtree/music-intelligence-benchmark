@@ -11,6 +11,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const target = new URL(event.url.pathname + event.url.search, API_URL);
 	const headers = new Headers(event.request.headers);
 	for (const h of HOP) headers.delete(h);
+	// A request from this app's own pages is same-origin for the API too (that is
+	// what the proxy is for); say so, so an API elsewhere (mib web against the
+	// server) accepts it. Foreign origins are passed on unchanged and rejected there.
+	if (headers.get('origin') === event.url.origin) headers.set('origin', target.origin);
 	const method = event.request.method;
 	const body = method === 'GET' || method === 'HEAD' ? undefined : await event.request.arrayBuffer();
 	const res = await fetch(target, { method, headers, body, redirect: 'manual' });

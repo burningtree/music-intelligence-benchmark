@@ -202,6 +202,10 @@ svg {
   background: var(--surface-2);
   color: var(--ink);
 }
+.top-nav a.app span {
+  font-size: 0.85em;
+  color: var(--muted);
+}
 .top-nav a.gh {
   display: inline-flex;
   align-items: center;

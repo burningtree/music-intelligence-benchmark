@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ago from '#lib/components/Ago.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
 	import ProgressChart from '#lib/components/ProgressChart.svelte';
@@ -61,7 +62,7 @@
 					<h2>Leaderboard</h2>
 					<p class="mono muted">
 						{#if board}{board.votesRated} votes rated · {experiments.length}
-							{experiments.length === 1 ? 'task' : 'tasks'} · updated {new Date(board.computedAt).toLocaleString()}{:else}No votes rated yet{/if}
+							{experiments.length === 1 ? 'task' : 'tasks'} · updated <Ago at={board.computedAt} />{:else}No votes rated yet{/if}
 					</p>
 				</div>
 				{#if live}<a class="btn btn-signal" href="/battle">Listen & vote</a>{/if}
@@ -110,7 +111,7 @@
 				<div class="board-head">
 					<div>
 						<h2>AI judges</h2>
-						<p class="mono muted">{aiBoard.votesRated} votes rated · updated {new Date(aiBoard.computedAt).toLocaleString()}</p>
+						<p class="mono muted">{aiBoard.votesRated} votes rated · updated <Ago at={aiBoard.computedAt} /></p>
 					</div>
 				</div>
 				<p class="intro">

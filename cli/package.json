@@ -2,7 +2,7 @@
   "name": "mib-cli",
   "private": true,
   "type": "module",
-  "description": "mib: the Music Intelligence Benchmark command line and worker",
+  "description": "mib: the Music Intelligence Benchmark command line",
   "bin": {
     "mib": "src/main.ts"
   },

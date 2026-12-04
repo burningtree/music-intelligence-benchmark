@@ -7,6 +7,15 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.20 · December 2026
+
+**Platform**
+- Leaderboards are recomputed by the API itself shortly after each vote; the separate rating worker is gone. The method is unchanged.
+- Confidence intervals no longer shift slightly between recomputations: votes are now always read oldest first, so the bootstrap gives the same result for the same votes.
+- The header and footer of the specification link to the [benchmark site](https://musicintelligence.xyz), where you can vote and see the leaderboards.
+- The home page of the benchmark site no longer lists the live experiments under the hero; *Start listening* goes straight to a battle.
+- Leaderboards say how long ago they were updated ("5 min ago"); hovering shows the exact date and time.
+
 ## v0.19 · December 2026
 
 **Platform**

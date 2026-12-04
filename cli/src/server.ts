@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..', '..');
 
-const COLOR: Record<string, string> = { api: '\x1b[36m', web: '\x1b[35m', worker: '\x1b[33m' };
+const COLOR: Record<string, string> = { api: '\x1b[36m', web: '\x1b[35m' };
 const RESET = '\x1b[0m';
 const tty = process.stdout.isTTY;
 
@@ -34,11 +34,11 @@ function step(target: string) {
 	}
 }
 
-export async function server(opts: { worker?: boolean } = {}) {
+export async function server() {
 	step('db-start');
 	step('migrate');
 
-	const names = ['api', 'web', ...(opts.worker ? ['worker'] : [])];
+	const names = ['api', 'web']; // the API also rates votes in the background
 	const children = new Map<string, ChildProcess>();
 	let stopping = false;
 
@@ -83,6 +83,6 @@ export async function server(opts: { worker?: boolean } = {}) {
 		});
 	}
 
-	console.log(`mib server: api http://localhost:8787 · web http://localhost:5173${opts.worker ? ' · worker' : ''} (Ctrl-C stops all)`);
+	console.log(`mib server: api http://localhost:8787 · web http://localhost:5173 (Ctrl-C stops all)`);
 	await new Promise(() => {}); // runs until stopped
 }

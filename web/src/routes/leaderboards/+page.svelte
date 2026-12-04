@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ago from '#lib/components/Ago.svelte';
 	import RatingTable from '#lib/components/RatingTable.svelte';
 
 	let { data } = $props();
@@ -29,7 +30,7 @@
 				<RatingTable {rows} systems={x.board!.systems} compact />
 				<p class="mono muted meta">
 					{x.board!.votesRated} votes · {x.board!.experiments.length}
-					{x.board!.experiments.length === 1 ? 'task' : 'tasks'} · updated {new Date(x.board!.computedAt).toLocaleDateString()}
+					{x.board!.experiments.length === 1 ? 'task' : 'tasks'} · updated <Ago at={x.board!.computedAt} />
 				</p>
 			{:else}
 				<p class="muted">No votes rated yet.</p>

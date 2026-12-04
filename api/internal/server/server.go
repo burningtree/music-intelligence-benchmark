@@ -1,6 +1,6 @@
 // Package server implements the MIB HTTP API: catalogue, listening battles,
-// passkey accounts and media. Statistics are never computed here: ratings are
-// written by the Python workers and only served by the API.
+// passkey accounts and media. Ratings are computed off the request path by the
+// job loop in package ratings, started from New when Config.Jobs is set.
 package server
 
 import (
@@ -11,8 +11,10 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/burningtree/music-intelligence-benchmark/api/internal/ratings"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,6 +30,8 @@ type Config struct {
 	Origins       []string // allowed browser origins, e.g. "http://localhost:5173"
 	CookieSecure  bool
 	SessionTTL    time.Duration
+	// Jobs runs the background job queue (rating votes) in this process.
+	Jobs bool
 }
 
 type Server struct {
@@ -35,6 +39,7 @@ type Server struct {
 	db  *pgxpool.Pool
 	wa  *webauthn.WebAuthn
 	log *slog.Logger
+	bg  sync.WaitGroup // background jobs, waited for on Close
 }
 
 func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
@@ -49,10 +54,23 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{cfg: cfg, db: db, wa: wa, log: log}, nil
+	s := &Server{cfg: cfg, db: db, wa: wa, log: log}
+	if cfg.Jobs {
+		// Votes queue a ratings job; leaderboards are recomputed here, off the request path.
+		s.bg.Add(1)
+		go func() {
+			defer s.bg.Done()
+			ratings.Work(ctx, db, log.With("part", "jobs"), 5*time.Second)
+		}()
+	}
+	return s, nil
 }
 
-func (s *Server) Close() { s.db.Close() }
+// Close waits for a running job to finish (ctx must be cancelled first), then closes the database.
+func (s *Server) Close() {
+	s.bg.Wait()
+	s.db.Close()
+}
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()

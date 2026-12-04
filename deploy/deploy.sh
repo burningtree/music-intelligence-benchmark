@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy the latest main on the server (run as the app user, or `./mib deploy`
 # from a development machine): pull, build, migrate, sync declarations, and
-# (re)start the systemd user services mib-api, mib-web and mib-worker.
+# (re)start the systemd user services mib-api (which also rates votes) and mib-web.
 set -euo pipefail
 APP=$(cd "$(dirname "$0")/../.." && pwd)
 REPO="$APP/repo"
@@ -27,10 +27,15 @@ mkdir -p "$UNITS"
 for f in deploy/systemd/*.service; do
   sed "s#@APP@#$APP#g; s#@BUN@#$(command -v bun)#g" "$f" > "$UNITS/$(basename "$f")"
 done
+# The separate Bun worker is gone: the API rates votes itself since v0.20.
+if [ -f "$UNITS/mib-worker.service" ]; then
+  systemctl --user disable --now --quiet mib-worker || true
+  rm -f "$UNITS/mib-worker.service"
+fi
 systemctl --user daemon-reload
-systemctl --user enable --quiet mib-api mib-web mib-worker
-systemctl --user restart mib-api mib-web mib-worker
+systemctl --user enable --quiet mib-api mib-web
+systemctl --user restart mib-api mib-web
 sleep 2
-systemctl --user --no-pager --lines=0 status mib-api mib-web mib-worker | grep -E "●|Active:"
+systemctl --user --no-pager --lines=0 status mib-api mib-web | grep -E "●|Active:"
 curl -fsS "http://${LISTEN}/api/health" >/dev/null && echo "api ok"
 curl -fsS -o /dev/null "http://${HOST}:${PORT}/" && echo "web ok"

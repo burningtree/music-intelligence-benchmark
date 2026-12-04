@@ -23,8 +23,7 @@ How the pieces fit:
 
 - YAML in `benchmark/` is the source of truth. `mib sync` validates it and loads it into Postgres.
 - The Go API reads Postgres and serves the web app. It never computes statistics.
-- The `mib` worker (Bun) writes ratings to Postgres: Bradley-Terry with bootstrap intervals.
-- Go and the worker share only the database, including a `jobs` table they both use as a queue.
+- The Go API also rates votes: a vote queues a job in the `jobs` table, and a background loop in the API recomputes the leaderboards (Bradley-Terry with bootstrap intervals, in `api/internal/ratings`). `./mib ratings` runs the same code on demand.
 - Audio and avatars live in `.data/media/` locally, addressed by content hash.
 
 ## Run it locally
@@ -38,10 +37,10 @@ make setup
 `make setup` creates the database, installs dependencies and loads `benchmark/`. Then start everything in one terminal:
 
 ```bash
-./mib server --worker
+./mib server
 ```
 
-It starts Postgres if it is not running, applies migrations, and runs the API (:8787), the web app (:5173) and, with `--worker`, the background jobs, each line prefixed with its name. Ctrl-C stops all of them. (`make api`, `make web` and `make worker` still run them one by one.)
+It starts Postgres if it is not running, applies migrations, and runs the API (:8787, which also rates votes) and the web app (:5173), each line prefixed with its name. Ctrl-C stops both. (`make api` and `make web` still run them one by one.)
 
 Open http://localhost:5173 and create an account with a passkey. Generating and importing audio is described in [Using the CLI](#using-the-cli); the brief explorer at `/admin/briefs` (editors only) shows what is generated.
 
@@ -146,7 +145,7 @@ file and load it:
 
 The experiment's battles go live on the site at `/battle`, which deals a battle
 from a random active experiment. "New battle" skips the current pair; skips are
-recorded in the admin log and never count. The worker (`make worker`) updates
+recorded in the admin log and never count. The API updates
 the leaderboards as votes come in; `./mib ratings <experiment>` recomputes them
 by hand.
 
@@ -185,12 +184,12 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 
 ## Server
 
-The web app, API, worker and the real database run on a server (Ubuntu, behind
+The web app, API and the real database run on a server (Ubuntu, behind
 Caddy) from the latest `main`; generation keeps running on your own machine.
 Everything lives in one folder on the server, `/corn/music-intelligence-benchmark`:
 `repo/` (a checkout of main), `mib.env` (settings and the database password),
 `data/media` (audio), `bin/` and the systemd user services `mib-api` (port
-8787), `mib-web` (port 3787) and `mib-worker`.
+8787; it also rates votes) and `mib-web` (port 3787).
 
 - **First time**, on the server: clone the repository into `repo/`, then
   `sudo bash repo/deploy/server-setup.sh` (PostgreSQL 18, the database, `mib.env`)
@@ -202,6 +201,10 @@ Everything lives in one folder on the server, `/corn/music-intelligence-benchmar
 - **Sign in on a new domain**: passkeys belong to one domain, so
   `./mib remote login-link <username>` prints a one-time link (30 minutes) that
   signs in and opens Settings to add a passkey.
+- **Try front-end changes on real data**: `./mib web` runs this checkout's web app
+  at http://localhost:5174 against the server's API, next to `./mib server` if it
+  is running. Passkeys don't work on localhost, so `./mib web --login <username>`
+  first prints a one-time sign-in link for it. Votes cast there are real.
 
 `./mib remote` and `./mib deploy` read the server address from `remote.env`
 (see [`remote.env.example`](remote.env.example)). Caddy maps the domain to the two ports:

@@ -22,17 +22,6 @@
 			{/if}
 			<a class="btn" href="/leaderboards">See leaderboards</a>
 		</div>
-		{#if liveExps.length}
-			<div class="live">
-				{#each liveExps as x (x.experiment.id)}
-					<a class="live-item" href="/battle">
-						<span class="badge badge-signal dot">Live</span>
-						<span class="t">{x.experiment.task}</span>
-						<span class="mono muted">{x.experiment.systems.length} systems · {x.experiment.votes} votes</span>
-					</a>
-				{/each}
-			</div>
-		{/if}
 	</div>
 </section>
 
@@ -80,28 +69,6 @@
 		gap: 10px;
 		margin: 26px 0 22px;
 		flex-wrap: wrap;
-	}
-	.live {
-		display: grid;
-		gap: 8px;
-		max-width: 640px;
-	}
-	.live-item {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		flex-wrap: wrap;
-		padding: 10px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface);
-		text-decoration: none;
-	}
-	.live-item:hover {
-		border-color: var(--line-strong);
-	}
-	.live-item .t {
-		font-weight: 600;
 	}
 	.muted {
 		color: var(--muted);

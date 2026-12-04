@@ -19,6 +19,7 @@ import { fail, mediaDir, repoRoot } from './env.ts';
 interface Remote {
 	ssh: string; // user@host
 	dir: string; // the app folder on the server (holds mib.env, repo/, data/)
+	url: string; // the public site, e.g. https://musicintelligence.xyz
 }
 
 function config(): Remote {
@@ -33,8 +34,12 @@ function config(): Remote {
 	const ssh = process.env.MIB_REMOTE_SSH || vars.MIB_REMOTE_SSH;
 	const dir = process.env.MIB_REMOTE_DIR || vars.MIB_REMOTE_DIR;
 	if (!ssh || !dir) fail('Set MIB_REMOTE_SSH and MIB_REMOTE_DIR in remote.env (see remote.env.example).');
-	return { ssh, dir };
+	const url = (process.env.MIB_REMOTE_URL || vars.MIB_REMOTE_URL || 'https://musicintelligence.xyz').replace(/\/$/, '');
+	return { ssh, dir, url };
 }
+
+/** The public site of the server (MIB_REMOTE_URL in remote.env). */
+export const remoteUrl = () => config().url;
 
 /** Run a bash script on the server; returns stdout. */
 function onServer(r: Remote, script: string, inherit = false): string {
@@ -77,7 +82,8 @@ const reachable = (port: number) =>
 /** Commands that can write audio or manifests, whose files must follow to the server. */
 const UPLOADS = new Set(['import', 'brief', 'plan']);
 
-export async function remote(args: string[]) {
+/** publicUrl: where links the command prints should point (default: the server's PUBLIC_URL). */
+export async function remote(args: string[], o: { publicUrl?: string } = {}) {
 	if (!args.length) fail('usage: mib remote <command…>, e.g. mib remote import <experiment>');
 	const r = config();
 	const env = serverEnv(r);
@@ -96,7 +102,7 @@ export async function remote(args: string[]) {
 		console.log(`→ ${r.ssh} (${env.PUBLIC_URL ?? 'server'}): mib ${args.join(' ')}`);
 		const child = spawnSync('bun', [join(import.meta.dir, 'main.ts'), ...args], {
 			stdio: 'inherit',
-			env: { ...process.env, DATABASE_URL: url.toString(), MIB_PUBLIC_URL: env.PUBLIC_URL ?? '', MIB_TARGET: r.ssh }
+			env: { ...process.env, DATABASE_URL: url.toString(), MIB_PUBLIC_URL: o.publicUrl ?? env.PUBLIC_URL ?? '', MIB_TARGET: r.ssh }
 		});
 		if (UPLOADS.has(args[0])) upload(r);
 		if (child.status) process.exitCode = child.status;

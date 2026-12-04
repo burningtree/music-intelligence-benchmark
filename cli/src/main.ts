@@ -3,19 +3,21 @@
 import { parseArgs } from 'node:util';
 import { importOutputs, plan } from './audio.ts';
 import { release, sync, validate } from './catalog.ts';
-import { CliError, closeDb, db, fail } from './env.ts';
+import { CliError, closeDb, db, fail, repoRoot } from './env.ts';
 import { callTool, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
-import { compute, computeAll, worker } from './ratings.ts';
 import { server } from './server.ts';
+import { web } from './web.ts';
 import { deploy, remote } from './remote.ts';
 import { randomBytes, createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 
 const HELP = `mib — Music Intelligence Benchmark tools
 
 Development
-  server [--worker]                start the local stack: Postgres (if needed) and migrations,
-                                   then the API (:8787) and web app (:5173); --worker also runs
-                                   the background jobs. Ctrl-C stops everything
+  server                           start the local stack: Postgres (if needed) and migrations,
+                                   then the API (:8787, which also rates votes) and the web app
+                                   (:5173). Ctrl-C stops everything
 
 Benchmark
   validate                         check benchmark/*.yaml against the schemas and each other
@@ -36,8 +38,7 @@ Generation
   import <experiment>              import generated audio
 
 Results
-  ratings [experiment]             recompute leaderboards
-  worker                           run background jobs
+  ratings [experiment]             recompute leaderboards now (the API does this after votes)
 
 Admin
   admin [username] [--revoke]      let a user open the admin pages (battle log); no name lists admins
@@ -48,6 +49,9 @@ Server (settings in remote.env)
   remote <command…>                run a command against the server's database, then upload new
                                    audio: mib remote import <experiment>, mib remote ratings
   deploy                           update the server to the latest main and restart it
+  web [--login <username>]         this checkout's web app on :5174 against the server's API and
+                                   data, to test front-end changes; --login prints a sign-in link
+                                   for it (passkeys only work on the real domain)
 
 Systems are named as in benchmark/systems: ace-music/v1 or ace-music__v1.`;
 
@@ -66,7 +70,7 @@ async function main(argv: string[]) {
 			import: { type: 'boolean' },
 			'dry-run': { type: 'boolean' },
 			revoke: { type: 'boolean' },
-			worker: { type: 'boolean' },
+			login: { type: 'string' },
 			help: { type: 'boolean', short: 'h' }
 		}
 	});
@@ -74,7 +78,7 @@ async function main(argv: string[]) {
 
 	switch (o.help ? 'help' : cmd) {
 		case 'server':
-			return server({ worker: o.worker });
+			return server();
 		case 'validate':
 			return void validate();
 		case 'sync':
@@ -101,15 +105,15 @@ async function main(argv: string[]) {
 			if (rest[0] === 'logout') return logoutSystem(need(rest[1], '<system>'));
 			return console.log(HELP);
 		case 'ratings':
-			return rest[0] ? void (await compute(rest[0])) : computeAll();
-		case 'worker':
-			return worker();
+			return ratings(rest[0]);
 		case 'admin':
 			return admin(rest[0], !!o.revoke);
 		case 'login-link':
 			return loginLink(need(rest[0], '<username>'));
 		case 'deploy':
 			return deploy();
+		case 'web':
+			return web(o.login);
 		default:
 			console.log(HELP);
 	}
@@ -150,4 +154,14 @@ async function loginLink(username: string) {
 	if (!rows.length) fail(`no listener ${username} (AI judges sign in with API keys)`);
 	const base = (process.env.MIB_PUBLIC_URL || 'http://localhost:5173').replace(/\/$/, '');
 	console.log(`One-time sign-in link for ${username}, valid 30 minutes:\n${base}/api/auth/link/${token}`);
+}
+
+/** Leaderboards are computed in Go (api/internal/ratings), the same code the API
+ * runs after votes; this runs it now, against $DATABASE_URL (so also under `mib remote`). */
+function ratings(experiment?: string) {
+	const r = spawnSync('go', ['run', './cmd/ratings', ...(experiment ? [experiment] : [])], {
+		cwd: join(repoRoot(), 'api'),
+		stdio: 'inherit'
+	});
+	if (r.status !== 0) fail('ratings failed');
 }
