@@ -20,7 +20,7 @@ echo "· api"; (cd api && go build -o "$APP/bin/mib-api" ./cmd/api && go build -
 echo "· migrate"; "$APP/bin/mib-migrate" -dir db/migrations
 echo "· cli"; (cd cli && bun install --frozen-lockfile)
 echo "· sync"; bun cli/src/main.ts sync
-echo "· web"; (cd web && pnpm install --frozen-lockfile --reporter=silent && pnpm build >/dev/null)
+echo "· web"; (cd web && pnpm install --frozen-lockfile && pnpm build >/dev/null)
 
 UNITS="$HOME/.config/systemd/user"
 mkdir -p "$UNITS"
