@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { importOutputs, plan } from './audio.ts';
 import { release, sync, validate } from './catalog.ts';
 import { CliError, closeDb, db, fail, repoRoot } from './env.ts';
-import { callTool, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
+import { callTool, experimentsFor, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
 import { server } from './server.ts';
 import { web } from './web.ts';
 import { deploy, remote } from './remote.ts';
@@ -28,8 +28,9 @@ Generation
   plan <experiment>                write the generation checklist and prompts
   brief generate <brief…> --model <system> [--experiment <id>] [--take <n>] [--import] [--dry-run]
                                    generate takes through the system's MCP server or local API
-  brief generate --all --model <system> --experiment <id> [--limit <n>] [--import]
-                                   every brief that still needs a take from the system
+  brief generate --all --model <system> [--experiment <id>] [--limit <n>] [--import] [--dry-run]
+                                   every brief that still needs a take from the system, in every
+                                   draft or active experiment it is in (or just --experiment)
   systems tools <system>           list the tools of a system's MCP server
   systems call <system> <tool> [json]
                                    call one tool and print the raw result
@@ -92,11 +93,28 @@ async function main(argv: string[]) {
 		case 'brief': {
 			if (rest[0] !== 'generate') return console.log(HELP);
 			const model = need(o.model, '--model <system>');
-			let briefs = rest.slice(1);
-			if (o.all) briefs = missingBriefs(need(o.experiment, '--experiment (with --all)'), model);
-			if (o.limit) briefs = briefs.slice(0, Number(o.limit));
-			if (!briefs.length) return console.log(o.all ? 'nothing to generate' : `missing <brief>\n\n${HELP}`);
-			return generate(briefs, model, { experiment: o.experiment, take: o.take ? Number(o.take) : undefined, dryRun: o['dry-run'], import: o.import });
+			const opts = { take: o.take ? Number(o.take) : undefined, dryRun: o['dry-run'], import: o.import };
+			if (!o.all) {
+				const briefs = rest.slice(1);
+				if (!briefs.length) return console.log(`missing <brief>\n\n${HELP}`);
+				return generate(briefs, model, { ...opts, experiment: o.experiment });
+			}
+			// --all: what is missing for this system, in one experiment or in every
+			// experiment it takes part in (draft or active), one experiment after another.
+			const exps = o.experiment ? [o.experiment] : experimentsFor(model);
+			if (!exps.length) return console.log(`${model} is in no draft or active experiment`);
+			let left = o.limit ? Number(o.limit) : Infinity;
+			const todo = exps.map((e) => ({ e, briefs: missingBriefs(e, model) }));
+			for (const t of todo) console.log(`${t.e}: ${t.briefs.length ? `${t.briefs.length} brief${t.briefs.length === 1 ? '' : 's'} to generate` : 'complete'}`);
+			if (!todo.some((t) => t.briefs.length)) return console.log('nothing to generate');
+			for (const t of todo) {
+				const briefs = t.briefs.slice(0, left);
+				if (!briefs.length) continue;
+				left -= briefs.length;
+				console.log(`\n→ ${t.e}`);
+				await generate(briefs, model, { ...opts, experiment: t.e });
+			}
+			return;
 		}
 		case 'systems':
 			if (rest[0] === 'tools') return listTools(need(rest[1], '<system>'));

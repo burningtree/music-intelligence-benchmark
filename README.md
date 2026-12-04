@@ -95,11 +95,13 @@ How a system is generated is declared in its YAML (`generate:`):
 ./mib systems login suno/v6               # once per service; opens the browser
 ./mib brief generate songs-0001 --model suno/v6 --dry-run   # show the exact request, spend nothing
 ./mib brief generate songs-0001 --model suno/v6             # one brief
+./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b                  # every experiment it is in
 ./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-f1-text-to-song --limit 3
 ```
 
-- `--all` takes every brief that still needs a take from that system; `--limit`
-  caps how many. Takes that are done, failed or already generated are never made
+- `--all` takes every brief that still needs a take from that system, in every
+  draft or active experiment it takes part in (first listing what each one still
+  needs), or only in `--experiment`; `--limit` caps how many in all. Takes that are done, failed or already generated are never made
   again. `--take <n>` replaces one take on purpose.
 - A system only gets the fields the task supplies; mib refuses one that asks for
   more.

@@ -1155,6 +1155,16 @@ async function generateCommand(info: CommandInfo, s: Data, job: Job) {
 }
 
 /** Briefs of an experiment that still need a take from this system. */
+/** Experiments a system takes part in that still take outputs (draft or active), in id order. */
+export function experimentsFor(model: string): string[] {
+	const system = systemId(model);
+	const b = load();
+	return [...b.experiments.values()]
+		.filter((e) => e.status !== 'closed' && ((e.systems ?? []) as string[]).includes(system))
+		.map((e) => e.id as string)
+		.sort();
+}
+
 export function missingBriefs(experiment: string, model: string): string[] {
 	const system = systemId(model);
 	plan(experiment, true);
