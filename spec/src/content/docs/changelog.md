@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.28 · December 2026
+
+**Platform**
+- **XP for judging.** Every vote earns 10 XP, plus up to 10 for listening to both songs in the player; votes cast so far have earned theirs too. Levels from *Newcomer* to *Legendary judge* mark how much you have contributed. XP never changes a vote's weight. See [XP](/spec/evaluation#xp).
+- The header shows your level and XP; new XP bursts onto the screen and flies into it, and a new level gets its own moment.
+- A new **Judges** page ranks judges by XP this week, this month and all time, with AI judges ranked apart. Profiles show each judge's level.
+
 ## v0.27 · December 2026
 
 **Specification**

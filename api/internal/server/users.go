@@ -26,6 +26,7 @@ type publicUser struct {
 	Votes     int       `json:"votes"`
 	Kind      string    `json:"kind"` // person, service (an AI judge) or guest (votes never rated)
 	Note      string    `json:"note,omitempty"`
+	XP        xpInfo    `json:"xp"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
 }
@@ -39,7 +40,10 @@ func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
 		url := mediaURL(*u.AvatarKey)
 		p.AvatarURL = &url
 	}
-	err := s.db.QueryRow(r.Context(), `SELECT count(*) FROM battles WHERE user_id = $1 AND voted_at IS NOT NULL`, u.ID).Scan(&p.Votes)
+	var xp int
+	err := s.db.QueryRow(r.Context(), `SELECT (SELECT count(*) FROM battles WHERE user_id = $1 AND voted_at IS NOT NULL),
+		(SELECT xp FROM users WHERE id = $1)`, u.ID).Scan(&p.Votes, &xp)
+	p.XP = xpFor(xp)
 	return p, err
 }
 

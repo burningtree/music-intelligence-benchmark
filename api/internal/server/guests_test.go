@@ -12,6 +12,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -113,6 +114,15 @@ func TestGuestFlow(t *testing.T) {
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "a", "listenA": need, "listenB": need}, &rev); code != 200 {
 		t.Fatalf("guest vote: %d", code)
 	}
+	// XP: 10 for the vote, plus the listening bonus: the test songs are 20 s, so
+	// each counts up to 20 s heard, and the less-heard one sets the share.
+	wantXP := 10 + int(10*min(1, need/20)+1e-9)
+	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.XP.Total != wantXP || me.XP.Level != 1 || me.XP.Next == nil {
+		t.Fatalf("guest xp: want %d, got %+v", wantXP, me.XP)
+	}
+	if again, _ := srv.awardBattleXP(ctx, bt.ID); again != 0 {
+		t.Fatal("xp must be awarded once per battle")
+	}
 	var jobs int
 	_ = srv.db.QueryRow(ctx, `SELECT count(*) FROM jobs WHERE payload->>'experiment' = $1`, exp).Scan(&jobs)
 	if jobs != 0 {
@@ -157,8 +167,15 @@ func TestGuestFlow(t *testing.T) {
 	if code := c.do("POST", "/api/auth/register/finish", key.attestation(reg.Challenge), nil); code != 201 {
 		t.Fatalf("register finish: %d", code)
 	}
-	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Username != registered || me.Kind != "person" || me.Votes != 1 {
+	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Username != registered || me.Kind != "person" || me.Votes != 1 || me.XP.Total != wantXP {
 		t.Fatalf("me after registering: %d %+v", code, me)
+	}
+	// The Judges board lists people, never guests.
+	var board struct {
+		People []judgeRow `json:"people"`
+	}
+	if code := c.do("GET", "/api/judges?period=week", nil, &board); code != 200 || !slices.ContainsFunc(board.People, func(j judgeRow) bool { return j.Username == registered && j.XP == wantXP && j.Battles == 1 }) {
+		t.Fatalf("judges board: %d %+v", code, board.People)
 	}
 	_ = srv.db.QueryRow(ctx, `SELECT count(*) FROM jobs WHERE payload->>'experiment' = $1 AND status = 'queued'`, exp).Scan(&jobs)
 	if jobs != 1 {

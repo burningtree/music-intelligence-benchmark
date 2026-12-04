@@ -6,6 +6,7 @@
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import XpMeter from '#lib/components/XpMeter.svelte';
 	import BattleIcon from '~icons/mib/swords';
 
 	let { data, children } = $props();
@@ -58,6 +59,7 @@
 				<BattleIcon aria-hidden="true" />Battle
 			</a>
 			<a href="/leaderboards" class:on={current('/leaderboards')}>Leaderboards</a>
+			<a href="/judges" class:on={current('/judges')}>Judges</a>
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
 		</nav>
 		<div class="right">
@@ -69,6 +71,7 @@
 			</a>
 			<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
 			{#if data.me && signedIn}
+				<XpMeter xp={data.me.xp} who={data.me.username} />
 				<div class="menu">
 					<button class="me" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen} aria-haspopup="menu">
 						<Avatar username={data.me.username} url={data.me.avatarUrl} size={30} />

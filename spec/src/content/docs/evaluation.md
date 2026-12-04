@@ -132,6 +132,16 @@ A guest who registers keeps the same account, with a username and a passkey adde
 
 Every judge, guest or registered, sees which systems they have preferred so far: per benchmark, the share of each system's battles they gave it (a tie counts half; *both are bad* counts as a loss for both). It is shown after each vote, on the judge's *Battles* page and on their public profile. It describes one person's taste, has no uncertainty attached and is not a rating; it only adds up votes that are already finished, and never says which battle had which system.
 
+### XP
+
+Judging earns **XP**, a record of how much a judge has contributed. It rewards taking part and listening, never the choice itself:
+
+- **10 XP** for every valid vote, by anyone (people, guests and AI judges).
+- **Up to 10 XP more** for listening in the web player. Each song counts up to the first 60 seconds (or its whole length, if shorter) of distinct listening: replays and skipping ahead add nothing. The song heard less sets the bonus. Votes cast without the player (AI judges, chat apps) have no measured listening and earn the base only.
+- Skipped and put-back battles earn nothing, and nothing rewards agreeing with other judges or with the eventual leaderboard.
+
+**XP never changes a vote's weight.** Levels (*Newcomer* at 0 XP up to *Legendary judge* at 30,000) describe contribution, not expertise. XP is kept as an append-only ledger with a rule version on every entry, so rules can change and rewards can be audited or reversed. The *Judges* page ranks people by XP earned this week, this month or in total; AI judges are ranked apart, and guests are not listed.
+
 ### Publication gates
 
 A ranking is published only when:

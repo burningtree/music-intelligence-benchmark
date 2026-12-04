@@ -4,6 +4,8 @@
 	let { data } = $props();
 	const u = $derived(data.user);
 	const mine = $derived(data.me?.username === u.username);
+	const xp = $derived(u.xp);
+	const share = $derived(xp.next === null ? 1 : (xp.total - xp.from) / (xp.next - xp.from));
 </script>
 
 <svelte:head><title>@{u.username} · MIB</title></svelte:head>
@@ -17,6 +19,12 @@
 			<p class="mono muted">
 				Joined {new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · {u.votes} vote{u.votes === 1 ? '' : 's'}
 			</p>
+			<a class="level" href="/judges" title="How XP works">
+				<span class="lv mono">{xp.level}</span>
+				<span><strong>{xp.title}</strong> <span class="mono muted">{xp.total.toLocaleString('en')} XP</span></span>
+				<span class="bar" aria-hidden="true"><span style:width="{Math.round(share * 100)}%"></span></span>
+				{#if xp.next !== null}<span class="mono muted small">{(xp.next - xp.total).toLocaleString('en')} to level {xp.level + 1}</span>{/if}
+			</a>
 		</div>
 	</div>
 	{#if u.kind === 'service'}
@@ -57,6 +65,39 @@
 	.page {
 		padding-top: 48px;
 		max-width: 820px;
+	}
+	.level {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px 12px;
+		margin-top: 10px;
+		text-decoration: none;
+		color: inherit;
+	}
+	.level .lv {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		border: 2px solid var(--signal);
+		color: var(--signal);
+		font-weight: 700;
+		font-size: 0.85rem;
+	}
+	.level .bar {
+		width: 140px;
+		height: 6px;
+		border-radius: 3px;
+		background: color-mix(in srgb, var(--ink) 12%, transparent);
+		overflow: hidden;
+	}
+	.level .bar span {
+		display: block;
+		height: 100%;
+		background: var(--signal);
+		border-radius: 3px;
 	}
 	.head {
 		display: flex;

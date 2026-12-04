@@ -43,4 +43,4 @@ order: 50
 
 **Sentinel prompt**: A fixed prompt run on a schedule to detect silent model updates.
 
-**XP**: Experience points earned by contributors. A record of participation that never affects vote weight.
+**XP**: Experience points earned by judging: 10 per vote plus up to 10 for listening. A record of contribution that never affects vote weight. See [XP](/spec/evaluation#xp).

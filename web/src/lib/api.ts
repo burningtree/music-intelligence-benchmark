@@ -152,6 +152,35 @@ export interface Me {
 	note?: string;
 	/** Present and true only for editors allowed to open /admin. */
 	admin?: boolean;
+	/** Experience from judging; never changes a vote's weight. */
+	xp: XpInfo;
+}
+
+/** XP total and level; `from` is where the level starts, `next` where the next begins (null at the top). */
+export interface XpInfo {
+	total: number;
+	level: number;
+	title: string;
+	from: number;
+	next: number | null;
+}
+
+/** One row of the Judges board: XP and battles in the period, level from all-time XP. */
+export interface JudgeRow {
+	rank: number;
+	username: string;
+	avatarUrl: string | null;
+	note?: string;
+	xp: number;
+	battles: number;
+	level: XpInfo;
+}
+
+export interface JudgesBoard {
+	period: 'week' | 'month' | 'all';
+	people: JudgeRow[];
+	ai: JudgeRow[];
+	levels: { level: number; title: string; xp: number }[];
 }
 
 /** What a service reports it actually used for one take (it may rewrite the request). */

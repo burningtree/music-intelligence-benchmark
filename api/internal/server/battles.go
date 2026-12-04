@@ -482,6 +482,11 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusConflict, "already_voted", "You already voted in this battle.")
 		return
 	}
+	// XP for judging (xp.go); a failure here never loses the vote, and the
+	// award is idempotent, so it can be granted again later.
+	if _, err := s.awardBattleXP(ctx, r.PathValue("id")); err != nil {
+		s.log.Error("award xp", "battle", r.PathValue("id"), "err", err)
+	}
 	// Queue a ratings refresh (one queued job per experiment is enough). Guests'
 	// votes are never rated, so theirs change nothing.
 	if u.Kind != "guest" {
