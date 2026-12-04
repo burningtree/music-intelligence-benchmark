@@ -7,7 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
-## v0.35 · December 2026
+## v0.36 · 4 December 2026
+
+**Specification**
+- Every changelog entry shows its full release date, taken from the commit that shipped it.
+
+## v0.35 · 4 December 2026
 
 **Specification**
 - New [Vision & growth](/spec/vision): four pillars (Catalog, Benchmarks, Community, Lab), who MIB serves, personal vs benchmark rankings, three growth loops, channels, and measures of success based on evidence rather than traffic.
@@ -21,13 +26,13 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Platform**
 - Community rules version 2: judges also agree that their counted votes are published as open data, without their name. Everyone who agreed to version 1 is asked again before their next battle, with a short note on what changed.
 
-## v0.34 · December 2026
+## v0.34 · 4 December 2026
 
 **Platform**
 - Logos: every maker's mark now appears wherever its models are named: leaderboards, the progress chart, the Catalog, model and vendor pages, battle results, your battles and your favourite models. A model or system can have a logo of its own; makers without one show their initial.
 - The Catalog table sorts by any column (name, kind, weights, date, rating) and shows each model's rating and rank, in the chosen benchmark or its best one. Descriptions and website links moved to the model pages.
 
-## v0.33 · December 2026
+## v0.33 · 4 December 2026
 
 **Platform**
 - The Catalog is a table now: name, maker and a short description, what it does, kind, weights and date, with links to its rankings and website.
@@ -36,7 +41,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - Models belong to model families (Suno v6 for v6, v6 mini and v6 wild; YuE2; ACE Music…). The catalog filters by family, and a model's page names its family and the other members.
 - The user menu closes when you click outside it or press Escape.
 
-## v0.32 · December 2026
+## v0.32 · 4 December 2026
 
 **Specification**
 - New [Community rules](/spec/community#community-rules): five short rules every judge agrees to before their first battle.
@@ -49,7 +54,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - The link to this specification moved from the header to the footer.
 - The GitHub icon left the header; the homepage now has a *Star* button with the repository's star count.
 
-## v0.31 · December 2026
+## v0.31 · 4 December 2026
 
 **Specification**
 - [Judge profiles](/spec/evaluation#judge-profiles): answers stay private by default, and each judge can now choose to show them on their public profile. Research still uses them only in aggregate.
@@ -57,14 +62,14 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Platform**
 - A *Show my answers on my profile* switch in the judge-profile dialog and in Settings; profiles show the answers of judges who turn it on.
 
-## v0.30 · December 2026
+## v0.30 · 4 December 2026
 
 **Platform**
 - A new **Catalog** page: models, apps, plugins and libraries across music and audio AI, chosen by what they do (the benchmark's ten families, from music generation to source separation and real-time collaboration) and filtered by kind, status and weights. Entries MIB has benchmarked link to their results.
 - The catalog starts with 30 entries, among them Demucs, Basic Pitch, Essentia, Moises, LALAL.AI, Synthesizer V, AIVA, Ozone, LANDR, Stable Audio Open and Magenta RealTime.
 - Model pages show what an entry does, its kind and status, and say when MIB has not benchmarked it yet.
 
-## v0.29 · December 2026
+## v0.29 · 4 December 2026
 
 **Specification**
 - New [Judge profiles](/spec/evaluation#judge-profiles): four optional, private questions about a judge's musical background, versioned and kept over time, so results can later be compared across kinds of listeners.
@@ -77,14 +82,14 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - After a vote, *Models you like the most so far* marks the two systems of that battle, with the result and how many places each moved.
 - The dark mode switch is in the account menu when you are signed in.
 
-## v0.28 · December 2026
+## v0.28 · 4 December 2026
 
 **Platform**
 - **XP for judging.** Every vote earns 10 XP, plus up to 10 for listening to both songs in the player; votes cast so far have earned theirs too. Levels from *Newcomer* to *Legendary judge* mark how much you have contributed. XP never changes a vote's weight. See [XP](/spec/evaluation#xp).
 - The header shows your level and XP; new XP bursts onto the screen and flies into it, and a new level gets its own moment.
 - A new **Judges** page ranks judges by XP this week, this month and all time, with AI judges ranked apart. Profiles show each judge's level.
 
-## v0.27 · December 2026
+## v0.27 · 4 December 2026
 
 **Specification**
 - Everyone who votes in battles is now called a **judge**: people, guests and AI judges. Automated evaluators that score outputs are now *automated judges*. "Listener" stays for the listening-test methodology (listener cohorts, trained listeners). See the [glossary](/spec/glossary).
@@ -92,40 +97,40 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Platform**
 - The site says *judge* instead of *listener*: "Start judging" on the home page, *Judge* and *Guest judge* on profiles.
 
-## v0.26 · December 2026
+## v0.26 · 4 December 2026
 
 **Platform**
 - Over MCP, a song now comes as a link to the original file; the file itself is attached only when the app asks for it. Attaching it every time overflowed ChatGPT conversations, which cannot play it.
 
-## v0.25 · December 2026
+## v0.25 · 4 December 2026
 
 **Platform**
 - Over MCP, each song now also comes with a link to the same original file, for chat apps that pass on links but not audio.
 
-## v0.24 · December 2026
+## v0.24 · 4 December 2026
 
 **Platform**
 - Chat apps such as ChatGPT connect to the MCP server with OAuth: you approve the app on the site and choose the account it votes as. Everyone can choose their own account; editors can also choose an AI judge. Votes a person's app casts are theirs, marked as cast through an app. Connected apps are listed in Settings, where you can disconnect them.
 
-## v0.23 · December 2026
+## v0.23 · 4 December 2026
 
 **Platform**
 - AI judges can connect to the benchmark as an MCP server, for example from ChatGPT's developer mode. They are dealt the same blind battles, get each song as the original file people hear, and vote with a written reason under the same rules. See [AI judges](/spec/evaluation#ai-judges).
 - Generated WAV files are kept as FLAC: the same samples, checked to decode identically, with the WAV's original metadata recorded beside them. Compressed files such as MP3 are never converted. What listeners hear is unchanged.
 
-## v0.22 · December 2026
+## v0.22 · 4 December 2026
 
 **Platform**
 - The favourite-models rankings (after a vote, on *Battles* and on profiles) show each system's battles as one bar split into won, tied and lost, with the exact counts on hover. Systems with fewer than five battles are faded, since their share says little yet.
 
-## v0.21 · December 2026
+## v0.21 · 4 December 2026
 
 **Platform**
 - Battles without an account: anyone can try them as a guest. Guests vote under the same rules and see their history and favourite systems, but their votes never count in the leaderboards, and a banner on every page says so. Registering keeps the guest's history and makes its votes count; a guest can also remove its account. See [Guests](/spec/evaluation#guests).
 - A new *Battles* page lists your votes with both systems named.
 - After each vote, and on every listener's profile, a personal ranking shows the systems you have preferred so far in each benchmark. See [Your own rankings](/spec/evaluation#your-own-rankings).
 
-## v0.20 · December 2026
+## v0.20 · 4 December 2026
 
 **Platform**
 - Leaderboards are recomputed by the API itself shortly after each vote; the separate rating worker is gone. The method is unchanged.
@@ -134,24 +139,24 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - The home page of the benchmark site no longer lists the live experiments under the hero; *Start listening* goes straight to a battle.
 - Leaderboards say how long ago they were updated ("5 min ago"); hovering shows the exact date and time.
 
-## v0.19 · December 2026
+## v0.19 · 4 December 2026
 
 **Platform**
 - The account menu in the header has a *Sign out* link.
 
-## v0.18 · December 2026
+## v0.18 · 4 December 2026
 
 **Platform**
 - The benchmark site and its API run on a server at [musicintelligence.xyz](https://musicintelligence.xyz), from the latest development version. Songs are still generated on our own machines and published to it.
 - Editors can send a listener a one-time sign-in link to add a passkey, for example after the move to the new domain.
 
-## v0.17 · December 2026
+## v0.17 · 4 December 2026
 
 **Platform**
 - The specification moved to [spec.musicintelligence.xyz](https://spec.musicintelligence.xyz). Old links to burningtree.github.io are redirected.
 - The header of the specification and of the benchmark site links to the [source code on GitHub](https://github.com/burningtree/music-intelligence-benchmark).
 
-## v0.16 · December 2026
+## v0.16 · 4 December 2026
 
 **Method**
 - [Vote semantics](/spec/evaluation#vote-semantics): a listener can mark one version of a battle **unlistenable** (noise, broken audio, singing that cannot be made out) after playing it for a few seconds. The other version wins without the usual listening time; marking both counts as *both bad*. Editors see how often each output was marked.
@@ -162,7 +167,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - Admin: a Users page lists people and AI judges; editors create AI-judge accounts and their API keys there (a key is shown once). Each battle has an editor page with everything about it, in place of the expanding rows of the battle log.
 - An agent skill, `battle` (in `agents/skills/battle`), lets Codex, Claude Code and other agents judge battles: "@battle 10x".
 
-## v0.15 · December 2026
+## v0.15 · 4 December 2026
 
 **Platform**
 - Every model records its release date. The music generation benchmark page plots each rated system's rating against its model's release date, with the best rating open and closed models had reached by then, so progress over time is visible.
@@ -170,7 +175,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - Leaderboards have their own page; the benchmarks are on the home page. The specification link sits at the right of the header.
 - The brief explorer lists every take generated for a brief, each with its own page: player, waveform and the full generation record.
 
-## v0.14 · December 2026
+## v0.14 · 3 December 2026
 
 **Method**
 - [Music generation](/spec/music-generation#task-tracks): the track follows from what is supplied from outside, not from how a system works inside. A model that plans its own melody and chords is still generating; a supplied score, melody or recording makes it score-to-music or reference-conditioned. Text-to-song now means the system writes the lyrics too.
@@ -181,12 +186,12 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Repository**
 - The `mib` command line moved from Python (`workers/`) to Bun (`cli/`).
 
-## v0.13 · December 2026
+## v0.13 · 3 December 2026
 
 **Repository**
 - The specification now lives in `spec/` inside a monorepo. The same repository holds the first working version of the benchmark platform: the web app (`web/`), the API (`api/`), workers (`workers/`) and the benchmark declared in YAML (`benchmark/`). The published address of this site has not changed.
 
-## v0.12 · December 2026
+## v0.12 · 2 December 2026
 
 **Families**
 - [Symbolic composition](/spec/composition) is now its own family, **F2**, separate from [music generation](/spec/music-generation) (F1). Notation is judged as notation and as audio from one fixed renderer, and it launches in Phase 2. The suite now has ten families; the families after F1 moved up one code (voice is F3, real-time is F10).
@@ -198,7 +203,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Openness**
 - The open-weight stance is stated more briefly: a short [open weights](/spec/governance#open-weights) section, a one-line principle and no callout on the home page.
 
-## v0.11 · December 2026
+## v0.11 · 2 December 2026
 
 **Structure**
 - Shared methodology condensed from seven pages to three: [Evaluation method](/spec/evaluation) (evidence, experiment protocol, statistics), [Systems & access](/spec/systems-and-access) (registry, access policy, efficiency and accessibility) and [Integrity & AI judges](/spec/integrity). Old addresses redirect to the new sections.
@@ -217,7 +222,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - Added this changelog, a site footer and a "Suggest a change" link on every page.
 - Fixed spacing at the end of pages, sidebar highlight padding, table row hover and hover states on interactive prototypes.
 
-## v0.10 · December 2026
+## v0.10 · 2 December 2026
 
 **Rewrite**
 - The specification was rewritten from a single HTML document into this documentation site, with every chapter in Markdown.
@@ -232,6 +237,6 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Families**
 - Every family chapter opens with a *Why this family* section, and the suite overview explains [how the families were chosen](/spec/suite#how-the-families-were-chosen).
 
-## v0.9 · 2026
+## v0.9 · Before 2 December 2026
 
 - First complete draft, written as a single HTML document.
