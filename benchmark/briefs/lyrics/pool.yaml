@@ -4,12 +4,22 @@ title: Lyrics briefs
 description: >-
   Written by the MIB editors for lyrics-to-song: a style prompt and original
   lyrics, so every system sings the same words and differs only in the music it
-  makes for them. Ten basic songs in mainstream genres (pop, folk, rock, neo-soul,
-  hip-hop, Mandopop, city pop, K-pop, reggaeton, country) and five languages
-  (English, Mandarin, Japanese, Korean, Spanish), at a baseline or intermediate
-  level. Lyrics use plain section tags ([verse], [pre-chorus], [chorus], [bridge],
-  [outro]) that YuE2, Suno and ACE-Step all read, and keep songs to about three
-  minutes. The prompts are phrased in ten different ways (see prompt_style), so no
-  prompting convention is favoured. Brief files are immutable once released; fix
-  a brief by adding a new one.
+  makes for them. Lyrics use plain section tags ([verse], [pre-chorus], [chorus],
+  [bridge], [outro]) and keep songs to about three minutes. Prompts are phrased
+  in different ways (see prompt_style), so no prompting convention is favoured;
+  every requirement a brief makes (meter, tempo, voices, form) is stated in its
+  prompt, since systems and listeners see only the prompt and the lyrics.
+  Releases: v1 holds ten basic songs in mainstream genres (pop, folk, rock,
+  neo-soul, hip-hop, Mandopop, city pop, K-pop, reggaeton, country) and five
+  languages (English, Mandarin, Japanese, Korean, Spanish), at a baseline or
+  intermediate level. v2 holds those ten plus fifteen harder ones, mostly
+  advanced: odd and non-Western meters and modes (7/8, 9/8 aksak, 3/4, dadra
+  taal, maqam Bayati), a cappella
+  SATB, a musical-theatre duet with assigned voices, spoken chant, screamed and
+  clean metalcore vocals, a through-composed art song and a twelve-bar blues,
+  in English and seven more languages (French, Brazilian Portuguese, Arabic,
+  Hindi, Czech, German, Turkish). Each release is a full snapshot of the pool,
+  so an experiment on v2 mixes basic and advanced briefs: report its results by
+  difficulty as well as overall. Brief files are immutable once released; fix a
+  brief by adding a new one.
 owner: mib-editors

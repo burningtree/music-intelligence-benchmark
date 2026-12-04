@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.22 · December 2026
+
+**Platform**
+- The favourite-models rankings (after a vote, on *Battles* and on profiles) show each system's battles as one bar split into won, tied and lost, with the exact counts on hover. Systems with fewer than five battles are faded, since their share says little yet.
+
 ## v0.21 · December 2026
 
 **Platform**
