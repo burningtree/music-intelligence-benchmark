@@ -149,12 +149,18 @@ func TestMCPJudge(t *testing.T) {
 	// listen: the original file, byte for byte, as audio content.
 	heard := map[string]bool{}
 	for _, side := range []string{"a", "b"} {
+		// By default only a link: a client that cannot play audio must not get megabytes of base64.
 		res, isErr := call("listen", map[string]any{"battle_id": id, "side": side})
 		content, _ := res["content"].([]any)
-		if isErr || len(content) != 3 || !strings.HasPrefix(fmt.Sprint(res["structuredContent"].(map[string]any)["audio_url"]), testOrigin+"/api/media/") {
+		if isErr || len(content) != 2 || !strings.HasPrefix(fmt.Sprint(res["structuredContent"].(map[string]any)["audio_url"]), testOrigin+"/api/media/") {
 			t.Fatalf("listen %s: %v", side, res)
 		}
-		audio, _ := content[1].(map[string]any)
+		res, isErr = call("listen", map[string]any{"battle_id": id, "side": side, "inline_audio": true})
+		content, _ = res["content"].([]any)
+		if isErr || len(content) != 3 {
+			t.Fatalf("listen %s inline: %v", side, res)
+		}
+		audio, _ := content[2].(map[string]any)
 		data, _ := base64.StdEncoding.DecodeString(fmt.Sprint(audio["data"]))
 		if audio["type"] != "audio" || audio["mimeType"] != "audio/mp4" {
 			t.Fatalf("listen %s: %v", side, audio["type"])

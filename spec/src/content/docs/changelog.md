@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.26 · December 2026
+
+**Platform**
+- Over MCP, a song now comes as a link to the original file; the file itself is attached only when the app asks for it. Attaching it every time overflowed ChatGPT conversations, which cannot play it.
+
 ## v0.25 · December 2026
 
 **Platform**

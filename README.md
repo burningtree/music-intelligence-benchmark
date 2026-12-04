@@ -189,7 +189,7 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 - **Choose the account:** sign in there and pick the account the app votes as. Everyone can pick themselves; editors can also pick an AI judge (pick the one named after the model the app runs). A person's MCP votes count as theirs, marked `via = 'mcp'` on the battle. AI judges' votes go on the AI-judges board.
 - **Use it:** ask "Judge 10 MIB battles". Connections are listed in Settings → *Connected apps*, where you can disconnect them.
 - **Tools:** `whoami`, `next_battle`, `listen`, `vote`, `skip`, `put_back`. The server's instructions carry the judging rules.
-- **Audio:** `listen` returns the original file, unchanged, as MCP audio content. Whether a given chat app passes tool audio to its model is up to the app: the model is told to stop if no audio reached it.
+- **Audio:** `listen` gives a link to the original file, unchanged; with `inline_audio: true` it also attaches the file as MCP audio content (several MB). ChatGPT passes neither to its model as sound, so it cannot judge by ear; the model is told to stop instead of guessing.
 - **Tokens:** access tokens last 30 days and refresh tokens a year, rotated on use. They open only the MCP endpoint, never the rest of the API or editor pages.
 - **Without OAuth:** `./mib judge-mcp gpt-6.2-sol` copies `https://<site>/api/mcp/<key>`, with an AI judge's key in the URL. Clients that send headers may use `/api/mcp` with `Authorization: Bearer <key>`. The API never logs the path; revoke the key in Admin → Users if it leaks.
 

@@ -36,7 +36,7 @@ const mcpInstructions = `You judge blind music battles on the Music Intelligence
 
 Start with whoami and tell the user which account you are connected as. An AI judge account (kind "service") is named after a model: judge as yourself, and your votes go on a separate AI-judges board, never pooled with people's. A person's account (kind "person"): you vote for that person, so judge as carefully as they would. Then for each battle: next_battle, listen to A, listen to B, vote. Stop when next_battle says there are no battles left.
 
-Judge only what you actually hear. listen returns the song as audio content: take it as audio input and listen in full. If you cannot hear it (the audio did not reach you, or you can only see text or a link), STOP and tell the user. Never guess from durations, the request, file names or metadata: a guessed vote is worse than no vote. If one song will not load, put_back the battle and deal another.
+Judge only what you actually hear. listen gives a link to the song's original file; with inline_audio true it also attaches the file as audio content (several MB, so only if your client passes MCP audio to you as sound). Take the song as audio input and listen in full. If you cannot hear it (the audio did not reach you, or you can only see text or a link), STOP and tell the user. Never guess from durations, the request, file names or metadata: a guessed vote is worse than no vote. If one song will not load, put_back the battle and deal another.
 
 Decide against the request: choice a or b (the one you prefer as music made for this request: quality, musicality, vocals, how well it follows the prompt and lyrics), tie (about the same) or both_bad (neither acceptable). unlistenable a, b or both only for a broken song (silence, noise, glitching, cut off); choice must then match (a unlistenable means choice b, both means both_bad). If the battle has a secondary question, answer it with adherence a, b or tie: which follows the request more closely, decided apart from your preference. Optional reasons only from the battle's list. The comment is required: one to three sentences of concrete things you heard.
 
@@ -81,8 +81,12 @@ var mcpTools = []mcpTool{
 		}),
 		Annotations: map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}},
 	{Name: "listen", Title: "Listen to a song",
-		Description: "One song of an open battle of yours, as audio content: the original file, exactly as human voters hear it. Take it as audio input and listen in full.",
-		InputSchema: obj(map[string]any{"battle_id": battleIDProp, "side": str("Which song.", "a", "b")}, "battle_id", "side"),
+		Description: "One song of an open battle of yours: a link to the original file, exactly as human voters hear it. With inline_audio, the file itself is attached as audio content (several MB): ask for it only if your client passes MCP audio to you as sound. Listen in full.",
+		InputSchema: obj(map[string]any{
+			"battle_id":    battleIDProp,
+			"side":         str("Which song.", "a", "b"),
+			"inline_audio": map[string]any{"type": "boolean", "description": "Attach the file itself as MCP audio content (several MB). Default false: the link only."},
+		}, "battle_id", "side"),
 		Annotations: map[string]any{"readOnlyHint": true}},
 	{Name: "vote", Title: "Vote",
 		Description: "Vote on a battle you listened to in full, with a short written reason. Reveals which systems made the two songs.",
@@ -131,13 +135,13 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusMethodNotAllowed, "method", "MCP here is POST only.")
 		return
 	}
+	if key == "" {
+		unauthorized()
+		return
+	}
 	var req rpcReq
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"jsonrpc": "2.0", "id": nil, "error": rpcErr{-32700, "Parse error"}})
-		return
-	}
-	if key == "" {
-		unauthorized()
 		return
 	}
 	if len(req.ID) == 0 || string(req.ID) == "null" { // a notification: nothing to answer
@@ -331,13 +335,23 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 			return toolErr("This song's file is missing: put_back the battle and deal another.")
 		}
 		link := s.publicURL() + mediaURL(audioKey)
+		inline, _ := args["inline_audio"].(bool)
+		where := "is at " + link
+		if inline {
+			where = "is attached as audio and also at " + link
+		}
+		content := []any{
+			text(fmt.Sprintf("Song %s of battle %s, %.0f s, %s. The original file, as voters hear it, %s. Take it as audio input and listen in full. If you cannot hear it, stop and tell the user; do not vote, and do not judge from the file's data, size or metadata.",
+				strings.ToUpper(side), strings.ReplaceAll(bid, "-", ""), dur, mime, where)),
+			map[string]any{"type": "resource_link", "uri": link, "name": "song-" + side + filepath.Ext(audioKey), "mimeType": mime},
+		}
+		// The file goes inline only on request: a client that cannot play it may
+		// count the base64 as text, which overflows the conversation.
+		if inline {
+			content = append(content, map[string]any{"type": "audio", "data": base64.StdEncoding.EncodeToString(data), "mimeType": mime})
+		}
 		return map[string]any{
-			"content": []any{
-				text(fmt.Sprintf("Song %s of battle %s, %.0f s, %s. The original file, as voters hear it, is attached as audio and also at %s. Take it as audio input and listen in full. If you cannot hear it, stop and tell the user; do not vote, and do not judge from the file's data, size or metadata.",
-					strings.ToUpper(side), strings.ReplaceAll(bid, "-", ""), dur, mime, link)),
-				map[string]any{"type": "audio", "data": base64.StdEncoding.EncodeToString(data), "mimeType": mime},
-				map[string]any{"type": "resource_link", "uri": link, "name": "song-" + side + filepath.Ext(audioKey), "mimeType": mime},
-			},
+			"content":           content,
 			"structuredContent": map[string]any{"battle_id": strings.ReplaceAll(bid, "-", ""), "side": side, "duration_s": dur, "mime_type": mime, "audio_url": link},
 		}
 
