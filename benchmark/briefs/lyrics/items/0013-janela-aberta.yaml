@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0013
+title: Janela aberta
+prompt: >-
+  It should feel like a quiet afternoon on a balcony in Brazil. A softly sung Brazilian Portuguese
+  vocal, nylon-string guitar with a syncopated bossa nova pattern, understated bass and light
+  percussion. Keep the sound small and relaxed.
+prompt_style: narrative
+lyrics: |
+  [verse]
+  A janela fica aberta
+  O café já esfriou
+  Uma folha cai na mesa
+  E ninguém me perguntou
+
+  [chorus]
+  Deixa o dia passar
+  Deixa a brisa entrar
+  Não preciso de relógio
+  Pra saber a hora de ficar
+
+  [verse]
+  Lá na rua um vendedor
+  Canta o preço do limão
+  Uma sombra muda de lugar
+  No desenho do meu chão
+
+  [chorus]
+  Deixa o dia passar
+  Deixa a brisa entrar
+  Não preciso de relógio
+  Pra saber a hora de ficar
+
+  [bridge]
+  Se a chuva chegar
+  Eu fico aqui
+  O mundo pode esperar
+  Um pouco por mim
+
+  [chorus]
+  Deixa o dia passar
+  Deixa a brisa entrar
+  Não preciso de relógio
+  Pra saber a hora de ficar
+vocals: required
+language: pt
+genres:
+- bossa-nova
+difficulty: baseline
+focus:
+- Brazilian Portuguese diction
+- syncopated guitar
+- restrained dynamics
+license: CC-BY-4.0
+author: mib-editors

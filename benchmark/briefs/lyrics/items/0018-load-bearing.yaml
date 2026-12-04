@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0018
+title: Load Bearing
+prompt: >-
+  Modern metalcore. Harsh screamed verses over tightly syncopated heavy guitar riffs and double-kick
+  drums, followed by clean melodic choruses. Keep the words discernible in both vocal modes.
+  Use a half-time breakdown for the bridge, then return to the clean chorus.
+prompt_style: structural
+lyrics: |
+  [verse]
+  Count every fracture under the paint
+  Measure the weight that the columns take
+  We built a shelter on borrowed ground
+  Now every footstep shakes the sound
+
+  [chorus]
+  I will not carry it all alone
+  There is a limit to skin and bone
+  If all these walls come down tonight
+  We'll build with room for air and light
+
+  [verse]
+  Mark every crack with a piece of chalk
+  Nobody listens when buildings talk
+  The ceiling bends and the cables strain
+  We call it weather and work again
+
+  [chorus]
+  I will not carry it all alone
+  There is a limit to skin and bone
+  If all these walls come down tonight
+  We'll build with room for air and light
+
+  [bridge]
+  Let it crack
+  Set it down
+  Let it crack
+  Set it down
+
+  [chorus]
+  I will not carry it all alone
+  There is a limit to skin and bone
+  If all these walls come down tonight
+  We'll build with room for air and light
+vocals: required
+language: en
+genres:
+- metalcore
+constraints:
+  vocal_style: screamed verses and bridge, clean melodic choruses
+  structure: half-time bridge breakdown
+difficulty: advanced
+focus:
+- harsh versus clean vocal technique
+- half-time breakdown
+- lyric fidelity under dense instrumentation
+license: CC-BY-4.0
+author: mib-editors

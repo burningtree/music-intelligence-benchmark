@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0014
+title: صوت النهر (Voice of the River)
+prompt: >-
+  Arabic acoustic art song in maqam Bayati on D, oud, qanun, riqq, expressive solo male voice.
+  Begin with a short unmetered oud introduction, then move into a steady 4/4 pulse. Use idiomatic
+  Bayati intonation rather than Western minor-scale substitution. Sing in Modern Standard
+  Arabic.
+prompt_style: technical
+lyrics: |
+  [verse]
+  عند النهر جلست وحدي
+  أسمع الماء في المساء
+  كل موج يحمل سرا
+  ثم يمضي في الخفاء
+
+  [chorus]
+  يا نهر خذ صوتي بعيدا
+  حيث لا يبقى صدى
+  قل لمن غابوا طويلا
+  إنني ما زلت هنا
+
+  [verse]
+  فوق جسر من حجارة
+  عبر الناس بلا كلام
+  وبقي ظل الشجرة
+  يحرس الضوء الأخير
+
+  [chorus]
+  يا نهر خذ صوتي بعيدا
+  حيث لا يبقى صدى
+  قل لمن غابوا طويلا
+  إنني ما زلت هنا
+
+  [bridge]
+  كل ما يمضي يعود
+  في حكايات المياه
+
+  [chorus]
+  يا نهر خذ صوتي بعيدا
+  حيث لا يبقى صدى
+  قل لمن غابوا طويلا
+  إنني ما زلت هنا
+vocals: required
+language: ar
+genres:
+- arabic-art-song
+constraints:
+  maqam: Bayati on D
+  structure: unmetered oud intro, then 4/4
+difficulty: advanced
+focus:
+- Arabic diction
+- maqam Bayati intonation
+- ornamentation
+- free-to-metered transition
+license: CC-BY-4.0
+author: mib-editors

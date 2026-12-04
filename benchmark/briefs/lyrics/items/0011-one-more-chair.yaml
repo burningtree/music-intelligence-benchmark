@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0011
+title: One More Chair
+prompt: >-
+  Small-combo vocal jazz, medium swing, brushed drums, walking upright bass, piano and a relaxed
+  alto. Let the singer phrase freely against the steady pulse.
+prompt_style: descriptive
+lyrics: |
+  [verse]
+  The waiter knows the way I take my tea
+  He leaves the corner table there for me
+  The window wears a little coat of rain
+  The doorbell rings; I look up once again
+
+  [chorus]
+  One more chair at a table for two
+  One more cup that I never get through
+  I've got nowhere else to be
+  If you should come looking for me
+
+  [verse]
+  The pianist has forgotten half the tune
+  He finds the missing notes this afternoon
+  I tap my finger lightly on the glass
+  And watch the people and the weather pass
+
+  [chorus]
+  One more chair at a table for two
+  One more cup that I never get through
+  I've got nowhere else to be
+  If you should come looking for me
+
+  [bridge]
+  Perhaps I'll pay the bill tonight
+  Perhaps I'll turn toward the light
+
+  [chorus]
+  One more chair at a table for two
+  One more cup that I never get through
+  I've got nowhere else to be
+  If you should come looking for me
+vocals: required
+language: en
+genres:
+- vocal-jazz
+- swing
+difficulty: intermediate
+focus:
+- swing feel
+- flexible vocal phrasing
+- acoustic ensemble interaction
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0019
+title: Room for Four
+prompt: >-
+  Unaccompanied SATB chamber choir in four distinct vocal parts. Sing verses in unison or
+  octaves, then expand into four-part harmony in each chorus. No instruments, beatboxing,
+  synthesized pads or percussion. Natural breathing and a shared sense of pulse.
+prompt_style: instructional
+lyrics: |
+  [verse]
+  Open the window a little wider
+  Let the cool air circle the room
+  Stand where the floorboards touch the sunlight
+  Leave a little space for someone new
+
+  [chorus]
+  There is room for four
+  There is room for more
+  Every voice can find a place
+  In the space between our notes
+
+  [verse]
+  One voice starts and the others listen
+  Nobody needs to fill every rest
+  Follow the rise and fall of breathing
+  Let the last word come to its end
+
+  [chorus]
+  There is room for four
+  There is room for more
+  Every voice can find a place
+  In the space between our notes
+
+  [bridge]
+  Hold the silence
+  Hear the room
+  Take a breath together
+
+  [chorus]
+  There is room for four
+  There is room for more
+  Every voice can find a place
+  In the space between our notes
+vocals: required
+language: en
+genres:
+- a-cappella
+- choral
+constraints:
+  instrumentation: voices only, no vocal percussion
+  vocal_style: SATB, verses unison or octaves, choruses four-part harmony
+difficulty: advanced
+focus:
+- unaccompanied pitch stability
+- four-part harmony and blend
+- absence of instruments
+license: CC-BY-4.0
+author: mib-editors

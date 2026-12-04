@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0020
+title: The Spare Key
+prompt: >-
+  Two people meet to return the key to their old apartment. Musical-theatre duet with piano
+  and small pit orchestra. The first verse belongs to a woman, the second to a man; they sing
+  both choruses together. In the bridge, alternate lines between the woman and man, starting
+  with the woman. Their voices should remain clearly distinct. Sing the outro together as
+  well.
+prompt_style: narrative
+lyrics: |
+  [verse]
+  I found your key inside my winter coat
+  Beside a ticket and a shopping note
+  I thought I'd leave it underneath the mat
+  But here I am, and here is where we're at
+
+  [chorus]
+  This was a room we used to share
+  A little table and a broken chair
+  The lock still turns, the light still works
+  But neither of us lives there anymore
+
+  [verse]
+  I painted over where the pictures hung
+  I packed the records, left the oldest one
+  I heard your footsteps coming up the stairs
+  And for a second nothing had to change
+
+  [chorus]
+  This was a room we used to share
+  A little table and a broken chair
+  The lock still turns, the light still works
+  But neither of us lives there anymore
+
+  [bridge]
+  Will you keep the yellow chair?
+  No, I think I'll leave it there
+  Shall I put the key inside?
+  Leave it here, beside the light
+
+  [outro]
+  The lock still turns, the light still works
+  But neither of us lives there anymore
+vocals: required
+language: en
+genres:
+- musical-theatre
+constraints:
+  vocal_style: woman first verse, man second verse, both choruses, alternating bridge lines
+    starting with woman; both in outro
+difficulty: advanced
+focus:
+- speaker identity across sections
+- alternating dialogue
+- two-voice harmony
+license: CC-BY-4.0
+author: mib-editors

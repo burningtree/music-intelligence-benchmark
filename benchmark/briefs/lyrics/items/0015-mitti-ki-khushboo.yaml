@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0015
+title: मिट्टी की खुशबू (Scent of the Earth)
+prompt: >-
+  Could you make this a gentle Hindustani light-classical song in the six-beat dadra taal?
+  Use harmonium, tabla and a tanpura drone, with a female singer who ornaments the ends of
+  phrases without losing the words.
+prompt_style: conversational
+lyrics: |
+  [verse]
+  पहली बूँद गिरी आँगन में
+  सूखी धरती महक उठी
+  खिड़की पर बैठी चिड़िया ने
+  पंख हिलाए, उड़ने लगी
+
+  [chorus]
+  मिट्टी की खुशबू आई रे
+  मन में यादें लाई रे
+  भीगे रास्ते, भीगे पाँव
+  याद आया अपना गाँव
+
+  [verse]
+  कच्ची राहों पर चलती थी
+  दादी मेरा हाथ लिए
+  नीम तले हम बैठे रहते
+  छोटी-छोटी बातें करते
+
+  [chorus]
+  मिट्टी की खुशबू आई रे
+  मन में यादें लाई रे
+  भीगे रास्ते, भीगे पाँव
+  याद आया अपना गाँव
+
+  [bridge]
+  दूर शहर की भीड़ में भी
+  सुन लूँ घर की आहट मैं
+
+  [chorus]
+  मिट्टी की खुशबू आई रे
+  मन में यादें लाई रे
+  भीगे रास्ते, भीगे पाँव
+  याद आया अपना गाँव
+vocals: required
+language: hi
+genres:
+- hindustani-light-classical
+constraints:
+  rhythm: dadra taal, 6 beats in two groups of 3
+difficulty: advanced
+focus:
+- Hindi diction
+- six-beat dadra cycle
+- melismatic ornamentation
+- drone-based accompaniment
+license: CC-BY-4.0
+author: mib-editors

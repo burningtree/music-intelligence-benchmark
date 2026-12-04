@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0023
+title: Dokuz Adım (Nine Steps)
+prompt: >-
+  Turkish folk dance song with bağlama, davul, clarinet and an agile female lead. Keep a nine-beat
+  aksak rhythm grouped 2+2+2+3 throughout. A lively village celebration rather than a modern
+  electronic dance beat.
+prompt_style: descriptive
+lyrics: |
+  [verse]
+  Sabah oldu, kapı açık
+  Avluda bir sofra kurduk
+  Komşu geldi, çocuk güldü
+  Yorgunluğu unutuverdik
+
+  [chorus]
+  Dokuz adım, dön yanıma
+  Elini ver, katıl oyuna
+  Bir adım da bizim olsun
+  Bu meydana neşe dolsun
+
+  [verse]
+  Dağdan esti serin yeller
+  Dalda kaldı kırmızı elma
+  Çal sazını, vur davula
+  Akşam olsun oynaya oynaya
+
+  [chorus]
+  Dokuz adım, dön yanıma
+  Elini ver, katıl oyuna
+  Bir adım da bizim olsun
+  Bu meydana neşe dolsun
+
+  [bridge]
+  Gece uzun, yolumuz var
+  Ay doğmadan kim uyur?
+
+  [chorus]
+  Dokuz adım, dön yanıma
+  Elini ver, katıl oyuna
+  Bir adım da bizim olsun
+  Bu meydana neşe dolsun
+vocals: required
+language: tr
+genres:
+- turkish-folk
+- aksak
+constraints:
+  meter: 9/8 (2+2+2+3)
+difficulty: advanced
+focus:
+- 9/8 aksak groove
+- Turkish vowel and consonant diction
+- folk instrumental articulation
+license: CC-BY-4.0
+author: mib-editors

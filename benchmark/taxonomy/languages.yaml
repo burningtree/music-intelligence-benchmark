@@ -12,3 +12,6 @@ items:
   - { id: ru, label: Russian }
   - { id: ko, label: Korean }
   - { id: la, label: Latin }
+  - { id: ar, label: Arabic }
+  - { id: hi, label: Hindi }
+  - { id: tr, label: Turkish }

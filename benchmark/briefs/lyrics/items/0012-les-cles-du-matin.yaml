@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0012
+title: Les clés du matin
+prompt: >-
+  French chanson, acoustic guitar, accordion and upright bass, gentle 3/4 waltz, expressive
+  solo female vocal.
+prompt_style: tag-based
+lyrics: |
+  [verse]
+  J'ai posé les clés sur la table
+  Le pain refroidit dans le four
+  Le jour se glisse sous la porte
+  Sans faire de bruit dans la cour
+
+  [chorus]
+  Je laisse au matin mes clés
+  Au vent le soin de les garder
+  Je prends la rue, je prends mon temps
+  Je n'ai plus peur de rien attendre
+
+  [verse]
+  Le vieux marchand ouvre sa grille
+  Un chat traverse le boulevard
+  Les premiers bus quittent la ville
+  Je ne suis ni tôt ni en retard
+
+  [chorus]
+  Je laisse au matin mes clés
+  Au vent le soin de les garder
+  Je prends la rue, je prends mon temps
+  Je n'ai plus peur de rien attendre
+
+  [bridge]
+  Il suffit parfois d'un pas
+  Pour que le monde change de place
+
+  [chorus]
+  Je laisse au matin mes clés
+  Au vent le soin de les garder
+  Je prends la rue, je prends mon temps
+  Je n'ai plus peur de rien attendre
+vocals: required
+language: fr
+genres:
+- chanson
+- waltz
+constraints:
+  meter: 3/4
+difficulty: intermediate
+focus:
+- triple meter
+- French diction and syllabic phrasing
+- lyric-led expression
+license: CC-BY-4.0
+author: mib-editors

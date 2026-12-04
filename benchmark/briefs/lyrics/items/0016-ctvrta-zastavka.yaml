@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0016
+title: Čtvrtá zastávka
+prompt: Fast Czech punk rock, raw male vocal, distorted guitars, bass and live drums.
+prompt_style: minimal
+lyrics: |
+  [verse]
+  Čtvrtá zastávka, prázdný spoj
+  V kapse drobné, v hlavě stroj
+  Přes čerstvý štěrk se vleče den
+  Všichni chtějí někam ven
+
+  [chorus]
+  Nechci stát, nechci spát
+  Nechci pořád čekat, až mi někdo řekne kam
+  Nechci stát, nechci spát
+  Dneska si tu cestu vyberu sám
+
+  [verse]
+  Zmrzlý prsty, mokrej plášť
+  Řidič křičí, kudy máš jít
+  Příští středu přijdu včas
+  Dneska chci svůj vlastní hlas
+
+  [chorus]
+  Nechci stát, nechci spát
+  Nechci pořád čekat, až mi někdo řekne kam
+  Nechci stát, nechci spát
+  Dneska si tu cestu vyberu sám
+
+  [bridge]
+  Přes střechy, přes schody
+  Přes všechny přechody
+
+  [chorus]
+  Nechci stát, nechci spát
+  Nechci pořád čekat, až mi někdo řekne kam
+  Nechci stát, nechci spát
+  Dneska si tu cestu vyberu sám
+vocals: required
+language: cs
+genres:
+- punk-rock
+difficulty: baseline
+focus:
+- Czech consonant clusters and vowel length
+- fast syllabic singing
+- raw band energy
+license: CC-BY-4.0
+author: mib-editors

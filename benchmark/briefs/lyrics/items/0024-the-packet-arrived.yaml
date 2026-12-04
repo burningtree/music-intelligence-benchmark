@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0024
+title: The Packet Arrived
+prompt: >-
+  Liquid drum and bass, 174 BPM, rolling breakbeats, deep sub bass and airy chords. Quick
+  rhythmic female sung verses with dense syllables, then a spacious legato chorus over the
+  same fast beat. Keep the lead vocal clearly audible.
+prompt_style: tag-based
+lyrics: |
+  [verse]
+  Ticket in the pocket of a secondhand jacket
+  Running for the bus with a parcel in a packet
+  Letters in a bundle with a number on the front
+  Took the wrong turning, had to double back at once
+  Every little label has a slightly different spelling
+  Every little doorway has a story worth the telling
+
+  [chorus]
+  It arrived
+  After all this time
+  Here with me
+  Where it ought to be
+
+  [verse]
+  Cycling through the traffic with the pavement getting wetter
+  Looking for the flat with the name upon the letter
+  Nothing on the buzzer but a faded strip of paper
+  Waited by the entrance till the light came on a minute later
+  Everything was quiet when the package changed possession
+  All that moving just to reach a moment of connection
+
+  [chorus]
+  It arrived
+  After all this time
+  Here with me
+  Where it ought to be
+
+  [bridge]
+  No more running now
+  No more running now
+
+  [chorus]
+  It arrived
+  After all this time
+  Here with me
+  Where it ought to be
+vocals: required
+language: en
+genres:
+- liquid-drum-and-bass
+constraints:
+  tempo_bpm: 174
+  vocal_style: rapid sung verses, sustained legato chorus
+difficulty: intermediate
+focus:
+- fast rhythmic sung phrasing
+- contrast with sustained chorus
+- vocal clarity over breakbeats
+license: CC-BY-4.0
+author: mib-editors

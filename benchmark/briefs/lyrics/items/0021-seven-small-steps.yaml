@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0021
+title: Seven Small Steps
+prompt: >-
+  Progressive rock in continuous 7/8, grouped 2+2+3. Eighth-note pulse at 210 per minute,
+  angular electric bass and guitar, restrained drums and clear melodic vocals. Keep the same
+  asymmetric meter through the chorus instead of reverting to 4/4.
+prompt_style: technical
+lyrics: |
+  [verse]
+  Count the bolts along the rail
+  Watch the little signals fail
+  Every third one turns to red
+  Keep the numbers in your head
+
+  [chorus]
+  Two small steps and two again
+  Three to cross the final span
+  Nothing here is out of place
+  Just a different way to pace
+
+  [verse]
+  All the clocks agree at noon
+  None of them can hold a tune
+  Turn the corner, miss the line
+  Learn another kind of time
+
+  [chorus]
+  Two small steps and two again
+  Three to cross the final span
+  Nothing here is out of place
+  Just a different way to pace
+
+  [bridge]
+  Leave the counting at the door
+  Let your feet remember more
+
+  [chorus]
+  Two small steps and two again
+  Three to cross the final span
+  Nothing here is out of place
+  Just a different way to pace
+vocals: required
+language: en
+genres:
+- progressive-rock
+constraints:
+  meter: 7/8 (2+2+3)
+  pulse: eighth note = 210 per minute
+difficulty: advanced
+focus:
+- asymmetric meter
+- prosody in odd meter
+- rhythmic consistency across sections
+license: CC-BY-4.0
+author: mib-editors

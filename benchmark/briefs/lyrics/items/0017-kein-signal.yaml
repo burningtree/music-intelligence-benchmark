@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0017
+title: Kein Signal
+prompt: >-
+  A machine learns to dance but never learns to speak naturally. Minimal German electroclash
+  with a dry monotone spoken lead, rigid analog bass sequence, drum machine and short bursts
+  of noise. Leave long stretches of the groove without vocals; do not turn the chant into
+  a melodic pop chorus.
+prompt_style: conceptual
+lyrics: |
+  [verse]
+  Schalter an
+  Licht geht aus
+  Schritt nach links
+  Schritt geradeaus
+
+  [chorus]
+  Kein Signal
+  Kein Signal
+  Ich bin da
+  Kein Signal
+
+  [verse]
+  Druck zu hoch
+  Stimme stumm
+  Alles dreht sich
+  Ich bleib stehen
+
+  [chorus]
+  Kein Signal
+  Kein Signal
+  Ich bin da
+  Kein Signal
+
+  [bridge]
+  Warte
+  Warte
+  Nicht bewegen
+  Jetzt
+
+  [chorus]
+  Kein Signal
+  Kein Signal
+  Ich bin da
+  Kein Signal
+vocals: required
+language: de
+genres:
+- electroclash
+- minimal-electro
+constraints:
+  vocal_style: dry monotone spoken chant, no melodic pop chorus
+  arrangement: extended instrumental groove between vocal sections
+difficulty: intermediate
+focus:
+- spoken chant instead of singing
+- sparse text and instrumental space
+- German consonant articulation
+license: CC-BY-4.0
+author: mib-editors

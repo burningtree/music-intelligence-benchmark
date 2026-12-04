@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0025
+title: Loose Board Blues
+prompt: >-
+  Traditional acoustic blues, slow shuffle, solo male singer with slide guitar. Set each three-line
+  stanza to one twelve-bar blues cycle with an AAB lyric pattern. Let the guitar answer the
+  singer in the gaps. Repeat no extra words.
+prompt_style: structural
+lyrics: |
+  [verse]
+  There's a loose board talking when I walk across my floor
+  There's a loose board talking when I walk across my floor
+  Every little step I take, it asks me what I'm looking for
+
+  [verse]
+  Got a hammer in the drawer, got a nail beside the bed
+  Got a hammer in the drawer, got a nail beside the bed
+  But that board says more to me than half the things I ever said
+
+  [verse]
+  When the winter comes around, that old wood starts to moan
+  When the winter comes around, that old wood starts to moan
+  Makes a little music when I'm sitting here alone
+
+  [verse]
+  I could fix that board tomorrow, put the hammer back away
+  I could fix that board tomorrow, put the hammer back away
+  Think I'll leave it talking for another rainy day
+vocals: required
+language: en
+genres:
+- acoustic-blues
+- 12-bar-blues
+constraints:
+  structure: one twelve-bar blues cycle per stanza; AAB; no added words
+difficulty: intermediate
+focus:
+- twelve-bar harmonic form
+- AAB lyric structure
+- instrumental call and response
+license: CC-BY-4.0
+author: mib-editors

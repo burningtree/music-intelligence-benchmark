@@ -120,3 +120,23 @@ items:
   - { id: house, label: "House", parent: dance }
   - { id: k-pop, label: "K-Pop", parent: pop }
   - { id: country-rap, label: "Country Rap", parent: country }
+  - { id: vocal-jazz, label: "Vocal Jazz", parent: jazz }
+  - { id: chanson, label: "Chanson", parent: european-music }
+  - { id: waltz, label: "Waltz" }
+  - { id: bossa-nova, label: "Bossa Nova", parent: latin }
+  - { id: art-song, label: "Art Song", parent: classical }
+  - { id: arabic-art-song, label: "Arabic Art Song", parent: art-song }
+  - { id: hindustani-light-classical, label: "Hindustani Light Classical", parent: south-asian-music }
+  - { id: punk-rock, label: "Punk Rock", parent: punk }
+  - { id: minimal-electro, label: "Minimal Electro", parent: electronic }
+  - { id: metalcore, label: "Metalcore", parent: metal }
+  - { id: a-cappella, label: "A Cappella" }
+  - { id: choral, label: "Choral" }
+  - { id: musical-theatre, label: "Musical Theatre" }
+  - { id: progressive-rock, label: "Progressive Rock", parent: rock }
+  - { id: contemporary-classical, label: "Contemporary Classical", parent: classical }
+  - { id: turkish-folk, label: "Turkish Folk", parent: folk }
+  - { id: aksak, label: "Aksak" }
+  - { id: liquid-drum-and-bass, label: "Liquid Drum and Bass", parent: electronic-dance-music }
+  - { id: acoustic-blues, label: "Acoustic Blues", parent: blues }
+  - { id: 12-bar-blues, label: "12-Bar Blues", parent: blues }

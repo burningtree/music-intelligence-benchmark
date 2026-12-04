@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: lyrics-0022
+title: The Last Page
+prompt: >-
+  Give this text the feeling of someone reading a letter they have been afraid to open. Contemporary
+  classical art song for solo mezzo-soprano and piano. Move from hesitation to warmth to quiet
+  acceptance. Set the four successive stanzas to evolving music, without inventing a repeated
+  chorus.
+prompt_style: emotional
+lyrics: |
+  [verse]
+  The envelope was thinner than I thought
+  A single page, a little folded square
+  I held it underneath the kitchen lamp
+  And recognized the way you wrote my name
+
+  [verse]
+  You told me that the apple tree survived
+  The frost had taken every other branch
+  You sent a picture of the first new leaves
+  And asked me if I still remembered spring
+
+  [verse]
+  I read the sentence twice and then a third time
+  The one where you said nothing was my fault
+  Outside, a bicycle went down the street
+  And someone laughed beneath the open window
+
+  [outro]
+  I found a pen that still had ink inside
+  I wrote the date, then stopped to make some tea
+  When I came back, the page was waiting there
+  I wrote to you about the apple tree
+vocals: required
+language: en
+genres:
+- art-song
+- contemporary-classical
+constraints:
+  structure: through-composed, no repeated chorus
+  instrumentation: solo mezzo-soprano and piano
+difficulty: advanced
+focus:
+- through-composed form
+- text-sensitive melodic development
+- emotional progression
+license: CC-BY-4.0
+author: mib-editors
