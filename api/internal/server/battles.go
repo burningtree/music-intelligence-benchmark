@@ -2,11 +2,18 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"math/rand/v2"
 	"net/http"
+	"regexp"
 	"slices"
+	"strings"
 	"time"
+	"unicode/utf8"
 )
+
+// maxComment matches the battles.comment check in the database.
+const maxComment = 2000
 
 // Matchmaking rules (see spec: listening arena):
 //   - both outputs answer the same brief and come from different systems;
@@ -35,6 +42,8 @@ type protocolConfig struct {
 	} `json:"secondary,omitempty"`
 	Rules struct {
 		RequireListenSeconds float64 `json:"require_listen_seconds"`
+		// Set: a side may be marked unlistenable after this many seconds of it.
+		UnlistenableListenSeconds *float64 `json:"unlistenable_listen_seconds,omitempty"`
 	} `json:"rules"`
 }
 
@@ -370,6 +379,10 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		Reasons   []string `json:"reasons"`
 		ListenA   float64  `json:"listenA"`
 		ListenB   float64  `json:"listenB"`
+		// "a", "b" or "both": the side(s) the listener marked unlistenable.
+		Unlistenable string `json:"unlistenable"`
+		// Why, in the listener's own words. Optional for people, required for AI judges.
+		Comment string `json:"comment"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid vote.")
@@ -417,12 +430,48 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 			reasons = append(reasons, x)
 		}
 	}
-	if min := pc.Rules.RequireListenSeconds; body.ListenA < min || body.ListenB < min {
-		writeErr(w, http.StatusBadRequest, "listen_more", "Please listen to both tracks before voting.")
+	var comment *string
+	if c := strings.TrimSpace(body.Comment); c != "" {
+		if utf8.RuneCountInString(c) > maxComment {
+			writeErr(w, http.StatusBadRequest, "comment_long", fmt.Sprintf("Keep the comment under %d characters.", maxComment))
+			return
+		}
+		comment = &c
+	}
+	// AI judges listen through their own model, outside any player, so the
+	// listen-time rules (measured by the web player) do not apply to them; a
+	// written reason is required instead.
+	service := u.Kind == "service"
+	if service && (comment == nil || utf8.RuneCountInString(*comment) < 10) {
+		writeErr(w, http.StatusBadRequest, "comment_required", "AI judges must say briefly why they chose as they did.")
 		return
 	}
-	tag, err := s.db.Exec(ctx, `UPDATE battles SET choice = $1, reasons = $2, listen_a_s = $3, listen_b_s = $4, adherence = $7, voted_at = now()
-		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence)
+	var unlistenable *string
+	if body.Unlistenable == "" {
+		if min := pc.Rules.RequireListenSeconds; !service && (body.ListenA < min || body.ListenB < min) {
+			writeErr(w, http.StatusBadRequest, "listen_more", "Please listen to both tracks before voting.")
+			return
+		}
+	} else {
+		// Marking a side unlistenable decides the vote: the other side wins, or both are bad.
+		implied := map[string]string{"a": "b", "b": "a", "both": "both_bad"}[body.Unlistenable]
+		if pc.Rules.UnlistenableListenSeconds == nil || implied == "" {
+			writeErr(w, http.StatusBadRequest, "bad_unlistenable", "Invalid unlistenable mark.")
+			return
+		}
+		if body.Choice != implied {
+			writeErr(w, http.StatusBadRequest, "bad_choice", "An unlistenable side cannot win.")
+			return
+		}
+		min := *pc.Rules.UnlistenableListenSeconds
+		if !service && ((body.Unlistenable != "b" && body.ListenA < min) || (body.Unlistenable != "a" && body.ListenB < min)) {
+			writeErr(w, http.StatusBadRequest, "listen_more", "Play a track before marking it unlistenable.")
+			return
+		}
+		unlistenable = &body.Unlistenable
+	}
+	tag, err := s.db.Exec(ctx, `UPDATE battles SET choice = $1, reasons = $2, listen_a_s = $3, listen_b_s = $4, adherence = $7, unlistenable = $8, comment = $9, voted_at = now()
+		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence, unlistenable, comment)
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -436,20 +485,130 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		SELECT 'ratings', jsonb_build_object('experiment', $1::text), now() + interval '30 seconds'
 		WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE kind = 'ratings' AND status = 'queued' AND payload->>'experiment' = $1::text)`, experiment)
 
-	// Reveal which systems were heard.
-	var sa, sb, na, nb, wa, wb string
-	// Named as on leaderboards: the model, then the variant label in brackets ("YuE2-3B (Q8_0)").
-	err = s.db.QueryRow(ctx, `SELECT sa.id, coalesce(ma.name || coalesce(' (' || sa.variant || ')', ''), sa.name), sa.weights,
-			sb.id, coalesce(mb.name || coalesce(' (' || sb.variant || ')', ''), sb.name), sb.weights FROM battles b
-		JOIN outputs oa ON oa.id = b.output_a JOIN systems sa ON sa.id = oa.system_id LEFT JOIN models ma ON ma.id = sa.model_id
-		JOIN outputs ob ON ob.id = b.output_b JOIN systems sb ON sb.id = ob.system_id LEFT JOIN models mb ON mb.id = sb.model_id
-		WHERE b.id = $1`, r.PathValue("id")).Scan(&sa, &na, &wa, &sb, &nb, &wb)
+	rev, err := s.reveal(r, r.PathValue("id"))
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"a": map[string]string{"id": sa, "name": na, "weights": wa},
-		"b": map[string]string{"id": sb, "name": nb, "weights": wb},
-	})
+	writeJSON(w, http.StatusOK, rev)
+}
+
+type revealSide struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Weights string `json:"weights"`
+}
+
+// reveal names the systems behind a battle's two sides.
+func (s *Server) reveal(r *http.Request, id string) (map[string]revealSide, error) {
+	var a, b revealSide
+	// Named as on leaderboards: the model, then the variant label in brackets ("YuE2-3B (Q8_0)").
+	err := s.db.QueryRow(r.Context(), `SELECT sa.id, coalesce(ma.name || coalesce(' (' || sa.variant || ')', ''), sa.name), sa.weights,
+			sb.id, coalesce(mb.name || coalesce(' (' || sb.variant || ')', ''), sb.name), sb.weights FROM battles b
+		JOIN outputs oa ON oa.id = b.output_a JOIN systems sa ON sa.id = oa.system_id LEFT JOIN models ma ON ma.id = sa.model_id
+		JOIN outputs ob ON ob.id = b.output_b JOIN systems sb ON sb.id = ob.system_id LEFT JOIN models mb ON mb.id = sb.model_id
+		WHERE b.id = $1`, id).Scan(&a.ID, &a.Name, &a.Weights, &b.ID, &b.Name, &b.Weights)
+	return map[string]revealSide{"a": a, "b": b}, err
+}
+
+var battleIDRe = regexp.MustCompile(`^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$`)
+
+// battleID accepts a battle id with or without dashes (URLs use the 32 hex
+// digits) and returns it in the form Postgres stores.
+func battleID(v string) (string, bool) {
+	v = strings.ToLower(v)
+	if !battleIDRe.MatchString(v) {
+		return "", false
+	}
+	v = strings.ReplaceAll(v, "-", "")
+	return v[:8] + "-" + v[8:12] + "-" + v[12:16] + "-" + v[16:20] + "-" + v[20:], true
+}
+
+// publicBattle is one battle as anyone may see it at /battle/<id>. Its own
+// listener gets it in full (and can vote while it is open). Others see a voted
+// battle's request, both songs and the verdict; which systems made them is
+// shown only to its listener and editors until the experiment closes, so a
+// battle page never unblinds votes still being collected. Comments are for
+// editors only and never appear here.
+type publicBattle struct {
+	ID               string                `json:"id"`
+	Experiment       string                `json:"experiment"`
+	ExperimentStatus string                `json:"experimentStatus"`
+	Task             string                `json:"task"`
+	FamilySlug       string                `json:"familySlug"`
+	User             string                `json:"user"`
+	UserKind         string                `json:"userKind"`
+	Mine             bool                  `json:"mine"`
+	Status           string                `json:"status"` // voted, open, skipped, put_back, abandoned
+	CreatedAt        time.Time             `json:"createdAt"`
+	VotedAt          *time.Time            `json:"votedAt"`
+	Choice           *string               `json:"choice"`
+	Adherence        *string               `json:"adherence"`
+	Reasons          []string              `json:"reasons"`
+	Unlistenable     *string               `json:"unlistenable"`
+	Battle           *battleResp           `json:"battle"` // the request and the songs, when visible
+	Reveal           map[string]revealSide `json:"reveal"`
+}
+
+func (s *Server) getBattle(w http.ResponseWriter, r *http.Request) {
+	id, ok := battleID(r.PathValue("id"))
+	if !ok {
+		writeErr(w, http.StatusNotFound, "not_found", "No such battle.")
+		return
+	}
+	viewer, _ := s.currentUser(r) // signed out, or a bad key: a member of the public
+	var b publicBattle
+	var userID string
+	var skipped, putBack *time.Time
+	err := s.db.QueryRow(r.Context(), `SELECT bt.experiment_id, e.status, u.id::text, u.username, u.kind, bt.created_at, bt.voted_at,
+			bt.skipped_at, bt.put_back_at, bt.choice, bt.adherence, coalesce(bt.reasons, '{}'), bt.unlistenable
+		FROM battles bt JOIN users u ON u.id = bt.user_id JOIN experiments e ON e.id = bt.experiment_id WHERE bt.id = $1`, id).
+		Scan(&b.Experiment, &b.ExperimentStatus, &userID, &b.User, &b.UserKind, &b.CreatedAt, &b.VotedAt,
+			&skipped, &putBack, &b.Choice, &b.Adherence, &b.Reasons, &b.Unlistenable)
+	if isNotFound(err) {
+		writeErr(w, http.StatusNotFound, "not_found", "No such battle.")
+		return
+	} else if err != nil {
+		s.internal(w, err)
+		return
+	}
+	b.ID = strings.ReplaceAll(id, "-", "")
+	b.Mine = viewer != nil && viewer.ID == userID
+	switch {
+	case b.VotedAt != nil:
+		b.Status = "voted"
+	case skipped != nil:
+		b.Status = "skipped"
+	case putBack != nil:
+		b.Status = "put_back"
+	case b.CreatedAt.After(time.Now().Add(-pendingBattleTTL)):
+		b.Status = "open"
+	default:
+		b.Status = "abandoned"
+	}
+	pc, _, err := s.loadProtocol(r, b.Experiment)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	full, err := s.battleByID(r, id, pc)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	b.Task, b.FamilySlug = full.Task, full.FamilySlug
+	if b.Mine || b.Status == "voted" {
+		if !(b.Mine && b.Status == "open") {
+			full.Protocol = protocolConfig{} // nothing to vote on
+		}
+		b.Battle = full
+	}
+	editor := viewer != nil && viewer.Admin
+	if b.Status == "voted" && (b.Mine || editor || b.ExperimentStatus == "closed") {
+		if b.Reveal, err = s.reveal(r, id); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, b)
 }

@@ -17,7 +17,10 @@
 		onpick,
 		onplay,
 		footer,
-		plain = false
+		plain = false,
+		flagged = false,
+		onflag,
+		flagAfter = 0
 	}: {
 		label: string;
 		src: string;
@@ -32,6 +35,11 @@
 		footer?: Snippet;
 		/** No letter header: a single track (an editor's take page), not one side of a battle. */
 		plain?: boolean;
+		/** This side is marked unlistenable (battles): the other side wins without more listening. */
+		flagged?: boolean;
+		/** Shows the Unlistenable button; it unlocks after flagAfter seconds of this side were played. */
+		onflag?: () => void;
+		flagAfter?: number;
 	} = $props();
 
 	let audio: HTMLAudioElement | undefined = $state();
@@ -122,20 +130,39 @@
 	}
 </script>
 
-<section class="side" class:playing class:picked aria-label="Version {label}">
+<section class="side" class:playing class:picked class:flagged aria-label="Version {label}">
 	{#if !plain}
 	<header>
 		<span class="letter">{label}</span>
-		{#if need}
-			<span class="heard mono" class:done={left === 0}>
-				{#if left === 0}
-					<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-					Listened
-				{:else}
-					{left.toFixed(1)}s to go
-				{/if}
-			</span>
-		{/if}
+		<span class="meta">
+			{#if need && !flagged}
+				<span class="heard mono" class:done={left === 0}>
+					{#if left === 0}
+						<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+						Listened
+					{:else}
+						{left.toFixed(1)}s to go
+					{/if}
+				</span>
+			{/if}
+			{#if onflag && !locked}
+				<button
+					class="flag"
+					class:on={flagged}
+					aria-pressed={flagged}
+					disabled={!flagged && listened < flagAfter}
+					title={flagged
+						? `Undo: ${label} is listenable after all`
+						: listened < flagAfter
+							? `Play ${label} for ${flagAfter}s first`
+							: `Noise, broken audio, or singing you cannot make out: the other version wins`}
+					onclick={onflag}
+				>
+					<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 14V2.5m0 0h8l-1.8 3 1.8 3h-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+					Unlistenable{#if flagged}<span aria-hidden="true"> ✕</span>{/if}
+				</button>
+			{/if}
+		</span>
 	</header>
 	{/if}
 
@@ -251,6 +278,52 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
+		gap: 10px;
+	}
+	.meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	.flag {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 4px 10px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--muted);
+		font: inherit;
+		font-size: 0.8rem;
+		cursor: pointer;
+		transition:
+			color 0.15s,
+			border-color 0.15s,
+			background 0.15s;
+	}
+	.flag:hover:not(:disabled) {
+		color: var(--bad);
+		border-color: color-mix(in srgb, var(--bad) 50%, transparent);
+	}
+	.flag:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	.flag.on {
+		color: var(--bad);
+		border-color: var(--bad);
+		background: color-mix(in srgb, var(--bad) 12%, transparent);
+	}
+	.side.flagged {
+		border-style: dashed;
+		border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+	}
+	.side.flagged .wave,
+	.side.flagged .play {
+		opacity: 0.55;
 	}
 	.letter {
 		font-family: var(--font-serif);

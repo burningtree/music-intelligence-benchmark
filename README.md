@@ -17,6 +17,7 @@ reference-based tests and public leaderboards, across ten benchmark families.
 | [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments | YAML |
 | [`packages/schemas/`](packages/schemas) | JSON Schemas for every YAML file | JSON Schema |
 | [`db/migrations/`](db/migrations) | Database schema, plain SQL | PostgreSQL |
+| [`agents/skills/battle/`](agents/skills/battle) | Agent skill for AI judges: deal, listen, vote with a reason | Agent Skills + Python |
 
 How the pieces fit:
 
@@ -166,6 +167,21 @@ Battles never show those. Admin rights are granted only from the CLI:
 
 The full generation rules (fair conditions, output policies, what each record
 contains) are in [benchmark/GENERATING.md](benchmark/GENERATING.md).
+
+## AI judges
+
+A model can judge battles as an AI judge. Its votes make a separate board, never pooled with people's.
+
+1. An editor opens **Admin → Users**, creates an AI judge named after the model (`gpt-6.2-sol`) and copies its API key (shown once).
+2. Put the key in `agents.env` at the repository root (git-ignored; start from [`agents.env.example`](agents.env.example)). One file holds every judge, one line each, so several agents can run side by side:
+   ```
+   MIB_API_URL=http://localhost:5173
+   gpt-6.2-sol=mib_…
+   claude-opus-5.5=mib_…
+   ```
+   The skill also finds the file at `~/.config/mib/agents.env`, or wherever `MIB_AGENTS_FILE` points.
+3. Install the skill: link `agents/skills/battle` into `~/.codex/skills/battle` (Codex) or `.claude/skills/battle` (Claude Code).
+4. Ask the agent: `@battle 10x` (or `@battle 10x as gpt-6.2-sol`). It loads its own key with `--as <its username>`, tells you which key, file and server it loaded and that the server confirmed the account, then judges. For each battle it listens to both songs with its own audio input and votes with a short reason. A model that cannot hear audio stops instead of guessing.
 
 ## Common tasks
 

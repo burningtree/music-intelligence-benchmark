@@ -312,7 +312,15 @@ type take struct {
 	Note     string  `json:"note,omitempty"`
 	AudioURL string  `json:"audioUrl,omitempty"`
 	Model    string  `json:"modelVersion,omitempty"`
+	// Votes on this take, and how many of them marked it unlistenable.
+	Votes        int `json:"votes,omitempty"`
+	Unlistenable int `json:"unlistenable,omitempty"`
 }
+
+// outputVotes counts the votes an output took part in and the ones that marked it unlistenable.
+const outputVotes = `(SELECT count(*) FROM battles bt WHERE bt.voted_at IS NOT NULL AND (bt.output_a = o.id OR bt.output_b = o.id)),
+	(SELECT count(*) FROM battles bt WHERE bt.voted_at IS NOT NULL AND
+		((bt.output_a = o.id AND bt.unlistenable IN ('a', 'both')) OR (bt.output_b = o.id AND bt.unlistenable IN ('b', 'both'))))`
 
 func (s *Server) getBrief(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -369,8 +377,8 @@ func (s *Server) getBrief(w http.ResponseWriter, r *http.Request) {
 		}
 		listenable := e.Status == "closed"
 		found := map[[2]any]take{}
-		orows, err := s.db.Query(ctx, `SELECT system_id, take, duration_s, audio_key, coalesce(meta->>'model_version', '')
-			FROM outputs WHERE experiment_id = $1 AND brief_id = $2`, e.ID, b.ID)
+		orows, err := s.db.Query(ctx, `SELECT o.system_id, o.take, o.duration_s, o.audio_key, coalesce(o.meta->>'model_version', ''), `+outputVotes+`
+			FROM outputs o WHERE o.experiment_id = $1 AND o.brief_id = $2`, e.ID, b.ID)
 		if err != nil {
 			s.internal(w, err)
 			return
@@ -378,7 +386,7 @@ func (s *Server) getBrief(w http.ResponseWriter, r *http.Request) {
 		for orows.Next() {
 			var t take
 			var key string
-			if err := orows.Scan(&t.System, &t.Take, &t.Duration, &key, &t.Model); err != nil {
+			if err := orows.Scan(&t.System, &t.Take, &t.Duration, &key, &t.Model, &t.Votes, &t.Unlistenable); err != nil {
 				orows.Close()
 				s.internal(w, err)
 				return

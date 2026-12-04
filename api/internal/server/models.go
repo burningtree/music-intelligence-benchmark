@@ -84,7 +84,7 @@ func (s *Server) placements(ctx context.Context, systems []string) ([]placement,
 	ps, fps := []placement{}, []familyPlacement{}
 	rows, err := s.db.Query(ctx, `SELECT elem->>'system', l.experiment_id, t.title, f.slug, elem FROM (
 			SELECT DISTINCT ON (experiment_id) * FROM leaderboards
-			WHERE experiment_id IS NOT NULL ORDER BY experiment_id, computed_at DESC) l
+			WHERE experiment_id IS NOT NULL AND judges = 'human' ORDER BY experiment_id, computed_at DESC) l
 		JOIN experiments e ON e.id = l.experiment_id JOIN tasks t ON t.id = e.task_id
 		JOIN families f ON f.code = t.family_code, jsonb_array_elements(l.rows) elem
 		WHERE elem->>'system' = ANY($1) ORDER BY l.experiment_id`, systems)
@@ -102,7 +102,7 @@ func (s *Server) placements(ctx context.Context, systems []string) ([]placement,
 	rows.Close()
 	frows, err := s.db.Query(ctx, `SELECT elem->>'system', f.code, f.slug, f.title, elem FROM (
 			SELECT DISTINCT ON (family_code) * FROM leaderboards
-			WHERE family_code IS NOT NULL ORDER BY family_code, computed_at DESC) l
+			WHERE family_code IS NOT NULL AND judges = 'human' ORDER BY family_code, computed_at DESC) l
 		JOIN families f ON f.code = l.family_code, jsonb_array_elements(l.rows) elem
 		WHERE elem->>'system' = ANY($1) ORDER BY f.sort`, systems)
 	if err != nil {

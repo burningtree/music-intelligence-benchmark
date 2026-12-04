@@ -32,20 +32,24 @@ type adminBattle struct {
 	Prompt     string     `json:"prompt"`
 	Lyrics     *string    `json:"lyrics"`
 	User       string     `json:"user"`
+	UserKind   string     `json:"userKind"` // person, or service (an AI judge)
 	CreatedAt  time.Time  `json:"createdAt"`
 	VotedAt    *time.Time `json:"votedAt"`
 	// voted; skipped (the listener pressed Skip: that pair never comes back);
 	// put_back (New battle or changed preferences: the pair may come back);
 	// open (dealt, unanswered, still returned to its listener); abandoned
 	// (unanswered past pendingBattleTTL). Only voted battles count.
-	Status    string    `json:"status"`
-	Choice    *string   `json:"choice"`
-	Adherence *string   `json:"adherence"` // which follows the request more closely: a, b or tie
-	Reasons   []string  `json:"reasons"`
-	ListenA   *float64  `json:"listenA"`
-	ListenB   *float64  `json:"listenB"`
-	A         adminSide `json:"a"`
-	B         adminSide `json:"b"`
+	Status    string   `json:"status"`
+	Choice    *string  `json:"choice"`
+	Adherence *string  `json:"adherence"` // which follows the request more closely: a, b or tie
+	Reasons   []string `json:"reasons"`
+	ListenA   *float64 `json:"listenA"`
+	ListenB   *float64 `json:"listenB"`
+	// The side(s) marked unlistenable, and why the listener chose as they did.
+	Unlistenable *string   `json:"unlistenable"`
+	Comment      *string   `json:"comment"`
+	A            adminSide `json:"a"`
+	B            adminSide `json:"b"`
 }
 
 type adminCount struct {
@@ -104,19 +108,7 @@ func (s *Server) adminBattles(w http.ResponseWriter, r *http.Request) {
 	}
 	crows.Close()
 
-	rows, err := s.db.Query(ctx, `SELECT b.id::text, b.experiment_id, b.brief_id, br.title, br.prompt, br.meta->>'lyrics',
-			u.username, b.created_at, b.voted_at, b.skipped_at, b.put_back_at, b.choice, b.adherence, coalesce(b.reasons, '{}'), b.listen_a_s, b.listen_b_s,
-			oa.id::text, oa.system_id, coalesce(sa.name, oa.system_id), oa.take, oa.duration_s, oa.audio_key,
-			coalesce(oa.meta->>'model_version', ''), coalesce(oa.meta->'used', 'null'),
-			ob.id::text, ob.system_id, coalesce(sb.name, ob.system_id), ob.take, ob.duration_s, ob.audio_key,
-			coalesce(ob.meta->>'model_version', ''), coalesce(ob.meta->'used', 'null')
-		FROM battles b
-		JOIN briefs br ON br.id = b.brief_id
-		JOIN users u ON u.id = b.user_id
-		JOIN outputs oa ON oa.id = b.output_a
-		JOIN outputs ob ON ob.id = b.output_b
-		LEFT JOIN systems sa ON sa.id = oa.system_id
-		LEFT JOIN systems sb ON sb.id = ob.system_id
+	rows, err := s.db.Query(ctx, adminBattleSelect+`
 		WHERE ($1 = '' OR b.experiment_id = $1)
 		  AND ($2 = 'all'
 		    OR ($2 = 'voted' AND b.voted_at IS NOT NULL)
@@ -134,28 +126,10 @@ func (s *Server) adminBattles(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 	out := []adminBattle{}
 	for rows.Next() {
-		var b adminBattle
-		var keyA, keyB string
-		var skipped, putBack *time.Time
-		if err := rows.Scan(&b.ID, &b.Experiment, &b.Brief, &b.BriefTitle, &b.Prompt, &b.Lyrics,
-			&b.User, &b.CreatedAt, &b.VotedAt, &skipped, &putBack, &b.Choice, &b.Adherence, &b.Reasons, &b.ListenA, &b.ListenB,
-			&b.A.Output, &b.A.System, &b.A.Name, &b.A.Take, &b.A.DurationS, &keyA, &b.A.Model, &b.A.Used,
-			&b.B.Output, &b.B.System, &b.B.Name, &b.B.Take, &b.B.DurationS, &keyB, &b.B.Model, &b.B.Used); err != nil {
+		b, err := scanAdminBattle(rows, cutoff)
+		if err != nil {
 			s.internal(w, err)
 			return
-		}
-		b.A.AudioURL, b.B.AudioURL = mediaURL(keyA), mediaURL(keyB)
-		switch {
-		case b.VotedAt != nil:
-			b.Status = "voted"
-		case skipped != nil:
-			b.Status = "skipped"
-		case putBack != nil:
-			b.Status = "put_back"
-		case b.CreatedAt.After(cutoff):
-			b.Status = "open"
-		default:
-			b.Status = "abandoned"
 		}
 		out = append(out, b)
 	}
@@ -169,4 +143,63 @@ func (s *Server) adminBattles(w http.ResponseWriter, r *http.Request) {
 		next = &out[limit-1].CreatedAt
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"counts": counts, "battles": out, "next": next})
+}
+
+// adminBattleSelect and scanAdminBattle are shared by the log and the battle page.
+const adminBattleSelect = `SELECT b.id::text, b.experiment_id, b.brief_id, br.title, br.prompt, br.meta->>'lyrics',
+			u.username, u.kind, b.unlistenable, b.comment, b.created_at, b.voted_at, b.skipped_at, b.put_back_at, b.choice, b.adherence, coalesce(b.reasons, '{}'), b.listen_a_s, b.listen_b_s,
+			oa.id::text, oa.system_id, coalesce(sa.name, oa.system_id), oa.take, oa.duration_s, oa.audio_key,
+			coalesce(oa.meta->>'model_version', ''), coalesce(oa.meta->'used', 'null'),
+			ob.id::text, ob.system_id, coalesce(sb.name, ob.system_id), ob.take, ob.duration_s, ob.audio_key,
+			coalesce(ob.meta->>'model_version', ''), coalesce(ob.meta->'used', 'null')
+		FROM battles b
+		JOIN briefs br ON br.id = b.brief_id
+		JOIN users u ON u.id = b.user_id
+		JOIN outputs oa ON oa.id = b.output_a
+		JOIN outputs ob ON ob.id = b.output_b
+		LEFT JOIN systems sa ON sa.id = oa.system_id
+		LEFT JOIN systems sb ON sb.id = ob.system_id`
+
+func scanAdminBattle(row interface{ Scan(...any) error }, cutoff time.Time) (adminBattle, error) {
+	var b adminBattle
+	var keyA, keyB string
+	var skipped, putBack *time.Time
+	if err := row.Scan(&b.ID, &b.Experiment, &b.Brief, &b.BriefTitle, &b.Prompt, &b.Lyrics,
+		&b.User, &b.UserKind, &b.Unlistenable, &b.Comment, &b.CreatedAt, &b.VotedAt, &skipped, &putBack, &b.Choice, &b.Adherence, &b.Reasons, &b.ListenA, &b.ListenB,
+		&b.A.Output, &b.A.System, &b.A.Name, &b.A.Take, &b.A.DurationS, &keyA, &b.A.Model, &b.A.Used,
+		&b.B.Output, &b.B.System, &b.B.Name, &b.B.Take, &b.B.DurationS, &keyB, &b.B.Model, &b.B.Used); err != nil {
+		return b, err
+	}
+	b.A.AudioURL, b.B.AudioURL = mediaURL(keyA), mediaURL(keyB)
+	switch {
+	case b.VotedAt != nil:
+		b.Status = "voted"
+	case skipped != nil:
+		b.Status = "skipped"
+	case putBack != nil:
+		b.Status = "put_back"
+	case b.CreatedAt.After(cutoff):
+		b.Status = "open"
+	default:
+		b.Status = "abandoned"
+	}
+	return b, nil
+}
+
+// adminBattle (GET /api/admin/battles/{id}): one battle with everything editors see.
+func (s *Server) adminBattle(w http.ResponseWriter, r *http.Request) {
+	id, ok := battleID(r.PathValue("id"))
+	if !ok {
+		writeErr(w, http.StatusNotFound, "not_found", "No such battle.")
+		return
+	}
+	b, err := scanAdminBattle(s.db.QueryRow(r.Context(), adminBattleSelect+` WHERE b.id = $1`, id), time.Now().Add(-pendingBattleTTL))
+	if isNotFound(err) {
+		writeErr(w, http.StatusNotFound, "not_found", "No such battle.")
+		return
+	} else if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, b)
 }

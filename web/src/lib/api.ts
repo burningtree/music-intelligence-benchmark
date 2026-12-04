@@ -134,6 +134,9 @@ export interface FamilyLeaderboard {
 	family: Family;
 	board: FamilyBoard | null;
 	experiments: { experiment: Experiment; rows: LeaderboardRow[] }[];
+	/** The same ranking from AI judges' votes only; never pooled with people's. */
+	aiBoard: FamilyBoard | null;
+	judges: { username: string; note: string; votes: number }[];
 }
 
 export interface Me {
@@ -142,6 +145,10 @@ export interface Me {
 	avatarUrl: string | null;
 	createdAt: string;
 	votes: number;
+	/** person, or service (an AI judge that votes through an agent with an API key). */
+	kind: 'person' | 'service';
+	/** What a service account stands for ("GPT-6.2 sol in Codex CLI"). */
+	note?: string;
 	/** Present and true only for editors allowed to open /admin. */
 	admin?: boolean;
 }
@@ -175,11 +182,16 @@ export interface AdminBattle {
 	prompt: string;
 	lyrics: string | null;
 	user: string;
+	userKind: 'person' | 'service';
 	createdAt: string;
 	votedAt: string | null;
+	unlistenable: 'a' | 'b' | 'both' | null;
+	/** Why the listener chose as they did, in their own words. */
+	comment: string | null;
 	/** open: dealt and still returned to its listener; skipped: Skip pressed, that pair never comes back; put_back: New battle or changed preferences, the pair may come back; abandoned: unanswered for over an hour, may come back. */
 	status: 'voted' | 'skipped' | 'put_back' | 'open' | 'abandoned';
 	choice: 'a' | 'b' | 'tie' | 'both_bad' | null;
+	adherence: 'a' | 'b' | 'tie' | null;
 	reasons: string[];
 	listenA: number | null;
 	listenB: number | null;
@@ -215,7 +227,7 @@ export interface Battle {
 		reasons: string[];
 		/** Second required question, rated on its own (adherence to the request). */
 		secondary?: { id: string; question: string; choices: string[] };
-		rules: { require_listen_seconds: number };
+		rules: { require_listen_seconds: number; unlistenable_listen_seconds?: number };
 	};
 }
 
@@ -349,6 +361,9 @@ export interface BriefTake {
 	note?: string;
 	audioUrl?: string;
 	modelVersion?: string;
+	/** Votes on this take, and how many marked it unlistenable. */
+	votes?: number;
+	unlistenable?: number;
 }
 
 /** One take in full, for editors (GET /admin/take). */
@@ -368,9 +383,74 @@ export interface AdminTake {
 		audioKey: string;
 		importedAt: string;
 		meta: Record<string, any>;
+		votes: number;
+		unlistenable: number;
 	};
 	/** mib's generation record from disk, for a take not imported yet. */
 	record?: Record<string, any>;
+	/** Votes on this take that came with a comment, newest first. */
+	comments?: TakeComment[];
+}
+
+export interface TakeComment {
+	user: string;
+	userKind: 'person' | 'service';
+	/** What the vote meant for this take. */
+	outcome: 'won' | 'lost' | 'tie' | 'both_bad' | 'unlistenable';
+	comment: string;
+	votedAt: string;
+}
+
+export interface AdminKey {
+	id: string;
+	/** The key's first characters, to tell keys apart; the key itself is shown once. */
+	prefix: string;
+	createdAt: string;
+	lastUsedAt: string | null;
+	revokedAt: string | null;
+}
+
+export interface AdminUser {
+	id: string;
+	username: string;
+	kind: 'person' | 'service';
+	note: string;
+	admin: boolean;
+	createdAt: string;
+	votes: number;
+	lastVoteAt: string | null;
+	passkeys: number;
+	keys: AdminKey[];
+}
+
+export const CHOICE_LABEL: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'About the same', both_bad: 'Both are bad' };
+
+/** A battle's public page: its id as 32 hex digits. */
+export const battleHref = (id: string) => `/battle/${id.replaceAll('-', '')}`;
+/** A battle's editor page. */
+export const adminBattleHref = (id: string) => `/admin/battles/${id.replaceAll('-', '')}`;
+
+/** One battle as anyone may see it (GET /battles/{id}). Systems are named
+ * (reveal) only to its listener and editors until the experiment closes. */
+export interface PublicBattle {
+	id: string;
+	experiment: string;
+	experimentStatus: string;
+	task: string;
+	familySlug: string;
+	user: string;
+	userKind: 'person' | 'service';
+	mine: boolean;
+	status: 'voted' | 'open' | 'skipped' | 'put_back' | 'abandoned';
+	createdAt: string;
+	votedAt: string | null;
+	choice: 'a' | 'b' | 'tie' | 'both_bad' | null;
+	adherence: 'a' | 'b' | 'tie' | null;
+	reasons: string[];
+	unlistenable: 'a' | 'b' | 'both' | null;
+	/** The request and both songs; present for voted battles, and for the listener's own. */
+	battle: Battle | null;
+	reveal: Reveal | null;
 }
 
 /** Path of a take's editor page; the system id's slash becomes "__". */

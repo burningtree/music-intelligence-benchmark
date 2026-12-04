@@ -33,6 +33,8 @@ type user struct {
 	AvatarKey *string
 	CreatedAt time.Time
 	Admin     bool
+	Kind      string // person, or service (an AI judge signed in with an API key)
+	Note      string
 	creds     []webauthn.Credential
 }
 
@@ -58,11 +60,11 @@ func (s *Server) loadCredentials(ctx context.Context, u *user) error {
 	return rows.Err()
 }
 
-const userCols = `id::text, username, webauthn_id, bio, avatar_key, created_at, is_admin`
+const userCols = `id::text, username, webauthn_id, bio, avatar_key, created_at, is_admin, kind, note`
 
 func scanUser(row interface{ Scan(...any) error }) (*user, error) {
 	u := &user{}
-	err := row.Scan(&u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin)
+	err := row.Scan(&u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note)
 	return u, err
 }
 
@@ -187,11 +189,33 @@ func (s *Server) startSession(ctx context.Context, w http.ResponseWriter, userID
 }
 
 func (s *Server) currentUser(r *http.Request) (*user, error) {
+	// Service accounts (AI judges) send "Authorization: Bearer mib_…" instead of
+	// a session cookie. A key that is unknown or revoked is an error, not a
+	// silent fall back to the cookie, so a broken setup shows at once.
+	if h := r.Header.Get("Authorization"); h != "" {
+		key, ok := strings.CutPrefix(h, "Bearer ")
+		if !ok || !strings.HasPrefix(key, apiKeyPrefix) {
+			return nil, errBadKey
+		}
+		var keyID string
+		row := s.db.QueryRow(r.Context(), `SELECT k.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note
+			FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = $1 AND k.revoked_at IS NULL AND u.kind = 'service'`, hashToken(key))
+		u := &user{}
+		err := row.Scan(&keyID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note)
+		if isNotFound(err) {
+			return nil, errBadKey
+		} else if err != nil {
+			return nil, err
+		}
+		u.Admin = false // a key never opens editor pages
+		_, _ = s.db.Exec(r.Context(), `UPDATE api_keys SET last_used_at = now() WHERE id = $1`, keyID)
+		return u, nil
+	}
 	ck, err := r.Cookie(sessionCookie)
 	if err != nil || ck.Value == "" {
 		return nil, nil
 	}
-	row := s.db.QueryRow(r.Context(), `SELECT u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin
+	row := s.db.QueryRow(r.Context(), `SELECT u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note
 		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now()`, hashToken(ck.Value))
 	u, err := scanUser(row)
 	if isNotFound(err) {
@@ -200,6 +224,13 @@ func (s *Server) currentUser(r *http.Request) (*user, error) {
 	return u, err
 }
 
+// API keys: "mib_" and 32 random bytes; only their sha256 is stored.
+const apiKeyPrefix = "mib_"
+
+var errBadKey = errors.New("unknown or revoked API key")
+
+func newAPIKey() string { return apiKeyPrefix + randomToken(32) }
+
 type ctxKey struct{}
 
 func userFrom(r *http.Request) *user { return r.Context().Value(ctxKey{}).(*user) }
@@ -207,7 +238,10 @@ func userFrom(r *http.Request) *user { return r.Context().Value(ctxKey{}).(*user
 func (s *Server) requireUser(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		u, err := s.currentUser(r)
-		if err != nil {
+		if errors.Is(err, errBadKey) {
+			writeErr(w, http.StatusUnauthorized, "bad_key", "This API key is unknown or revoked.")
+			return
+		} else if err != nil {
 			s.internal(w, err)
 			return
 		}

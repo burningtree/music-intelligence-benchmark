@@ -4,11 +4,17 @@ import { type Battle, rate } from './stats.ts';
 
 export const METHOD = 'bradley-terry · ties as half wins · ridge 0.05 · bootstrap 300';
 
-async function battles(experiments: string[]): Promise<Battle[]> {
+/** Who cast the votes a board counts: people, or AI judges (service accounts).
+ * The two are never pooled (spec: automatic scores are reported apart from human preference). */
+export type Judges = 'human' | 'ai';
+const JUDGES: Judges[] = ['human', 'ai'];
+
+async function battles(experiments: string[], judges: Judges): Promise<Battle[]> {
+	const kind = judges === 'ai' ? 'service' : 'person';
 	const rows = await db()`SELECT oa.system_id AS a, ob.system_id AS b, bt.choice, bt.experiment_id FROM battles bt
 		JOIN outputs oa ON oa.id = bt.output_a JOIN outputs ob ON ob.id = bt.output_b
-		JOIN experiments e ON e.id = bt.experiment_id
-		WHERE bt.experiment_id = ANY(${experiments}) AND bt.voted_at IS NOT NULL
+		JOIN experiments e ON e.id = bt.experiment_id JOIN users u ON u.id = bt.user_id
+		WHERE bt.experiment_id = ANY(${experiments}) AND bt.voted_at IS NOT NULL AND u.kind = ${kind}
 			AND oa.system_id = ANY(e.systems) AND ob.system_id = ANY(e.systems)`; // votes on a removed system no longer count
 	return rows.map((r) => ({ a: r.a, b: r.b, choice: r.choice, stratum: r.experiment_id }));
 }
@@ -19,13 +25,19 @@ export async function compute(experiment: string, family = true): Promise<number
 	const [row] = await sql`SELECT e.systems, t.family_code FROM experiments e
 		JOIN tasks t ON t.id = e.task_id WHERE e.id = ${experiment}`;
 	if (!row) fail(`unknown experiment '${experiment}'`);
-	const bs = await battles([experiment]);
-	const rows = rate(row.systems, bs);
-	await sql`INSERT INTO leaderboards (experiment_id, method, votes, rows)
-		VALUES (${experiment}, ${METHOD}, ${bs.length}, ${sql.json(rows as any)})`;
-	console.log(`${experiment}: rated ${bs.length} votes`);
+	let n = 0;
+	for (const judges of JUDGES) {
+		const bs = await battles([experiment], judges);
+		// An AI board is kept only once AI judges have voted (and then stays current).
+		if (judges === 'ai' && !bs.length && !(await sql`SELECT 1 FROM leaderboards WHERE experiment_id = ${experiment} AND judges = 'ai' LIMIT 1`).length) continue;
+		const rows = rate(row.systems, bs);
+		await sql`INSERT INTO leaderboards (experiment_id, method, votes, rows, judges)
+			VALUES (${experiment}, ${METHOD}, ${bs.length}, ${sql.json(rows as any)}, ${judges})`;
+		console.log(`${experiment}: rated ${bs.length} ${judges} votes`);
+		if (judges === 'human') n = bs.length;
+	}
 	if (family) await computeFamily(row.family_code);
-	return bs.length;
+	return n;
 }
 
 /** One ranking per family: Bradley-Terry over the pooled votes of all its
@@ -40,12 +52,17 @@ export async function computeFamily(code: string): Promise<number> {
 	// earlier ranking never stays up on votes that no longer count.
 	const ids = exps.map((e) => e.id as string);
 	const systems = [...new Set(exps.flatMap((e) => e.systems as string[]))].sort();
-	const bs = ids.length ? await battles(ids) : [];
-	const rows = rate(systems, bs, { balance: true });
-	await sql`INSERT INTO leaderboards (family_code, experiments, method, votes, rows)
-		VALUES (${code}, ${ids}, ${METHOD + ' · pooled, tasks weighted equally'}, ${bs.length}, ${sql.json(rows as any)})`;
-	console.log(`${code}: rated ${bs.length} votes from ${ids.length} experiments`);
-	return bs.length;
+	let n = 0;
+	for (const judges of JUDGES) {
+		const bs = ids.length ? await battles(ids, judges) : [];
+		if (judges === 'ai' && !bs.length && !(await sql`SELECT 1 FROM leaderboards WHERE family_code = ${code} AND judges = 'ai' LIMIT 1`).length) continue;
+		const rows = rate(systems, bs, { balance: true });
+		await sql`INSERT INTO leaderboards (family_code, experiments, method, votes, rows, judges)
+			VALUES (${code}, ${ids}, ${METHOD + ' · pooled, tasks weighted equally'}, ${bs.length}, ${sql.json(rows as any)}, ${judges})`;
+		console.log(`${code}: rated ${bs.length} ${judges} votes from ${ids.length} experiments`);
+		if (judges === 'human') n = bs.length;
+	}
+	return n;
 }
 
 export async function computeAll() {

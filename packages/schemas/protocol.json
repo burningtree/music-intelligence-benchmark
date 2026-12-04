@@ -91,6 +91,11 @@
         "require_listen_seconds": {
           "type": "number",
           "minimum": 0
+        },
+        "unlistenable_listen_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "When set, a listener may mark a side unlistenable after playing this many seconds of it: the other side wins (both marked: both_bad) without the require_listen_seconds rule."
         }
       }
     }

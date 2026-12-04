@@ -11,3 +11,5 @@ __pycache__/
 # local Postgres cluster, media and generated audio
 .data/
 generation/
+# AI judge API keys (see agents.env.example)
+agents.env

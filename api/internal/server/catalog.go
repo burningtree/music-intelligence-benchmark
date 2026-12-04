@@ -201,7 +201,7 @@ func (s *Server) getSystem(w http.ResponseWriter, r *http.Request) {
 		FROM leaderboards l JOIN experiments e ON e.id = l.experiment_id JOIN tasks t ON t.id = e.task_id
 		JOIN families f ON f.code = t.family_code,
 		jsonb_array_elements(l.rows) elem
-		WHERE elem->>'system' = $1 ORDER BY l.experiment_id, l.computed_at DESC`, id)
+		WHERE elem->>'system' = $1 AND l.judges = 'human' ORDER BY l.experiment_id, l.computed_at DESC`, id)
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -226,7 +226,7 @@ func (s *Server) getSystem(w http.ResponseWriter, r *http.Request) {
 	// Placements on the latest family boards.
 	frows, err := s.db.Query(ctx, `SELECT f.code, f.slug, f.title, elem FROM (
 			SELECT DISTINCT ON (family_code) * FROM leaderboards
-			WHERE family_code IS NOT NULL ORDER BY family_code, computed_at DESC) l
+			WHERE family_code IS NOT NULL AND judges = 'human' ORDER BY family_code, computed_at DESC) l
 		JOIN families f ON f.code = l.family_code, jsonb_array_elements(l.rows) elem
 		WHERE elem->>'system' = $1 ORDER BY f.sort`, id)
 	if err != nil {
@@ -270,7 +270,7 @@ func (s *Server) getLeaderboard(w http.ResponseWriter, r *http.Request) {
 		rowsJSON   json.RawMessage = json.RawMessage("[]")
 	)
 	err = s.db.QueryRow(ctx, `SELECT computed_at, method, votes, rows FROM leaderboards
-		WHERE experiment_id = $1 ORDER BY computed_at DESC LIMIT 1`, id).Scan(&computedAt, &method, &votes, &rowsJSON)
+		WHERE experiment_id = $1 AND judges = 'human' ORDER BY computed_at DESC LIMIT 1`, id).Scan(&computedAt, &method, &votes, &rowsJSON)
 	if err != nil && !isNotFound(err) {
 		s.internal(w, err)
 		return

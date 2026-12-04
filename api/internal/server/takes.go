@@ -31,6 +31,9 @@ func (s *Server) adminTake(w http.ResponseWriter, r *http.Request) {
 		AudioKey     string          `json:"audioKey"`
 		ImportedAt   time.Time       `json:"importedAt"`
 		Meta         json.RawMessage `json:"meta"`
+		// Votes on this take, and how many marked it unlistenable.
+		Votes        int `json:"votes"`
+		Unlistenable int `json:"unlistenable"`
 	}
 	out := map[string]any{"experiment": nil, "brief": nil, "status": "missing"}
 
@@ -65,14 +68,46 @@ func (s *Server) adminTake(w http.ResponseWriter, r *http.Request) {
 	out["brief"] = b
 
 	var o output
-	err = s.db.QueryRow(ctx, `SELECT audio_key, duration_s, lufs, source_sha256, created_at, meta FROM outputs
-		WHERE experiment_id = $1 AND system_id = $2 AND brief_id = $3 AND take = $4`, experiment, sys, brief, take).
-		Scan(&o.AudioKey, &o.DurationS, &o.LUFS, &o.SourceSHA256, &o.ImportedAt, &o.Meta)
+	err = s.db.QueryRow(ctx, `SELECT o.audio_key, o.duration_s, o.lufs, o.source_sha256, o.created_at, o.meta, `+outputVotes+` FROM outputs o
+		WHERE o.experiment_id = $1 AND o.system_id = $2 AND o.brief_id = $3 AND o.take = $4`, experiment, sys, brief, take).
+		Scan(&o.AudioKey, &o.DurationS, &o.LUFS, &o.SourceSHA256, &o.ImportedAt, &o.Meta, &o.Votes, &o.Unlistenable)
 	switch {
 	case err == nil:
 		o.AudioURL = mediaURL(o.AudioKey)
 		out["status"] = "imported"
 		out["output"] = o
+		// The votes this take took part in that came with a comment.
+		type comment struct {
+			User     string    `json:"user"`
+			UserKind string    `json:"userKind"`
+			Outcome  string    `json:"outcome"` // won, lost, tie, both_bad or unlistenable, for this take
+			Comment  string    `json:"comment"`
+			VotedAt  time.Time `json:"votedAt"`
+		}
+		comments := []comment{}
+		crows, err := s.db.Query(ctx, `SELECT u.username, u.kind,
+				CASE WHEN (bt.output_a = o.id AND bt.unlistenable IN ('a', 'both')) OR (bt.output_b = o.id AND bt.unlistenable IN ('b', 'both')) THEN 'unlistenable'
+				     WHEN bt.choice IN ('tie', 'both_bad') THEN bt.choice
+				     WHEN (bt.choice = 'a') = (bt.output_a = o.id) THEN 'won' ELSE 'lost' END,
+				bt.comment, bt.voted_at
+			FROM outputs o JOIN battles bt ON (bt.output_a = o.id OR bt.output_b = o.id) JOIN users u ON u.id = bt.user_id
+			WHERE o.experiment_id = $1 AND o.system_id = $2 AND o.brief_id = $3 AND o.take = $4
+			  AND bt.voted_at IS NOT NULL AND bt.comment IS NOT NULL ORDER BY bt.voted_at DESC`, experiment, sys, brief, take)
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		for crows.Next() {
+			var c comment
+			if err := crows.Scan(&c.User, &c.UserKind, &c.Outcome, &c.Comment, &c.VotedAt); err != nil {
+				crows.Close()
+				s.internal(w, err)
+				return
+			}
+			comments = append(comments, c)
+		}
+		crows.Close()
+		out["comments"] = comments
 	case !isNotFound(err):
 		s.internal(w, err)
 		return

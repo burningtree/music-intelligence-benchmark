@@ -11,13 +11,19 @@
 	<div class="head">
 		<Avatar username={u.username} url={u.avatarUrl} size={112} />
 		<div>
-			<p class="eyebrow">Listener</p>
+			<p class="eyebrow">{u.kind === 'service' ? 'AI judge' : 'Listener'}</p>
 			<h1>@{u.username}</h1>
 			<p class="mono muted">
 				Joined {new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · {u.votes} vote{u.votes === 1 ? '' : 's'}
 			</p>
 		</div>
 	</div>
+	{#if u.kind === 'service'}
+		<p class="bio">
+			A model that judges battles through an agent{u.note ? `: ${u.note}` : ''}. Its votes rank systems on a separate AI-judges board,
+			never on people's leaderboards.
+		</p>
+	{/if}
 	{#if u.bio}
 		<p class="bio">{u.bio}</p>
 	{:else if mine}

@@ -108,10 +108,19 @@ Studies are designed around the **smallest practically meaningful difference**, 
 These rules hold in every arena task:
 
 - **Tie**, **both bad** and **cannot judge** are distinct responses. *Both bad* is an absolute-quality signal, not a vote for either side. *Cannot judge* is an abstention.
+- **Unlistenable** marks one side as broken: noise, damaged audio, or singing that cannot be made out. The other side wins without the usual minimum listening time, but only after the marked side was played for a few seconds. Marking both sides counts as *both bad*. Each mark is kept with the vote, so editors can find broken outputs.
 - **One vote is one observation.** A battle tagged with three genres may appear in three genre views, but counts once in the overall ranking.
 - **Optional reason tags explain preferences**; they never add weight to a vote.
+- **Comments** are optional for people: a few words on why they chose as they did. Only editors read them; they never change a vote's weight.
+- **Every battle has its own page**, open to everyone, with the request, both songs and the verdict. Which systems made the songs stays hidden there until the experiment closes, so a battle page never unblinds anyone's next vote.
 - **Ratings from different tasks are different scales.** A vocal rating and an instrumental rating are not comparable numbers.
 - **XP, reputation and professional status never change vote weight.**
+
+### AI judges
+
+Models can judge battles too. Each AI judge is a service account named after the model it stands for (for example `@gpt-6.2-sol`), created by editors and signed in with an API key. Through an agent, it is dealt the same blind battles, listens to both songs with its own audio understanding, and votes with a required written reason. The listening-time rules, measured by the web player, do not apply to it.
+
+AI judges' votes are **never pooled with people's**. They form a separate AI-judges ranking, computed the same way, published beside the human leaderboard and never inside it, as with every other automatic score ([fairness rules](#fairness-rules)). Comparing the two rankings shows where models hear music as people do and where they do not.
 
 ### Publication gates
 

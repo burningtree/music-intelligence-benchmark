@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { AdminBattle, AdminSide } from '#lib/api.ts';
+	import { adminBattleHref, type AdminBattle, type AdminSide } from '#lib/api.ts';
 
 	let { data } = $props();
 	const log = $derived(data.log);
 	const experiment = $derived(page.url.searchParams.get('experiment') ?? '');
 	const shown = $derived(page.url.searchParams.get('state') ?? 'all');
 	const older = $derived(page.url.searchParams.has('before'));
-	let open = $state<string | null>(null);
 
 	const CHOICE: Record<string, string> = { a: 'A better', b: 'B better', tie: 'Tie', both_bad: 'Both bad' };
 
@@ -106,9 +105,11 @@
 				</thead>
 				<tbody>
 					{#each log.battles as b (b.id)}
-						<tr class="row" class:open={open === b.id} onclick={() => (open = open === b.id ? null : b.id)}>
-							<td class="mono nowrap">{when(b.createdAt)}</td>
-							<td><a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a></td>
+						<tr class="row" onclick={() => goto(adminBattleHref(b.id))}>
+							<td class="mono nowrap"><a href={adminBattleHref(b.id)}>{when(b.createdAt)}</a></td>
+							<td>
+								<a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a>{#if b.userKind === 'service'}<span class="badge ai" title="An AI judge: a model voting through an agent">AI</span>{/if}{#if b.comment}<span class="has-comment" title={b.comment} aria-label="Has a comment">💬</span>{/if}
+							</td>
 							<td><span class="mono">{b.brief}</span> <span class="muted">{b.briefTitle}</span></td>
 							<td class:win={won(b, 'a')}>{b.a.name} <span class="mono muted">t{b.a.take}</span>{#if changed(b.a)}<span class="dot" title="The service changed the request">●</span>{/if}</td>
 							<td class:win={won(b, 'b')}>{b.b.name} <span class="mono muted">t{b.b.take}</span>{#if changed(b.b)}<span class="dot" title="The service changed the request">●</span>{/if}</td>
@@ -121,53 +122,6 @@
 							</td>
 							<td class="num mono">{secs(b.listenA)} / {secs(b.listenB)}</td>
 						</tr>
-						{#if open === b.id}
-							<tr class="detail">
-								<td colspan="7">
-									<div class="meta mono muted">
-										{b.experiment} · battle {b.id}{#if b.votedAt} · voted {when(b.votedAt)}{/if}{#if b.reasons.length} · reasons: {b.reasons.join(', ')}{/if}
-									</div>
-									<div class="cols">
-										<section>
-											<h3>What voters saw</h3>
-											<p class="label mono muted">Prompt</p>
-											<p class="text">{b.prompt}</p>
-											{#if b.lyrics}
-												<p class="label mono muted">Lyrics</p>
-												<pre>{b.lyrics}</pre>
-											{/if}
-										</section>
-										{#each [['A', b.a], ['B', b.b]] as const as [label, s] (label)}
-											<section class:win={won(b, label === 'A' ? 'a' : 'b')}>
-												<h3>{label}: {s.name} <span class="mono muted">t{s.take}</span></h3>
-												<p class="mono muted small">{s.model || s.system} · {Math.round(s.durationS)}s</p>
-												<audio controls preload="none" src={s.audioUrl}></audio>
-												{#if s.used}
-													{#if s.used.title}<p class="label mono muted">Title</p><p class="text">{s.used.title}</p>{/if}
-													{#if s.used.style}
-														<p class="label mono muted">
-															Style it used {#if s.used.style_changed}<span class="badge badge-signal">rewritten</span>{:else}<span class="badge">as given</span>{/if}
-														</p>
-														<p class="text">{s.used.style}</p>
-													{/if}
-													{#if s.used.lyrics}
-														<p class="label mono muted">
-															Lyrics it used
-															{#if s.used.lyrics_changed === 'written'}<span class="badge">written by the system</span>
-															{:else if s.used.lyrics_changed}<span class="badge badge-signal">changed</span>
-															{:else}<span class="badge">as given</span>{/if}
-														</p>
-														<pre>{s.used.lyrics}</pre>
-													{/if}
-												{:else}
-													<p class="muted small">The service reported nothing about what it used.</p>
-												{/if}
-											</section>
-										{/each}
-									</div>
-								</td>
-							</tr>
-						{/if}
 					{/each}
 				</tbody>
 			</table>
@@ -177,15 +131,20 @@
 </div>
 
 <style>
+	.badge.ai {
+		margin-left: 6px;
+		padding: 1px 6px;
+	}
+	.has-comment {
+		margin-left: 6px;
+		font-size: 0.8rem;
+	}
 	.page {
 		padding-top: 20px;
 		max-width: 1200px;
 	}
 	.muted {
 		color: var(--muted);
-	}
-	.small {
-		font-size: 0.85rem;
 	}
 	.stats {
 		display: flex;
@@ -233,8 +192,7 @@
 	.row {
 		cursor: pointer;
 	}
-	.row:hover,
-	.row.open {
+	.row:hover {
 		background: color-mix(in srgb, var(--ink) 4%, transparent);
 	}
 	.nowrap {
@@ -249,54 +207,6 @@
 		font-size: 0.6rem;
 		margin-left: 6px;
 		vertical-align: middle;
-	}
-	.detail td {
-		background: color-mix(in srgb, var(--ink) 2%, transparent);
-	}
-	.meta {
-		font-size: 0.75rem;
-		margin-bottom: 12px;
-	}
-	.cols {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: 16px;
-	}
-	section {
-		border: 1px solid var(--line);
-		border-radius: 10px;
-		padding: 12px 14px;
-		background: var(--surface);
-		min-width: 0;
-	}
-	section.win {
-		border-color: var(--ok);
-	}
-	h3 {
-		font-size: 1rem;
-		margin: 0 0 4px;
-	}
-	.label {
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		margin: 12px 0 4px;
-	}
-	.text {
-		margin: 0;
-		font-size: 0.9rem;
-	}
-	pre {
-		white-space: pre-wrap;
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		margin: 0;
-		max-height: 260px;
-		overflow: auto;
-	}
-	audio {
-		width: 100%;
-		margin-top: 6px;
 	}
 	.more {
 		margin-top: 14px;

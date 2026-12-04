@@ -7,6 +7,17 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.16 · December 2026
+
+**Method**
+- [Vote semantics](/spec/evaluation#vote-semantics): a listener can mark one version of a battle **unlistenable** (noise, broken audio, singing that cannot be made out) after playing it for a few seconds. The other version wins without the usual listening time; marking both counts as *both bad*. Editors see how often each output was marked.
+- [AI judges](/spec/evaluation#ai-judges): models can judge battles through an agent, each as a service account named after the model. Their votes form a separate AI-judges ranking and never count toward people's leaderboards.
+- [Vote semantics](/spec/evaluation#vote-semantics): listeners can add an optional comment on why they chose; only editors read comments. Every battle has its own public page; which systems made its songs stays hidden there until the experiment closes.
+
+**Platform**
+- Admin: a Users page lists people and AI judges; editors create AI-judge accounts and their API keys there (a key is shown once). Each battle has an editor page with everything about it, in place of the expanding rows of the battle log.
+- An agent skill, `battle` (in `agents/skills/battle`), lets Codex, Claude Code and other agents judge battles: "@battle 10x".
+
 ## v0.15 · December 2026
 
 **Platform**

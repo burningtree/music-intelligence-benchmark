@@ -32,7 +32,9 @@
 					['Source file', meta.source_file, true],
 					['Source SHA-256', o.sourceSha256, true],
 					['Served file', o.audioKey, true],
-					['Imported', when(o.importedAt)]
+					['Imported', when(o.importedAt)],
+					['Votes', String(o.votes)],
+					['Marked unlistenable', o.unlistenable ? `${o.unlistenable} of ${o.votes}` : null]
 				]
 			: []
 	);
@@ -64,6 +66,9 @@
 		{#if data.system}<WeightsBadge weights={data.system.weights} />{/if}
 		<span class="badge">{data.experiment.task} · {data.experiment.status}</span>
 		<a class="badge" href={systemHref(data.system, data.systemId)}>Model page</a>
+		{#if o?.unlistenable}
+			<span class="badge flagged" title="Listeners marked this take unlistenable instead of comparing it">⚑ Unlistenable in {o.unlistenable} of {o.votes} votes</span>
+		{/if}
 	</div>
 
 	{#if o}
@@ -96,6 +101,23 @@
 			{/if}
 		</section>
 	</div>
+
+	{#if data.comments?.length}
+		<h2>Comments <span class="muted small">{data.comments.length}</span></h2>
+		<p class="muted small">Why listeners chose as they did, from votes this take was in.</p>
+		<ul class="comments">
+			{#each data.comments as c (c.votedAt + c.user)}
+				<li class="card">
+					<p class="who">
+						<a href="/u/{c.user}">@{c.user}</a>{#if c.userKind === 'service'}<span class="badge">AI</span>{/if}
+						<span class="badge out-{c.outcome}">{{ won: 'chose this take', lost: 'chose the other', tie: 'about the same', both_bad: 'both bad', unlistenable: 'unlistenable' }[c.outcome]}</span>
+						<span class="muted small">{new Date(c.votedAt).toLocaleDateString()}</span>
+					</p>
+					<p class="text">{c.comment}</p>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
 	<h2>Brief</h2>
 	<p class="card prompt">{data.brief.prompt}</p>
@@ -131,6 +153,40 @@
 </div>
 
 <style>
+	.comments {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 20px;
+		display: grid;
+		gap: 8px;
+	}
+	.comments li {
+		padding: 10px 14px;
+	}
+	.who {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin: 0 0 4px;
+	}
+	.who a {
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.comments .text {
+		margin: 0;
+		white-space: pre-wrap;
+	}
+	.out-won {
+		color: var(--ok);
+		border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+	}
+	.out-unlistenable,
+	.out-lost {
+		color: var(--bad);
+		border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+	}
 	.page {
 		padding-top: 20px;
 		max-width: 1000px;
@@ -226,5 +282,9 @@
 	}
 	details .code {
 		margin-top: 12px;
+	}
+	.badge.flagged {
+		color: var(--bad);
+		border-color: color-mix(in srgb, var(--bad) 50%, transparent);
 	}
 </style>

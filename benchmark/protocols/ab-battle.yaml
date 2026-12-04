@@ -14,3 +14,7 @@ rules:
   randomise_order: true
   hide_identity_until_vote: true
   require_listen_seconds: 10  # each side must be played before voting
+  # A side can be marked unlistenable (noise, broken audio, garbled or inaudible
+  # singing) once this much of it was played; the other side then wins and the
+  # listen rule above no longer applies. Both marked counts as both_bad.
+  unlistenable_listen_seconds: 3

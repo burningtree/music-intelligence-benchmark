@@ -4,7 +4,8 @@
 	let { children } = $props();
 	const tabs = [
 		{ href: '/admin', label: 'Battle log' },
-		{ href: '/admin/briefs', label: 'Briefs' }
+		{ href: '/admin/briefs', label: 'Briefs' },
+		{ href: '/admin/users', label: 'Users' }
 	];
 	const on = (href: string) =>
 		href === '/admin' ? page.url.pathname === '/admin' : page.url.pathname === href || page.url.pathname.startsWith(href + '/');

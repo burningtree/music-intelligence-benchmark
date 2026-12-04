@@ -8,6 +8,8 @@
 	const f = $derived(data.family);
 	const experiments = $derived(data.experiments);
 	const board = $derived(data.lb.board);
+	/** AI judges' ranking: same method, their votes only, never pooled with people's. */
+	const aiBoard = $derived(data.lb.aiBoard?.votesRated ? data.lb.aiBoard : null);
 	const systems = $derived(board?.systems ?? {});
 	const specUrl = $derived(`${PUBLIC_SPEC_URL}/${f.spec}`);
 	const live = $derived(experiments.some((e) => e.status === 'active'));
@@ -103,6 +105,29 @@
 			{/each}
 		{/if}
 
+		{#if aiBoard}
+			<section id="ai-judges" class="task ai">
+				<div class="board-head">
+					<div>
+						<h2>AI judges</h2>
+						<p class="mono muted">{aiBoard.votesRated} votes rated · updated {new Date(aiBoard.computedAt).toLocaleString()}</p>
+					</div>
+				</div>
+				<p class="intro">
+					The same battles judged by models that listen to both songs through an agent and say why they chose. Their votes make this
+					separate ranking and never count toward the leaderboard above, which is people's alone.
+				</p>
+				{#if data.lb.judges.length}
+					<ul class="judges">
+						{#each data.lb.judges as j (j.username)}
+							<li><a href="/u/{j.username}" title={j.note || undefined}>@{j.username}</a> <span class="mono muted">{j.votes}</span></li>
+						{/each}
+					</ul>
+				{/if}
+				<RatingTable rows={withAll(aiBoard.rows, allSystems)} systems={{ ...systems, ...aiBoard.systems }} />
+			</section>
+		{/if}
+
 		<p class="hint method">
 			Bradley-Terry ratings on an Elo-like scale centred at 1000; ties and "both bad" count as half a win each. Intervals and rank
 			ranges come from bootstrapping the votes; overlapping intervals mean the systems cannot yet be told apart.
@@ -190,6 +215,26 @@
 		align-items: center;
 		gap: 8px;
 		flex-wrap: wrap;
+	}
+	.ai {
+		margin-top: 48px;
+	}
+	.judges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		list-style: none;
+		padding: 0;
+		margin: 0 0 14px;
+	}
+	.judges li {
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 3px 10px;
+		font-size: 0.88rem;
+	}
+	.judges a {
+		text-decoration: none;
 	}
 	.task .board-head {
 		margin-bottom: 10px;

@@ -76,6 +76,7 @@ func (s *Server) Handler() http.Handler {
 
 	// Listening battles.
 	mux.HandleFunc("POST /api/battles", s.requireUser(s.nextBattle))
+	mux.HandleFunc("GET /api/battles/{id}", s.getBattle)
 	mux.HandleFunc("POST /api/battles/{id}/vote", s.requireUser(s.vote))
 	mux.HandleFunc("POST /api/battles/{id}/skip", s.requireUser(s.skipBattle))
 	mux.HandleFunc("POST /api/battles/{id}/put-back", s.requireUser(s.putBackBattle))
@@ -102,6 +103,11 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /api/admin/battles", s.requireAdmin(s.adminBattles))
 	mux.HandleFunc("GET /api/admin/take", s.requireAdmin(s.adminTake))
+	mux.HandleFunc("GET /api/admin/battles/{id}", s.requireAdmin(s.adminBattle))
+	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.adminUsers))
+	mux.HandleFunc("POST /api/admin/users", s.requireAdmin(s.adminCreateService))
+	mux.HandleFunc("POST /api/admin/users/{id}/keys", s.requireAdmin(s.adminCreateKey))
+	mux.HandleFunc("DELETE /api/admin/keys/{id}", s.requireAdmin(s.adminRevokeKey))
 
 	return s.logRequests(s.checkOrigin(mux))
 }

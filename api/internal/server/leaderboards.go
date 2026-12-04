@@ -19,10 +19,10 @@ type board struct {
 }
 
 // latestFamilyBoard returns nil when the family has no board of that kind yet.
-func (s *Server) latestFamilyBoard(ctx context.Context, code string) (*board, error) {
+func (s *Server) latestFamilyBoard(ctx context.Context, code, judges string) (*board, error) {
 	b := &board{}
 	err := s.db.QueryRow(ctx, `SELECT computed_at, method, votes, experiments, rows FROM leaderboards
-		WHERE family_code = $1 ORDER BY computed_at DESC LIMIT 1`, code).
+		WHERE family_code = $1 AND judges = $2 ORDER BY computed_at DESC LIMIT 1`, code, judges).
 		Scan(&b.ComputedAt, &b.Method, &b.VotesRated, &b.Experiments, &b.Rows)
 	if isNotFound(err) {
 		return nil, nil
@@ -81,7 +81,7 @@ func (s *Server) listLeaderboards(w http.ResponseWriter, r *http.Request) {
 	out := make([]item, 0, len(fams))
 	for _, f := range fams {
 		it := item{Family: f}
-		if it.Board, err = s.latestFamilyBoard(ctx, f.Code); err != nil {
+		if it.Board, err = s.latestFamilyBoard(ctx, f.Code, "human"); err != nil {
 			s.internal(w, err)
 			return
 		}
@@ -102,7 +102,7 @@ func (s *Server) getFamilyLeaderboard(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	b, err := s.latestFamilyBoard(ctx, f.Code)
+	b, err := s.latestFamilyBoard(ctx, f.Code, "human")
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -129,7 +129,7 @@ func (s *Server) getFamilyLeaderboard(w http.ResponseWriter, r *http.Request) {
 	}
 	rows.Close()
 	for i := range exps {
-		err := s.db.QueryRow(ctx, `SELECT rows FROM leaderboards WHERE experiment_id = $1
+		err := s.db.QueryRow(ctx, `SELECT rows FROM leaderboards WHERE experiment_id = $1 AND judges = 'human'
 			ORDER BY computed_at DESC LIMIT 1`, exps[i].Experiment.ID).Scan(&exps[i].Rows)
 		if err != nil && !isNotFound(err) {
 			s.internal(w, err)
@@ -158,5 +158,35 @@ func (s *Server) getFamilyLeaderboard(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"family": f, "board": b, "experiments": exps})
+	// AI judges: their own board, never pooled with people's votes, and who they are.
+	ai, err := s.latestFamilyBoard(ctx, f.Code, "ai")
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	type judge struct {
+		Username string `json:"username"`
+		Note     string `json:"note"`
+		Votes    int    `json:"votes"`
+	}
+	judges := []judge{}
+	jrows, err := s.db.Query(ctx, `SELECT u.username, u.note, count(*) FROM battles bt
+		JOIN users u ON u.id = bt.user_id JOIN experiments e ON e.id = bt.experiment_id JOIN tasks t ON t.id = e.task_id
+		WHERE u.kind = 'service' AND bt.voted_at IS NOT NULL AND t.family_code = $1
+		GROUP BY u.username, u.note ORDER BY count(*) DESC, u.username`, f.Code)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	for jrows.Next() {
+		var j judge
+		if err := jrows.Scan(&j.Username, &j.Note, &j.Votes); err != nil {
+			jrows.Close()
+			s.internal(w, err)
+			return
+		}
+		judges = append(judges, j)
+	}
+	jrows.Close()
+	writeJSON(w, http.StatusOK, map[string]any{"family": f, "board": b, "experiments": exps, "aiBoard": ai, "judges": judges})
 }

@@ -22,6 +22,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -99,6 +100,7 @@ type client struct {
 	t    *testing.T
 	base string
 	http *http.Client
+	key  string // API key, sent as a bearer token
 }
 
 func (c *client) do(method, path string, body any, out any) int {
@@ -110,6 +112,9 @@ func (c *client) do(method, path string, body any, out any) int {
 	}
 	req, _ := http.NewRequest(method, c.base+path, r)
 	req.Header.Set("Origin", testOrigin)
+	if c.key != "" {
+		req.Header.Set("Authorization", "Bearer "+c.key)
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -286,6 +291,15 @@ func TestPasskeyFlow(t *testing.T) {
 			t.Fatalf("vote without the adherence answer: want 400, got %d", code)
 		}
 	}
+	if u := bt.Protocol.Rules.UnlistenableListenSeconds; u != nil {
+		// A side marked unlistenable cannot win, and must have been played a little.
+		if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "unlistenable": "a", "listenA": *u, "listenB": 0}, nil); code != 400 {
+			t.Fatalf("unlistenable side winning: want 400, got %d", code)
+		}
+		if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "b", "adherence": "b", "unlistenable": "a", "listenA": *u - 1, "listenB": 0}, nil); code != 400 {
+			t.Fatalf("unlistenable without playing it: want 400, got %d", code)
+		}
+	}
 	var rev map[string]map[string]string
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"Groove", "bogus"}, "listenA": need, "listenB": need}, &rev); code != 200 {
 		t.Fatalf("vote: %d", code)
@@ -300,6 +314,95 @@ func TestPasskeyFlow(t *testing.T) {
 	_ = srv.db.QueryRow(ctx, `SELECT reasons FROM battles WHERE id = $1`, bt.ID).Scan(&reasons)
 	if len(reasons) != 1 || reasons[0] != "Groove" {
 		t.Fatalf("reasons not filtered to the protocol list: %v", reasons)
+	}
+
+	// AI judges: an editor creates a service account and gets its key once; the
+	// key deals and votes like a session, needs a written reason instead of
+	// listen time, never opens editor pages, and stops working when revoked.
+	if code := c.do("GET", "/api/admin/users", nil, nil); code != 403 {
+		t.Fatalf("users page for a non-editor: want 403, got %d", code)
+	}
+	_, _ = srv.db.Exec(ctx, `UPDATE users SET is_admin = true WHERE username = $1`, username)
+	service := fmt.Sprintf("test-gpt-%d.5", time.Now().UnixNano()%1_000_000)
+	defer func() {
+		_, _ = srv.db.Exec(ctx, `DELETE FROM battles WHERE user_id IN (SELECT id FROM users WHERE username = $1)`, service)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM users WHERE username = $1`, service)
+	}()
+	if code := c.do("POST", "/api/admin/users", map[string]string{"username": "Bad Name"}, nil); code != 400 {
+		t.Fatalf("bad service name: want 400, got %d", code)
+	}
+	var made struct {
+		ID      string `json:"id"`
+		Key     string `json:"key"`
+		KeyInfo struct {
+			ID string `json:"id"`
+		} `json:"keyInfo"`
+	}
+	if code := c.do("POST", "/api/admin/users", map[string]string{"username": "@" + service, "note": "test judge"}, &made); code != 201 || made.Key == "" {
+		t.Fatalf("create service account: %d", code)
+	}
+	if code := c.do("POST", "/api/admin/users", map[string]string{"username": service}, nil); code != 409 {
+		t.Fatalf("duplicate service name: want 409, got %d", code)
+	}
+	ai := &client{t: t, base: ts.URL, http: &http.Client{}, key: made.Key}
+	var aiMe Me
+	if code := ai.do("GET", "/api/me", nil, &aiMe); code != 200 || aiMe.Username != service || aiMe.Kind != "service" || aiMe.Admin {
+		t.Fatalf("me with a key: %d %+v", code, aiMe)
+	}
+	if code := ai.do("GET", "/api/admin/users", nil, nil); code != 403 {
+		t.Fatalf("a key must never open editor pages: want 403, got %d", code)
+	}
+	var abt battleResp
+	if code := ai.do("POST", "/api/battles", map[string]string{"experiment": exp}, &abt); code != 201 {
+		t.Fatalf("battle with a key: %d", code)
+	}
+	if code := ai.do("POST", "/api/battles/"+abt.ID+"/vote", map[string]any{"choice": "b", "adherence": "b"}, nil); code != 400 {
+		t.Fatalf("AI vote without a comment: want 400, got %d", code)
+	}
+	if code := ai.do("POST", "/api/battles/"+abt.ID+"/vote", map[string]any{"choice": "b", "adherence": "b", "comment": "B has a clearer vocal and a real chorus."}, nil); code != 200 {
+		t.Fatalf("AI vote with a comment and no listen time: %d", code)
+	}
+	var stored string
+	_ = srv.db.QueryRow(ctx, `SELECT coalesce(comment, '') FROM battles WHERE id = $1`, abt.ID).Scan(&stored)
+	if stored != "B has a clearer vocal and a real chorus." {
+		t.Fatalf("comment not stored: %q", stored)
+	}
+	// Every battle has a public page. While its experiment collects votes, the
+	// public sees the songs and the verdict but not which systems made them.
+	pub := &client{t: t, base: ts.URL, http: &http.Client{}}
+	var pb struct {
+		ID     string          `json:"id"`
+		Status string          `json:"status"`
+		User   string          `json:"user"`
+		Mine   bool            `json:"mine"`
+		Battle *battleResp     `json:"battle"`
+		Reveal json.RawMessage `json:"reveal"`
+	}
+	if code := pub.do("GET", "/api/battles/"+strings.ReplaceAll(abt.ID, "-", ""), nil, &pb); code != 200 {
+		t.Fatalf("public battle: %d", code)
+	}
+	if pb.Status != "voted" || pb.User != service || pb.Mine || pb.Battle == nil || string(pb.Reveal) != "null" {
+		t.Fatalf("public battle view: %+v reveal=%s", pb, pb.Reveal)
+	}
+	if code := ai.do("GET", "/api/battles/"+abt.ID, nil, &pb); code != 200 || !pb.Mine || string(pb.Reveal) == "null" {
+		t.Fatalf("own battle view: %d %+v", code, pb)
+	}
+	if code := pub.do("GET", "/api/battles/not-a-battle", nil, nil); code != 404 {
+		t.Fatalf("bad battle id: want 404, got %d", code)
+	}
+	var ab adminBattle
+	if code := c.do("GET", "/api/admin/battles/"+pb.ID, nil, &ab); code != 200 || ab.Comment == nil {
+		t.Fatalf("editor battle page: %d %+v", code, ab)
+	}
+	if code := pub.do("GET", "/api/admin/battles/"+pb.ID, nil, nil); code != 401 {
+		t.Fatalf("editor battle page signed out: want 401, got %d", code)
+	}
+
+	if code := c.do("DELETE", "/api/admin/keys/"+made.KeyInfo.ID, nil, nil); code != 204 {
+		t.Fatalf("revoke: %d", code)
+	}
+	if code := ai.do("GET", "/api/me", nil, nil); code != 401 {
+		t.Fatalf("revoked key: want 401, got %d", code)
 	}
 
 	// Only open weights: never a pair with a system that is not open-weight.

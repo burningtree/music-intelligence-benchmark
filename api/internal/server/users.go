@@ -24,12 +24,17 @@ type publicUser struct {
 	AvatarURL *string   `json:"avatarUrl"`
 	CreatedAt time.Time `json:"createdAt"`
 	Votes     int       `json:"votes"`
+	Kind      string    `json:"kind"` // person, or service (an AI judge)
+	Note      string    `json:"note,omitempty"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
-	p := publicUser{Username: u.Username, Bio: u.Bio, CreatedAt: u.CreatedAt}
+	p := publicUser{Username: u.Username, Bio: u.Bio, CreatedAt: u.CreatedAt, Kind: u.Kind}
+	if u.Kind == "service" {
+		p.Note = u.Note
+	}
 	if u.AvatarKey != nil {
 		url := mediaURL(*u.AvatarKey)
 		p.AvatarURL = &url
