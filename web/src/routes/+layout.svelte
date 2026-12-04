@@ -8,6 +8,7 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import XpMeter from '#lib/components/XpMeter.svelte';
 	import JudgeOnboarding from '#lib/components/JudgeOnboarding.svelte';
+	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import BattleIcon from '~icons/mib/swords';
 
 	let { data, children } = $props();
@@ -108,6 +109,7 @@
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
 		</nav>
 		<div class="right">
+			<CommandPalette />
 			{#if !(data.me && signedIn)}
 				<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
 			{/if}
@@ -272,6 +274,9 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
+	}
+	.right :global(.btn) {
+		white-space: nowrap;
 	}
 	/* The footer's link to the specification site leaves the app: an outward arrow. */
 	.arrow {

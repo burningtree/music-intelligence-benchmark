@@ -58,7 +58,7 @@
 
 {#if grouped}
 	<div class="viewbar" class:compact>
-		<SegmentGroup.Root class="viewseg" value={boardView.value} aria-label="Show" onValueChange={(d) => d.value && setBoardView(d.value as BoardView)}>
+		<SegmentGroup.Root class="viewseg" orientation="horizontal" value={boardView.value} aria-label="Show" onValueChange={(d) => d.value && setBoardView(d.value as BoardView)}>
 			<SegmentGroup.Item value="models"><SegmentGroup.ItemText>Models</SegmentGroup.ItemText><SegmentGroup.ItemHiddenInput /></SegmentGroup.Item>
 			<SegmentGroup.Item value="families"><SegmentGroup.ItemText>Families</SegmentGroup.ItemText><SegmentGroup.ItemHiddenInput /></SegmentGroup.Item>
 		</SegmentGroup.Root>

@@ -7,6 +7,17 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.46 · 4 December 2026
+
+**Site**
+- **Search**: press **⌘K** (Ctrl+K on Windows and Linux) or **/** anywhere, or use the search button in the header. It finds pages, benchmarks, models, model families, makers, judges and specification pages. Matching uses [Fuse.js](https://www.fusejs.io/): names forgive typos ("stabel audio"), while makers, capabilities and descriptions must match from the start of a word, so results stay relevant. Results are grouped by kind, and the words you typed are highlighted. Arrow keys move through the results, Enter opens one, and ⌘/Ctrl+Enter opens it in a new tab. Before you type, it shows what you opened recently.
+- The homepage says what is open: the code (MIT) and the data (CC BY 4.0).
+- The *Models / Families* switch on leaderboards is centred properly. Ark's switch items, checkboxes and option cards no longer pick up the space that form labels get below them.
+
+**Catalog**
+- New: Taan v1 preview, from Taan AI, a music model built for scoring video, with timed cues and edits to single instruments or sections.
+- Model names write a version's qualifier with a space, as in *Suno v6 mini* and *ACE Music v1.1 preview*. The catalog's checks now reject names like "v1-preview".
+
 ## v0.45 · 4 December 2026
 
 **Site**

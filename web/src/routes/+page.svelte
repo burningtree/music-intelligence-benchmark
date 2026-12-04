@@ -121,7 +121,7 @@
 				<GithubStars large url={data.github?.url ?? 'https://github.com/music-intelligence/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
 			</div>
 			<p class="trust">
-				<span>Free</span><span>Try it without an account</span><span>Open data, CC BY 4.0</span>
+				<span>Free</span><span>Try it without an account</span><span>Open source (MIT) &amp; open data (CC BY 4.0)</span>
 			</p>
 		</div>
 		<TopFamilies entries={data.catalog} code="F1" slug="music-generation" title="Music generation" votes={f1Votes} />

@@ -25,6 +25,7 @@
 				<span class="label" id="pref-{g.key}">{g.label}</span>
 				<SegmentGroup.Root
 					class="seg"
+					orientation="horizontal"
 					value={String(prefs[g.key])}
 					{disabled}
 					aria-labelledby="pref-{g.key}"

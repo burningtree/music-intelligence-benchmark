@@ -3,7 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { FileSystemIconLoader } from 'unplugin-icons/loaders';
 import Icons from 'unplugin-icons/vite';
 // @ts-expect-error -- Node's type definitions aren't installed; this file runs in Node.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 // The site's version is the specification's: one number, kept in spec/src/lib/nav.ts.
@@ -20,8 +20,30 @@ function specVersion() {
 }
 const spec = specVersion();
 
+// The specification's pages, for the site search: each page's id, title and
+// description from its frontmatter.
+function specDocs() {
+	try {
+		const dir = new URL('../spec/src/content/docs/', import.meta.url);
+		return (readdirSync(dir) as string[])
+			.filter((f) => /\.mdx?$/.test(f))
+			.map((f) => {
+				const head = readFileSync(new URL(f, dir), 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+				const field = (k: string) => head.match(new RegExp(`^${k}:\\s*(.+)$`, 'm'))?.[1]?.trim().replace(/^(['"])(.*)\1$/, '$2') ?? '';
+				return { id: f.replace(/\.mdx?$/, ''), title: field('title'), description: field('description') };
+			})
+			.filter((d) => d.title);
+	} catch {
+		return [];
+	}
+}
+
 export default defineConfig({
-	define: { __MIB_VERSION__: JSON.stringify(spec.version), __MIB_VERSION_DATE__: JSON.stringify(spec.date) },
+	define: {
+		__MIB_VERSION__: JSON.stringify(spec.version),
+		__MIB_VERSION_DATE__: JSON.stringify(spec.date),
+		__MIB_SPEC_DOCS__: JSON.stringify(specDocs())
+	},
 	// Icons are compiled into components at build time: `import X from '~icons/iconoir/<name>'`.
 	// `~icons/mib/<name>` are our own, drawn in Iconoir's style, in src/lib/icons/.
 	plugins: [

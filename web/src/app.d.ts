@@ -3,6 +3,8 @@ declare global {
 	/** The site version (the specification's), set at build time from spec/src/lib/nav.ts. */
 	const __MIB_VERSION__: string;
 	const __MIB_VERSION_DATE__: string;
+	/** The specification's pages (id, title, description), read at build time for the site search. */
+	const __MIB_SPEC_DOCS__: { id: string; title: string; description: string }[];
 	namespace App {
 		interface Error {
 			message: string;

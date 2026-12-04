@@ -11,6 +11,9 @@ import addFormats from 'ajv-formats';
 import YAML from 'yaml';
 import { rel, repoRoot } from './env.ts';
 
+/** A version joined to its qualifier by a hyphen in a display name, like "v1-preview". */
+const VERSION_HYPHEN = /\bv?\d+(?:\.\d+)*-(?:preview|mini|wild|beta|alpha|flash|turbo|base|large|medium|small|lite|pro|max|plus|instruct|thinking|hd|xl)\b/i;
+
 export type Data = Record<string, any> & { _path: string };
 
 export interface Brief {
@@ -203,6 +206,9 @@ class Loader {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
 			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);
 			for (const c of m.capabilities ?? []) if (!b.families.has(c)) err(`${m._path}: unknown family ${c} in capabilities`);
+			// Display names separate a version from its qualifier with a space: "Suno v6 mini", "ACE Music v1.1 preview".
+			const joined = String(m.name ?? '').match(VERSION_HYPHEN);
+			if (joined) err(`${m._path}: name "${m.name}" joins "${joined[0]}" with a hyphen; write it with a space ("${joined[0].replace('-', ' ')}")`);
 		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {
