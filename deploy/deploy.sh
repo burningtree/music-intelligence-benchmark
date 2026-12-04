@@ -5,7 +5,8 @@
 set -euo pipefail
 APP=$(cd "$(dirname "$0")/../.." && pwd)
 REPO="$APP/repo"
-export PATH="/usr/local/go/bin:$HOME/.bun/bin:$PATH"
+# A Bun matching development lives in the app folder (tools/bun), so the shared one is left alone.
+export PATH="$APP/tools/bun/bin:/usr/local/go/bin:$HOME/.bun/bin:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 [ -f "$APP/mib.env" ] || { echo "missing $APP/mib.env: run deploy/server-setup.sh with sudo first"; exit 1; }
 

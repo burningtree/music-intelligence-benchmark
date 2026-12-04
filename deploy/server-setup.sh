@@ -38,5 +38,7 @@ sudo -u postgres psql -p "$CLUSTER_PORT" -tAc "SELECT 1 FROM pg_database WHERE d
 mkdir -p "$APP/data/media" "$APP/data/generation" "$APP/bin"
 chown -R "$OWNER:$OWNER" "$APP/data" "$APP/bin"
 loginctl enable-linger "$OWNER"
+# A current Bun for the app only (bun.lock needs a recent one); the shared one is left alone.
+[ -x "$APP/tools/bun/bin/bun" ] || sudo -u "$OWNER" env BUN_INSTALL="$APP/tools/bun" bash -c "curl -fsSL https://bun.sh/install | bash"
 echo "done: database mib on port $CLUSTER_PORT, settings in $APP/mib.env"
 echo "next, as $OWNER: bash $APP/repo/deploy/deploy.sh"
