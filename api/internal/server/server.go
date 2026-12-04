@@ -140,6 +140,16 @@ func (s *Server) Handler() http.Handler {
 	// AI judges through MCP (mcp.go); the key comes in the header or the path.
 	mux.HandleFunc("/api/mcp", s.mcp)
 	mux.HandleFunc("/api/mcp/{key}", s.mcp)
+	// OAuth for MCP clients (oauth.go); /.well-known/… is served by the web app from here.
+	mux.HandleFunc("GET /api/well-known/oauth-protected-resource", s.protectedResource)
+	mux.HandleFunc("GET /api/well-known/oauth-protected-resource/api/mcp", s.protectedResource)
+	mux.HandleFunc("GET /api/well-known/oauth-authorization-server", s.authorizationServer)
+	mux.HandleFunc("POST /api/oauth/register", s.oauthRegister)
+	mux.HandleFunc("POST /api/oauth/token", s.oauthToken)
+	mux.HandleFunc("GET /api/oauth/authorize", s.requireUser(s.oauthAuthorizeInfo))
+	mux.HandleFunc("POST /api/oauth/authorize", s.requireUser(s.oauthAuthorizeDecide))
+	mux.HandleFunc("GET /api/me/connections", s.requireUser(s.myConnections))
+	mux.HandleFunc("DELETE /api/me/connections/{id}", s.requireUser(s.revokeConnection))
 
 	s.routes = mux
 
@@ -154,7 +164,7 @@ func (s *Server) checkOrigin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			// MCP never uses the session cookie (only a key), so there is nothing to forge.
-			if o := r.Header.Get("Origin"); o != "" && !slices.Contains(s.cfg.Origins, o) && !isMCP(r.URL.Path) {
+			if o := r.Header.Get("Origin"); o != "" && !slices.Contains(s.cfg.Origins, o) && !cookieless(r.URL.Path) {
 				writeErr(w, http.StatusForbidden, "bad_origin", "Request origin is not allowed.")
 				return
 			}
@@ -188,6 +198,11 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 // ── helpers ───────────────────────────────────────────────────
 
 func isMCP(path string) bool { return path == "/api/mcp" || strings.HasPrefix(path, "/api/mcp/") }
+
+// cookieless: endpoints that never read the session cookie, so a foreign origin cannot forge anything.
+func cookieless(path string) bool {
+	return isMCP(path) || path == "/api/oauth/token" || path == "/api/oauth/register"
+}
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")

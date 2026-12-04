@@ -103,6 +103,17 @@
 		}
 	}
 
+	let connMsg = $state<string | null>(null);
+	async function disconnect(id: string) {
+		connMsg = null;
+		try {
+			await api(`/me/connections/${id}`, { method: 'DELETE' });
+			await invalidate('app:connections');
+		} catch (err) {
+			connMsg = err instanceof ApiError ? err.message : 'Could not disconnect the app.';
+		}
+	}
+
 	async function signOut() {
 		await api('/auth/logout', { method: 'POST' });
 		await invalidateAll();
@@ -171,6 +182,30 @@
 		</ul>
 		<button class="btn btn-sm" onclick={newPasskey}>Add a passkey</button>
 		{#if keyMsg}<p class={keyMsg.ok ? 'success' : 'error'}>{keyMsg.text}</p>{/if}
+	</section>
+
+	<section class="card">
+		<h3>Connected apps</h3>
+		<p class="muted small">
+			Chat apps such as ChatGPT can judge battles through MCP once you approve them. Add <code>{page.url.origin}/api/mcp</code> as a
+			custom MCP server with OAuth.
+		</p>
+		{#if data.connections.length}
+			<ul class="keys">
+				{#each data.connections as c (c.id)}
+					<li>
+						<div>
+							<strong>{c.app}</strong> as @{c.account}{c.kind === 'service' ? ' (AI judge)' : ''}
+							<p class="hint">Connected {date(c.createdAt)} · last used {date(c.lastUsedAt)}</p>
+						</div>
+						<button class="btn btn-sm btn-ghost" onclick={() => disconnect(c.id)}>Disconnect</button>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="hint">No apps connected.</p>
+		{/if}
+		{#if connMsg}<p class="error">{connMsg}</p>{/if}
 	</section>
 
 	<button class="btn" onclick={signOut}>Sign out</button>

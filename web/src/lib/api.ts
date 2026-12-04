@@ -525,3 +525,21 @@ export interface HistoryItem {
 	a: Reveal['a'];
 	b: Reveal['b'];
 }
+
+/** An app (ChatGPT, …) connected through OAuth to vote via MCP, as me or as an AI judge I connected. */
+export interface Connection {
+	id: string;
+	app: string;
+	account: string;
+	kind: 'person' | 'service';
+	createdAt: string;
+	lastUsedAt: string | null;
+}
+
+/** An account the consent page offers: yourself, or (for editors) an AI judge. */
+export interface OAuthAccount {
+	id: string;
+	username: string;
+	kind: 'person' | 'service';
+	note?: string;
+}

@@ -36,6 +36,8 @@ type user struct {
 	Kind      string // person, or service (an AI judge signed in with an API key)
 	Note      string
 	creds     []webauthn.Credential
+	// oauth: signed in by a chat app's OAuth token (only ever through MCP).
+	oauth bool
 }
 
 func (u *user) WebAuthnID() []byte                         { return u.WAID }
@@ -198,6 +200,9 @@ func (s *Server) currentUser(r *http.Request) (*user, error) {
 	// silent fall back to the cookie, so a broken setup shows at once.
 	if h := r.Header.Get("Authorization"); h != "" {
 		key, ok := strings.CutPrefix(h, "Bearer ")
+		if ok && strings.HasPrefix(key, oauthAccessPrefix) {
+			return s.oauthUser(r, key)
+		}
 		if !ok || !strings.HasPrefix(key, apiKeyPrefix) {
 			return nil, errBadKey
 		}

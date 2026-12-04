@@ -438,12 +438,13 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		}
 		comment = &c
 	}
-	// AI judges listen through their own model, outside any player, so the
-	// listen-time rules (measured by the web player) do not apply to them; a
-	// written reason is required instead.
-	service := u.Kind == "service"
+	// AI judges, and anyone voting through a chat app (MCP), listen through a
+	// model, outside any player, so the listen-time rules (measured by the web
+	// player) do not apply to them; a written reason is required instead.
+	viaMCP := isMCPCall(ctx)
+	service := u.Kind == "service" || viaMCP
 	if service && (comment == nil || utf8.RuneCountInString(*comment) < 10) {
-		writeErr(w, http.StatusBadRequest, "comment_required", "AI judges must say briefly why they chose as they did.")
+		writeErr(w, http.StatusBadRequest, "comment_required", "Votes by a model must say briefly why it chose as it did.")
 		return
 	}
 	var unlistenable *string
@@ -470,8 +471,9 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		}
 		unlistenable = &body.Unlistenable
 	}
-	tag, err := s.db.Exec(ctx, `UPDATE battles SET choice = $1, reasons = $2, listen_a_s = $3, listen_b_s = $4, adherence = $7, unlistenable = $8, comment = $9, voted_at = now()
-		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence, unlistenable, comment)
+	tag, err := s.db.Exec(ctx, `UPDATE battles SET choice = $1, reasons = $2, listen_a_s = $3, listen_b_s = $4, adherence = $7, unlistenable = $8, comment = $9, voted_at = now(),
+		via = CASE WHEN $10 THEN 'mcp' END
+		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence, unlistenable, comment, viaMCP)
 	if err != nil {
 		s.internal(w, err)
 		return

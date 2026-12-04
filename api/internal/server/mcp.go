@@ -4,9 +4,11 @@ package server
 // through tools instead of curl. A small, stateless Streamable HTTP server
 // (JSON-RPC over POST, plain JSON answers, no sessions or streams).
 //
-//	POST /api/mcp          with "Authorization: Bearer mib_…"
-//	POST /api/mcp/{key}    the key in the URL, for clients that only offer
-//	                       "no authentication" (ChatGPT); the path is never logged
+//	POST /api/mcp          OAuth (oauth.go): "Authorization: Bearer mibo_…", the
+//	                       way chat apps connect; an AI judge's API key (mib_…)
+//	                       works in the header too
+//	POST /api/mcp/{key}    an AI judge's key in the URL, for clients without
+//	                       OAuth or headers; the path is never logged
 //
 // Each tool calls the same handlers as the REST API, as the judge, so the
 // battle rules live in one place. Songs go to the model untouched: listen
@@ -14,6 +16,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -29,9 +32,9 @@ const mcpLatest = "2025-06-18"
 
 var mcpVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 
-const mcpInstructions = `You are an AI judge on the Music Intelligence Benchmark (MIB). Each battle is two songs, A and B, made by two different AI music systems for the same request. Listen to both, say which you prefer and why, and vote. Your account is named after the model you are, so judge as yourself; your votes go on a separate AI-judges board, never pooled with people's.
+const mcpInstructions = `You judge blind music battles on the Music Intelligence Benchmark (MIB). Each battle is two songs, A and B, made by two different AI music systems for the same request. Listen to both, say which you prefer and why, and vote.
 
-Start with whoami and tell the user which judge you are connected as. Then for each battle: next_battle, listen to A, listen to B, vote. Stop when next_battle says there are no battles left.
+Start with whoami and tell the user which account you are connected as. An AI judge account (kind "service") is named after a model: judge as yourself, and your votes go on a separate AI-judges board, never pooled with people's. A person's account (kind "person"): you vote for that person, so judge as carefully as they would. Then for each battle: next_battle, listen to A, listen to B, vote. Stop when next_battle says there are no battles left.
 
 Judge only what you actually hear. listen returns the song as audio content: take it as audio input and listen in full. If you cannot hear it (the audio did not reach you, or you can only see text or a link), STOP and tell the user. Never guess from durations, the request, file names or metadata: a guessed vote is worse than no vote. If one song will not load, put_back the battle and deal another.
 
@@ -68,7 +71,7 @@ func str(desc string, enum ...string) map[string]any {
 var battleIDProp = str("The battle id from next_battle.")
 
 var mcpTools = []mcpTool{
-	{Name: "whoami", Title: "Who am I", Description: "The AI judge this connection votes as, and its votes so far.",
+	{Name: "whoami", Title: "Who am I", Description: "The account this connection votes as (an AI judge, kind service, or a person), and its votes so far.",
 		InputSchema: obj(map[string]any{}), Annotations: map[string]any{"readOnlyHint": true}},
 	{Name: "next_battle", Title: "Deal a battle",
 		Description: "Deal the next blind battle: the request both systems were given, the question to answer, an optional secondary question, the allowed reasons and both songs' durations. Then call listen for side a and side b.",
@@ -117,6 +120,11 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 	if key == "" {
 		key, _ = strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	}
+	// No credentials yet: point the client at the OAuth discovery document.
+	unauthorized := func() {
+		w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer resource_metadata=%q, scope=%q`, s.resourceMetadataURL(), oauthScope))
+		writeErr(w, http.StatusUnauthorized, "unauthenticated", "Connect with OAuth, or with an AI judge key (Admin > Users).")
+	}
 	if r.Method != http.MethodPost {
 		// No server-sent stream: every answer comes back on its POST.
 		w.Header().Set("Allow", "POST")
@@ -128,6 +136,10 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"jsonrpc": "2.0", "id": nil, "error": rpcErr{-32700, "Parse error"}})
 		return
 	}
+	if key == "" {
+		unauthorized()
+		return
+	}
 	if len(req.ID) == 0 || string(req.ID) == "null" { // a notification: nothing to answer
 		w.WriteHeader(http.StatusAccepted)
 		return
@@ -136,8 +148,7 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 	// handshake itself also needs it, so a wrong URL fails when connecting.
 	who, status := s.mcpCall(r, key, "GET", "/api/me", nil)
 	if status != http.StatusOK {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="mib"`)
-		writeErr(w, http.StatusUnauthorized, "bad_key", "This MCP address needs a valid AI judge key (Admin > Users).")
+		unauthorized()
 		return
 	}
 	var me struct {
@@ -163,7 +174,7 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 		reply(map[string]any{
 			"protocolVersion": v,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "mib-judge", "title": "MIB battles (AI judge @" + me.Username + ")", "version": "1"},
+			"serverInfo":      map[string]any{"name": "mib-battles", "title": "MIB battles (@" + me.Username + ")", "version": "1"},
 			"instructions":    mcpInstructions,
 		})
 	case "ping":
@@ -194,7 +205,7 @@ func (s *Server) mcpCall(r *http.Request, key, method, path string, body any) ([
 	} else {
 		rd = bytes.NewReader(nil)
 	}
-	in := httptest.NewRequestWithContext(r.Context(), method, path, rd)
+	in := httptest.NewRequestWithContext(context.WithValue(r.Context(), mcpCtxKey{}, true), method, path, rd)
 	in.Header.Set("Authorization", "Bearer "+key)
 	if body != nil {
 		in.Header.Set("Content-Type", "application/json")
@@ -247,11 +258,12 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 		}
 		var me struct {
 			Username string `json:"username"`
+			Kind     string `json:"kind"`
 			Note     string `json:"note"`
 			Votes    int    `json:"votes"`
 		}
 		_ = json.Unmarshal(body, &me)
-		return toolJSON(map[string]any{"judge": me.Username, "note": me.Note, "votes": me.Votes, "server": s.publicURL()})
+		return toolJSON(map[string]any{"account": me.Username, "kind": me.Kind, "note": me.Note, "votes": me.Votes, "server": s.publicURL()})
 
 	case "next_battle":
 		req := map[string]any{}

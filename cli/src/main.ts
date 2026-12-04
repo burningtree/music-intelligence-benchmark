@@ -47,9 +47,8 @@ Results
 
 AI judges
   judge-mcp [username] [--url <site>] [--print]
-                                   copy the MCP server URL (with the judge's key) to add as a
-                                   connector in ChatGPT developer mode or another chat app; the
-                                   chat then deals, listens to the original files and votes
+                                   copy an MCP address with the AI judge's key in it, for chat
+                                   apps without OAuth (ChatGPT uses <site>/api/mcp with OAuth)
   judge-prompt [username] [-n <count>] [--experiment <id>] [--open-only] [--url <site>] [--print]
                                    copy a prompt for a web chat (ChatGPT…) that judges battles as
                                    that AI judge with curl: deal, download, listen, vote. The key

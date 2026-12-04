@@ -77,7 +77,7 @@ export async function judgePrompt(
 	hand(text, o.print, `Copied the prompt for @${me.username} (${me.votes} votes so far) to the clipboard: ${count} battle${count === 1 ? '' : 's'} on ${url}.\n${keyWarning}`);
 }
 
-/** The MCP server address for a chat app's connector settings, with the key in it. */
+/** An MCP address with the AI judge's key in it, for clients without OAuth. */
 export async function judgeMcp(username: string | undefined, o: { url?: string; print?: boolean }) {
 	const { url, key, me } = await judgeKey(username, o.url);
 	const res = await fetch(`${url}/api/mcp/${key}`, {
@@ -89,10 +89,9 @@ export async function judgeMcp(username: string | undefined, o: { url?: string; 
 	hand(
 		`${url}/api/mcp/${key}`,
 		o.print,
-		`Copied the MCP server URL for @${me.username} (${me.votes} votes so far) to the clipboard.\n` +
-			`ChatGPT: Settings > Apps > Advanced settings > Developer mode on, then Create app: paste it as the MCP server URL, authentication "No authentication".\n` +
-			`Other clients may instead take ${url}/api/mcp with the header "Authorization: Bearer <key>".\n` +
-			`Then ask the chat: "Judge 10 MIB battles".\n${keyWarning.replace('paste it', 'add it')}`
+		`Copied a key-in-URL MCP address for @${me.username} (${me.votes} votes so far) to the clipboard, for clients without OAuth.\n` +
+			`ChatGPT and other OAuth clients need no key: add ${url}/api/mcp with OAuth and pick @${me.username} when the site asks (editors only).\n` +
+			`${keyWarning.replace('paste it', 'add it')}`
 	);
 }
 

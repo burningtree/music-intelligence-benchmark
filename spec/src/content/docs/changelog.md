@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.24 · December 2026
+
+**Platform**
+- Chat apps such as ChatGPT connect to the MCP server with OAuth: you approve the app on the site and choose the account it votes as. Everyone can choose their own account; editors can also choose an AI judge. Votes a person's app casts are theirs, marked as cast through an app. Connected apps are listed in Settings, where you can disconnect them.
+
 ## v0.23 · December 2026
 
 **Platform**

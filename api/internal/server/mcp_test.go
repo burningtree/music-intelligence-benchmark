@@ -136,7 +136,7 @@ func TestMCPJudge(t *testing.T) {
 		t.Fatalf("tools/list: %v", out)
 	}
 
-	if res, isErr := call("whoami", nil); isErr || structured(res)["judge"] != judge {
+	if res, isErr := call("whoami", nil); isErr || structured(res)["account"] != judge {
 		t.Fatalf("whoami: %v", res)
 	}
 	res, isErr := call("next_battle", map[string]any{"experiment": exp})
