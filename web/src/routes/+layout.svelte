@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { api } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -19,6 +21,12 @@
 	}
 
 	const current = (path: string) => page.url.pathname === path || page.url.pathname.startsWith(path + '/');
+
+	async function signOut() {
+		await api('/auth/logout', { method: 'POST' });
+		await invalidateAll();
+		goto('/');
+	}
 </script>
 
 <svelte:head>
@@ -57,7 +65,9 @@
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_interactive_supports_focus -->
 						<div class="dropdown" role="menu" onclick={() => (menuOpen = false)}>
 							<a role="menuitem" href="/u/{data.me.username}">Profile</a>
-							<a role="menuitem" href="/settings">Settings</a>						</div>
+							<a role="menuitem" href="/settings">Settings</a>
+							<button role="menuitem" class="signout" onclick={signOut}>Sign out</button>
+						</div>
 					{/if}
 				</div>
 			{:else}
@@ -247,6 +257,19 @@
 		border-radius: 8px;
 		text-decoration: none;
 	}
+	.signout {
+		font: inherit;
+		text-align: left;
+		background: none;
+		border: 0;
+		border-top: 1px solid var(--line);
+		margin-top: 4px;
+		padding: 10px 10px 8px;
+		border-radius: 0 0 8px 8px;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.signout:hover,
 	.dropdown a:hover {
 		background: var(--surface-2);
 	}
