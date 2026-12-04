@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.39 · 4 December 2026
+
+**Site**
+- *Leaderboards* is now **Benchmarks**, at `/benchmarks`: each live benchmark with its ranking, and the benchmarks in preparation as cards with their area, summary and phase. Old `/leaderboards` links redirect there.
+- The homepage's second button reads *See the rankings*, the suite links to the new page, and a benchmark's breadcrumb goes back to it.
+
 ## v0.38 · 4 December 2026
 
 **Site**

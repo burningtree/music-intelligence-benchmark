@@ -1,6 +1,5 @@
-import { redirect } from '@sveltejs/kit';
+import { api, type Family, type FamilyBoard } from '#lib/api.ts';
 
-/** The suite of benchmarks is on the homepage. */
-export function load() {
-	redirect(308, '/#benchmarks');
+export async function load({ fetch }) {
+	return { boards: await api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, fetch) };
 }

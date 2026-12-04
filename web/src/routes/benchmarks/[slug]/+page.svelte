@@ -30,7 +30,7 @@
 <svelte:head><title>{f.code} {f.title} · MIB</title></svelte:head>
 
 <div class="wrap page tone-{f.area}">
-	<p class="crumbs mono"><a href="/#benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
+	<p class="crumbs mono"><a href="/benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
 	<div class="head">
 		<span class="code big">{f.code}</span>
 		{#if f.status === 'active'}

@@ -167,7 +167,7 @@
 				{/if}
 			</div>
 			<p class="also">
-				Or look around: <a href="/leaderboards" onclick={() => finish()}>Leaderboards</a> ·
+				Or look around: <a href="/benchmarks" onclick={() => finish()}>Benchmarks</a> ·
 				<a href="/catalog" onclick={() => finish()}>Catalog</a> · <a href="/u/{me.username}" onclick={() => finish()}>Your profile</a>
 			</p>
 		</div>

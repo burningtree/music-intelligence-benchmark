@@ -106,7 +106,7 @@
 			<a class="battle" class:on={current('/battle')} href="/battle" aria-current={current('/battle') ? 'page' : undefined}>
 				<BattleIcon aria-hidden="true" />Battle
 			</a>
-			<a href="/leaderboards" class:on={current('/leaderboards')}>Leaderboards</a>
+			<a href="/benchmarks" class:on={current('/benchmarks')}>Benchmarks</a>
 			<a href="/catalog" class:on={current('/catalog')}>Catalog</a>
 			<a href="/judges" class:on={current('/judges')}>Judges</a>
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}

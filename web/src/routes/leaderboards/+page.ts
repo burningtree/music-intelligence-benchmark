@@ -1,5 +1,6 @@
-import { api, type Family, type FamilyBoard } from '#lib/api.ts';
+import { redirect } from '@sveltejs/kit';
 
-export async function load({ fetch }) {
-	return { boards: await api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, fetch) };
+/** The leaderboards are on the benchmarks page now, one ranking per benchmark. */
+export function load() {
+	redirect(308, '/benchmarks');
 }

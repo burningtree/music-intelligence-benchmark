@@ -56,7 +56,7 @@
 
 	const pillars = $derived([
 		{ name: 'Catalog', href: '/catalog', text: 'Every model, app, plugin and library in music AI, released or announced, grouped into families.', stat: `${data.catalog.length} entries` },
-		{ name: 'Benchmarks', href: '/leaderboards', text: 'Controlled experiments and blind listening, with honest uncertainty and a record of progress.', stat: '10 benchmarks' },
+		{ name: 'Benchmarks', href: '/benchmarks', text: 'Controlled experiments and blind listening, with honest uncertainty and a record of progress.', stat: '10 benchmarks' },
 		{ name: 'Community', href: '/judges', text: 'Judges with a musical identity: their genres, their experience and their own taste.', stat: 'Founding jury open' },
 		{ name: 'Lab', href: PUBLIC_SPEC_URL + '/lab', text: 'Your brief, the systems you pick, judged blind. Personal results, kept apart from the rankings.', stat: 'Coming later' }
 	]);
@@ -92,7 +92,7 @@
 				{#if live}
 					<a class="btn btn-signal" href="/battle">{judge ? 'Continue judging' : 'Start judging'} →</a>
 				{/if}
-				<a class="btn" href="/leaderboards">See leaderboards</a>
+				<a class="btn" href="/benchmarks">See the rankings</a>
 				<GithubStars large url={data.github?.url ?? 'https://github.com/burningtree/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
 			</div>
 			<p class="trust">
@@ -224,6 +224,7 @@
 			</div>
 		{/each}
 	</div>
+	<p class="more"><a href="/benchmarks">All benchmarks and their rankings →</a></p>
 </section>
 
 <section class="wrap block">
@@ -711,6 +712,17 @@
 	.area .t {
 		flex: 1;
 		font-size: 0.93rem;
+	}
+
+	.more {
+		margin: 18px 0 0;
+	}
+	.more a {
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	.more a:hover {
+		color: var(--signal-ink);
 	}
 
 	/* Audiences */
