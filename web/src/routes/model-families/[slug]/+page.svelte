@@ -15,6 +15,7 @@
 		STATUS_LABEL,
 		SUPPORT_LABEL,
 		durationText,
+		familyWeights,
 		featureState,
 		mibEvidence,
 		seriesHref,
@@ -22,7 +23,8 @@
 		specText,
 		type Access,
 		type CatalogEntry,
-		type LeaderboardRow
+		type LeaderboardRow,
+		type Weights
 	} from '#lib/api.ts';
 
 	let { data } = $props();
@@ -56,8 +58,7 @@
 			.sort()
 	);
 	const upcoming = $derived(members.filter((m) => m.entry.status === 'announced'));
-	const open = $derived(members.filter((m) => m.model.weights === 'open').length);
-	const closed = $derived(members.filter((m) => m.model.weights === 'closed').length);
+	const memberWeights = $derived(members.map((m) => m.model.weights as Weights));
 
 	const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 	function when(d: string): string {
@@ -247,8 +248,7 @@
 	</div>
 	<div class="badges">
 		<span class="badge">{members.length} model{members.length === 1 ? '' : 's'}</span>
-		{#if open}<WeightsBadge weights="open" />{/if}
-		{#if closed}<WeightsBadge weights="closed" />{/if}
+		<WeightsBadge weights={familyWeights(memberWeights)} members={memberWeights} />
 		{#if upcoming.length}<span class="badge st-announced">{upcoming.length} announced</span>{/if}
 	</div>
 	<p class="lede">{summary}</p>

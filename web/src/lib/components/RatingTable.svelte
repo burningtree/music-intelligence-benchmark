@@ -3,7 +3,7 @@
 	import type { LeaderboardRow, System } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
-	import { FIXED_LENGTH, seriesHref, systemHref, systemLabel } from '#lib/api.ts';
+	import { FIXED_LENGTH, familyWeights, seriesHref, systemHref, systemLabel } from '#lib/api.ts';
 	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
 	import { boardView, restoreBoardView, setBoardView, type BoardView } from '#lib/boardView.svelte.ts';
 
@@ -51,6 +51,11 @@
 	$effect(restoreBoardView);
 </script>
 
+<!-- In the Families view a family's weights are those of all its models, not only the best one. -->
+{#snippet weightsOf(it: Row, s: System)}
+	{#if it.family && s.seriesWeights?.length}<WeightsBadge weights={familyWeights(s.seriesWeights)} members={s.seriesWeights} />{:else}<WeightsBadge weights={s.weights} />{/if}
+{/snippet}
+
 {#if grouped}
 	<div class="viewbar" class:compact>
 		<SegmentGroup.Root class="viewseg" value={boardView.value} aria-label="Show" onValueChange={(d) => d.value && setBoardView(d.value as BoardView)}>
@@ -96,10 +101,10 @@
 						{:else}
 							<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a></span>
 						{/if}
-						{#if compact && s}<WeightsBadge weights={s.weights} />{/if}
+						{#if compact && s}{@render weightsOf(it, s)}{/if}
 						{#if s?.meta?.duration === 'requested'}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
 					</td>
-					{#if !compact}<td>{#if s}<WeightsBadge weights={s.weights} />{/if}</td>{/if}
+					{#if !compact}<td>{#if s}{@render weightsOf(it, s)}{/if}</td>{/if}
 					<td class="num mono strong">{r.rating != null ? Math.round(r.rating) : '–'}</td>
 					<td class="ci">
 						{#if r.rating != null && r.ci_low != null && r.ci_high != null}

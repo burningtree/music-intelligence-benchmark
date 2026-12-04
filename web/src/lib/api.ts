@@ -44,6 +44,8 @@ export interface System {
 	logo?: string | null;
 	/** Its model's family ("Suno v6"), when it has one. */
 	series?: string | null;
+	/** The weights of every model in its family, each once. */
+	seriesWeights?: Weights[];
 }
 
 export interface Vendor {
@@ -416,6 +418,20 @@ export const WEIGHTS_LABEL: Record<Weights, string> = {
 	announced: 'Announced',
 	pending: 'Pending'
 };
+
+/** A family's weights as one badge: the shared kind, or "mixed" when its models differ. */
+export type FamilyWeights = Weights | 'mixed';
+export function familyWeights(ws: Weights[]): FamilyWeights {
+	const kinds = [...new Set(ws.filter((w) => w !== 'pending'))];
+	return kinds.length === 1 ? kinds[0] : kinds.length ? 'mixed' : 'pending';
+}
+/** What a mixed family contains, in words, for the badge's tooltip. */
+export function mixedText(ws: Weights[]): string {
+	const words: Partial<Record<Weights, string>> = { open: 'some have open weights', closed: 'some are closed', announced: 'some are announced but not out yet' };
+	const parts = (['open', 'closed', 'announced'] as Weights[]).filter((w) => ws.includes(w)).map((w) => words[w]!);
+	const last = parts.pop();
+	return `In this family, ${parts.length ? `${parts.join(', ')} and ${last}` : last}.`;
+}
 
 // ── Brief explorer ──────────────────────────────────────────────────────────
 

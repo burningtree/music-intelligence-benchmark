@@ -12,6 +12,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Site**
 - The [catalog](https://musicintelligence.xyz/catalog) table fits the page again. *What it does* shows the capabilities that fit at full width, and a **+N** chip lists the rest on hover. Long names and makers are shortened with an ellipsis. On narrower screens the *Kind* and *What it does* columns step aside, since the filters above the table cover both. Rows stay one height.
 - Fixed model pages that failed to open from a link when a model's website was also listed among its links, for example ACE Music v1 Flash.
+- A model family's weights badge now covers all its models, on leaderboards' *Families* view and on family pages. A family whose models differ shows **Mixed**, and hovering explains how, for example ACE Music v1: two closed models and one announced. Before, the leaderboard showed only the best model's weights.
 - On model and model family pages, *What it does* shows each family as a chip in its area's colour with its code (F1, F5…), as in the catalog.
 
 **Catalog**
