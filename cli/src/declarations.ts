@@ -38,6 +38,8 @@ export interface Benchmark {
 	tasks: Map<string, Data>;
 	experiments: Map<string, Data>;
 	taxonomies: Map<string, Data>;
+	/** The capability registry (benchmark/capabilities.yaml): features and specs. */
+	capabilities: Data | null;
 	pools: Map<string, Pool>;
 	errors: string[];
 	warnings: string[];
@@ -75,6 +77,7 @@ class Loader {
 			tasks: new Map(),
 			experiments: new Map(),
 			taxonomies: new Map(),
+			capabilities: null,
 			pools: new Map(),
 			errors: [],
 			warnings: []
@@ -134,6 +137,8 @@ class Loader {
 		this.collect('tasks', 'task', b.tasks);
 		this.collect('experiments', 'experiment', b.experiments);
 		this.collect('taxonomy', 'taxonomy', b.taxonomies);
+		const caps = join(this.root, 'benchmark', 'capabilities.yaml');
+		if (existsSync(caps)) b.capabilities = this.load(caps, 'capabilities');
 		this.loadPools();
 		this.crossCheck();
 		return b;
@@ -211,6 +216,45 @@ class Loader {
 			if (new Set(labels).size < labels.length) err(`${b.models.get(model)?._path ?? model}: two variants share a label`);
 		}
 		// A model without variants is fine: the catalog lists what MIB has not benchmarked (yet) too.
+
+		// The capability registry, and what models and tasks say about it.
+		const reg = b.capabilities;
+		const features = new Map<string, Data>();
+		const specs = new Map<string, Data>();
+		if (reg) {
+			const groups = new Set((reg.groups ?? []).map((g: Data) => g.id));
+			for (const [kind, list, into] of [
+				['feature', reg.features ?? [], features],
+				['spec', reg.specs ?? [], specs]
+			] as const) {
+				for (const x of list) {
+					if (features.has(x.id) || specs.has(x.id)) err(`${reg._path}: duplicate id ${x.id}`);
+					if (!groups.has(x.group)) err(`${reg._path}: ${kind} ${x.id}: unknown group ${x.group}`);
+					for (const f of x.families ?? []) if (!b.families.has(f)) err(`${reg._path}: ${kind} ${x.id}: unknown family ${f}`);
+					into.set(x.id, x);
+				}
+			}
+		}
+		const where = (path: string) => `${path} (add it to benchmark/capabilities.yaml)`;
+		for (const m of b.models.values()) {
+			for (const id of Object.keys(m.features ?? {})) if (!features.has(id)) err(`${m._path}: unknown feature ${id} in features; ${where('a known feature id')}`);
+			for (const [id, raw] of Object.entries<any>(m.specs ?? {})) {
+				const spec = specs.get(id);
+				if (!spec) {
+					err(`${m._path}: unknown spec ${id} in specs; ${where('a known spec id')}`);
+					continue;
+				}
+				const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw.value : raw;
+				const numeric = spec.type === 'number' || spec.type === 'duration';
+				if (numeric && typeof v !== 'number') err(`${m._path}: spec ${id} is a ${spec.type}: give a number${spec.type === 'duration' ? ' of seconds' : ''}`);
+			}
+			for (const r of m.relations ?? []) {
+				if (!b.models.has(r.model)) err(`${m._path}: relation ${r.type}: unknown model ${r.model}`);
+				else if (r.model === m.id) err(`${m._path}: relation ${r.type} points at itself`);
+			}
+		}
+		for (const t of b.tasks.values())
+			for (const id of t.exercises ?? []) if (!features.has(id)) err(`${t._path}: unknown feature ${id} in exercises; ${where('a known feature id')}`);
 
 		for (const s of b.systems.values()) {
 			const op = s.output_policy;

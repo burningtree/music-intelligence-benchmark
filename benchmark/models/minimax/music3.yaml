@@ -16,3 +16,16 @@ description: >-
   within a cap.
 links:
   - { label: Model on Hugging Face, url: https://huggingface.co/MiniMaxAI/MiniMax-Music3 }
+access: [weights]
+features:                    # from the MiniMax-Music3 model card
+  text-prompt: yes           # a style caption
+  custom-lyrics: yes
+  lyrics-writing: no         # always needs lyrics
+  instrumental: yes          # "[instrumental]" as the lyrics
+  full-song: yes
+  own-length: yes            # within a cap
+  stereo: yes
+  local-inference: yes
+specs:
+  sample-rate: 44100
+  architecture: An autoregressive model plans the song; a flow decoder renders the audio.

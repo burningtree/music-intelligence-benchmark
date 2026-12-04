@@ -11,3 +11,4 @@ description: >-
   An open source C++ library with Python bindings for audio analysis and music
   information retrieval: tempo, key, loudness and many other descriptors, with
   pre-trained models for tagging and classification.
+access: [source]

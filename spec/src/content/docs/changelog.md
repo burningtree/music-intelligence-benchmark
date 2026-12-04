@@ -7,6 +7,46 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.43 · 4 December 2026
+
+**Specification**
+- New page: [Catalog profiles](/spec/catalog). It covers what a model's page shows, a shared capability registry with four support statuses (unknown is never shown as *no*), where each claim comes from (the maker, MIB or the community), and how MIB verifies features from the tasks its experiments run and measures the audio it receives. It also explains why community signals are kept apart from results, and why comments and reviews are deferred.
+- Tasks declare the features their briefs exercise, so taking part in an experiment verifies them.
+
+**Site**
+- Model pages are rebuilt as profiles:
+  - key facts, with ways to use each model;
+  - capabilities grouped by kind, with MIB-verified ones marked;
+  - declared specs, plus what MIB measured in each variant's audio (format, sample rate, channels, lengths, loudness);
+  - ratings with 95% intervals;
+  - head-to-head records against every other model;
+  - a history timeline, related models, typed resources;
+  - links to edit the facts on GitHub or suggest a correction.
+- Registered judges can say they use a model, have tried it or want to, and ask MIB to benchmark it. Pages show counts only, apart from the results.
+- **[Compare](https://musicintelligence.xyz/compare)**: two to four models side by side, with:
+  - ratings and intervals;
+  - head-to-head records among them;
+  - the capability matrix, with an *only differences* view;
+  - specs, access and licences.
+  
+  Start a comparison from a model page, a head-to-head row or the catalog's *+ Compare* buttons.
+- Model descriptions now declare features, specs, ways to use them, relations (succeeds, based on) and history, from the makers' own documentation.
+- Every interactive control on the site is now an [Ark UI](https://ark-ui.com) component, so each one works the same way with a mouse, a keyboard and a screen reader:
+  - catalog filters;
+  - battle preferences, choices and reasons;
+  - *Pick* and *Unlistenable* in the player;
+  - judge questions;
+  - the onboarding dialog;
+  - settings and app-connection choices;
+  - admin filters;
+  - the compare picker;
+  - tooltips, which replace hover-only hints.
+
+  The site's look is unchanged.
+- The catalog's compare checkboxes sit in their own narrow column, so rows keep their height.
+- A model on a leaderboard or chart opens its page at the top instead of scrolling down to its variant.
+- The footer's links wrap on narrow screens instead of widening the page.
+
 ## v0.42 · 4 December 2026
 
 **Specification**

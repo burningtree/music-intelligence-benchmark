@@ -11,3 +11,10 @@ licence: Stability AI Community License
 description: >-
   An open-weight text-to-audio model for sound effects, field recordings and
   short musical samples, up to 47 seconds of 44.1 kHz stereo.
+access: [weights]
+features:
+  text-prompt: yes
+  local-inference: yes
+specs:
+  max-duration: 47
+  sample-rate: 44100

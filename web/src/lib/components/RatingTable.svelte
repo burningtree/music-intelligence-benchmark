@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import type { LeaderboardRow, System } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
@@ -43,7 +44,7 @@
 					<td>
 						<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a></span>
 						{#if compact && s}<WeightsBadge weights={s.weights} />{/if}
-						{#if s?.meta?.duration === 'requested'}<span class="badge" title={FIXED_LENGTH}>Fixed length</span>{/if}
+						{#if s?.meta?.duration === 'requested'}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
 					</td>
 					{#if !compact}<td>{#if s}<WeightsBadge weights={s.weights} />{/if}</td>{/if}
 					<td class="num mono strong">{r.rating != null ? Math.round(r.rating) : '–'}</td>

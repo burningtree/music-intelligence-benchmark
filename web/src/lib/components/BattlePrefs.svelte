@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SettingsIcon from '~icons/iconoir/settings';
+	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
 	import { DEFAULT_PREFS, PREF_GROUPS, isDefault, type BattlePrefs } from '#lib/battlePrefs.ts';
 
 	let {
@@ -22,18 +23,23 @@
 		{#each PREF_GROUPS as g (g.key)}
 			<div class="group">
 				<span class="label" id="pref-{g.key}">{g.label}</span>
-				<div class="seg" role="radiogroup" aria-labelledby="pref-{g.key}">
+				<SegmentGroup.Root
+					class="seg"
+					value={String(prefs[g.key])}
+					{disabled}
+					aria-labelledby="pref-{g.key}"
+					onValueChange={(d) => {
+						const o = g.options.find((x) => String(x.value) === d.value);
+						if (o) set(g.key, o.value);
+					}}
+				>
 					{#each g.options as o (o.value)}
-						<button
-							role="radio"
-							aria-checked={prefs[g.key] === o.value}
-							class:on={prefs[g.key] === o.value}
-							title={o.title}
-							{disabled}
-							onclick={() => set(g.key, o.value)}>{o.label}</button
-						>
+						<SegmentGroup.Item value={String(o.value)} title={o.title}>
+							<SegmentGroup.ItemText>{o.label}</SegmentGroup.ItemText>
+							<SegmentGroup.ItemHiddenInput />
+						</SegmentGroup.Item>
 					{/each}
-				</div>
+				</SegmentGroup.Root>
 			</div>
 		{/each}
 	</div>
@@ -84,7 +90,7 @@
 		color: var(--ink-2);
 		font-size: 0.88rem;
 	}
-	.seg {
+	.group :global(.seg) {
 		display: inline-flex;
 		gap: 2px;
 		padding: 3px;
@@ -92,25 +98,26 @@
 		border-radius: 999px;
 		background: var(--bg);
 	}
-	.seg button {
-		border: 0;
-		background: transparent;
+	.group :global([data-part='item']) {
 		color: var(--ink-2);
-		font: inherit;
 		font-size: 0.86rem;
 		padding: 5px 13px;
 		border-radius: 999px;
 		cursor: pointer;
 	}
-	.seg button:hover:not(.on):not(:disabled) {
+	.group :global([data-part='item'][data-hover]:not([data-state='checked']):not([data-disabled])) {
 		background: var(--surface-2);
 	}
-	.seg button.on {
+	.group :global([data-part='item'][data-state='checked']) {
 		background: var(--ink);
 		color: var(--bg);
 		font-weight: 600;
 	}
-	.seg button:disabled {
+	.group :global([data-part='item'][data-focus-visible]) {
+		outline: 2px solid var(--signal);
+		outline-offset: 1px;
+	}
+	.group :global([data-part='item'][data-disabled]) {
 		cursor: default;
 	}
 	.reset {

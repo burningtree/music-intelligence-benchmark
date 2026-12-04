@@ -9,3 +9,7 @@ url: https://dreamtonics.com
 description: >-
   Singing voice synthesis software: it sings melodies and lyrics written in
   its editor with AI voice banks, standalone or as a plugin.
+access: [desktop, plugin]
+features:
+  custom-lyrics: yes
+  melody-input: yes          # melodies written in its editor

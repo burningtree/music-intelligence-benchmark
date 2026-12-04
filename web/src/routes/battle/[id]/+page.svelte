@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
@@ -36,8 +37,8 @@
 				<h1>{pb.choice ? VERDICT[pb.choice] : STATUS[pb.status]}</h1>
 				<p class="mono muted">
 					{#if pb.mine}Your vote{:else}Judged by <a href="/u/{pb.user}">@{pb.user}</a>{/if}{#if pb.userKind === 'service'}
-						<span class="badge" title="A model judging through an agent; its votes rank systems on a separate board">AI judge</span>{/if}{#if pb.userKind === 'guest'}
-						<span class="badge" title="A guest without an account: the vote is kept but doesn't count in the leaderboards">Guest · not counted</span>{/if}
+						<Tip text="A model judging through an agent; its votes rank systems on a separate board"><span class="badge">AI judge</span></Tip>{/if}{#if pb.userKind === 'guest'}
+						<Tip text="A guest without an account: the vote is kept but doesn't count in the leaderboards"><span class="badge">Guest · not counted</span></Tip>{/if}
 					· {when(pb.votedAt ?? pb.createdAt)}
 				</p>
 			</div>

@@ -9,3 +9,8 @@ url: https://acestudio.ai
 description: >-
   A desktop app for AI singing voice synthesis: write a melody and lyrics,
   choose an AI singer and shape the performance.
+access: [desktop]
+features:
+  custom-lyrics: yes
+  melody-input: yes
+  vocal-control: yes         # choose an AI singer

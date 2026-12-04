@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { adminBattleHref, type AdminBattle, type AdminSide } from '#lib/api.ts';
@@ -66,24 +68,25 @@
 	</div>
 
 	<div class="filters">
-		<label>
-			<span class="mono muted">Experiment</span>
-			<select value={experiment} onchange={(e) => filter('experiment', e.currentTarget.value)}>
-				<option value="">All</option>
-				{#each log.counts as c (c.experiment)}<option value={c.experiment}>{c.experiment}</option>{/each}
-			</select>
-		</label>
-		<label>
-			<span class="mono muted">State</span>
-			<select value={shown} onchange={(e) => filter('state', e.currentTarget.value)}>
-				<option value="all">All</option>
-				<option value="voted">Voted</option>
-				<option value="open">Open (waiting for a vote)</option>
-				<option value="put_back">Put back (New battle or changed preferences)</option>
-				<option value="skipped">Skipped (Skip pressed: pair never comes back)</option>
-				<option value="abandoned">Abandoned (unanswered over an hour)</option>
-			</select>
-		</label>
+		<Select
+			label="Experiment"
+			value={experiment}
+			options={[{ value: '', label: 'All' }, ...log.counts.map((c) => ({ value: c.experiment, label: c.experiment }))]}
+			onchange={(v) => filter('experiment', v)}
+		/>
+		<Select
+			label="State"
+			value={shown}
+			options={[
+				{ value: 'all', label: 'All' },
+				{ value: 'voted', label: 'Voted' },
+				{ value: 'open', label: 'Open (waiting for a vote)' },
+				{ value: 'put_back', label: 'Put back (New battle or changed preferences)' },
+				{ value: 'skipped', label: 'Skipped (Skip pressed: pair never comes back)' },
+				{ value: 'abandoned', label: 'Abandoned (unanswered over an hour)' }
+			]}
+			onchange={(v) => filter('state', v)}
+		/>
 		{#if older}<a class="btn btn-sm btn-ghost" href="/admin?{new URLSearchParams([...page.url.searchParams].filter(([k]) => k !== 'before'))}">Newest</a>{/if}
 	</div>
 
@@ -108,17 +111,17 @@
 						<tr class="row" onclick={() => goto(adminBattleHref(b.id))}>
 							<td class="mono nowrap"><a href={adminBattleHref(b.id)}>{when(b.createdAt)}</a></td>
 							<td>
-								<a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a>{#if b.userKind === 'service'}<span class="badge ai" title="An AI judge: a model voting through an agent">AI</span>{/if}{#if b.userKind === 'guest'}<span class="badge ai" title="A guest without an account: the vote is kept but never rated">Guest</span>{/if}{#if b.comment}<span class="has-comment" title={b.comment} aria-label="Has a comment">💬</span>{/if}
+								<a href="/u/{b.user}" onclick={(e) => e.stopPropagation()}>{b.user}</a>{#if b.userKind === 'service'}<Tip text="An AI judge: a model voting through an agent"><span class="badge ai">AI</span></Tip>{/if}{#if b.userKind === 'guest'}<Tip text="A guest without an account: the vote is kept but never rated"><span class="badge ai">Guest</span></Tip>{/if}{#if b.comment}<span class="has-comment" title={b.comment} aria-label="Has a comment">💬</span>{/if}
 							</td>
 							<td><span class="mono">{b.brief}</span> <span class="muted">{b.briefTitle}</span></td>
-							<td class:win={won(b, 'a')}>{b.a.name} <span class="mono muted">t{b.a.take}</span>{#if changed(b.a)}<span class="dot" title="The service changed the request">●</span>{/if}</td>
-							<td class:win={won(b, 'b')}>{b.b.name} <span class="mono muted">t{b.b.take}</span>{#if changed(b.b)}<span class="dot" title="The service changed the request">●</span>{/if}</td>
+							<td class:win={won(b, 'a')}>{b.a.name} <span class="mono muted">t{b.a.take}</span>{#if changed(b.a)}<Tip text="The service changed the request"><span class="dot">●</span></Tip>{/if}</td>
+							<td class:win={won(b, 'b')}>{b.b.name} <span class="mono muted">t{b.b.take}</span>{#if changed(b.b)}<Tip text="The service changed the request"><span class="dot">●</span></Tip>{/if}</td>
 							<td>
 								{#if b.choice}<span class="badge">{CHOICE[b.choice] ?? b.choice}</span>
-								{:else if b.status === 'skipped'}<span class="muted" title="The judge pressed Skip: counts for nothing, and this pair never comes back to them">skipped</span>
-								{:else if b.status === 'put_back'}<span class="muted" title="New battle or changed preferences: counts for nothing; the pair may come again">put back</span>
-								{:else if b.status === 'open'}<span class="badge badge-signal" title="Dealt {ago(b.createdAt)} ago; its judge gets it again until they vote">open · {ago(b.createdAt)}</span>
-								{:else}<span class="muted" title="Unanswered for over an hour: counts for nothing; the pair may come again">abandoned</span>{/if}
+								{:else if b.status === 'skipped'}<Tip text="The judge pressed Skip: counts for nothing, and this pair never comes back to them"><span class="muted">skipped</span></Tip>
+								{:else if b.status === 'put_back'}<Tip text="New battle or changed preferences: counts for nothing; the pair may come again"><span class="muted">put back</span></Tip>
+								{:else if b.status === 'open'}<Tip text="Dealt {ago(b.createdAt)} ago; its judge gets it again until they vote"><span class="badge badge-signal">open · {ago(b.createdAt)}</span></Tip>
+								{:else}<Tip text="Unanswered for over an hour: counts for nothing; the pair may come again"><span class="muted">abandoned</span></Tip>{/if}
 							</td>
 							<td class="num mono">{secs(b.listenA)} / {secs(b.listenB)}</td>
 						</tr>
@@ -173,21 +176,6 @@
 		align-items: end;
 		flex-wrap: wrap;
 		margin-bottom: 14px;
-	}
-	.filters label {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		font-size: 0.8rem;
-	}
-	select {
-		font: inherit;
-		font-size: 0.9rem;
-		padding: 6px 8px;
-		border: 1px solid var(--line-strong);
-		border-radius: 8px;
-		background: var(--surface);
-		color: var(--ink);
 	}
 	.row {
 		cursor: pointer;

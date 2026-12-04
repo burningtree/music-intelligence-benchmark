@@ -15,3 +15,17 @@ description: >-
   length or an ending; every piece is generated at a requested length.
 links:
   - { label: Technical report, url: https://arxiv.org/abs/2605.17991 }
+access: [weights, source]
+features:                    # from the Stable Audio 3 technical report and repository
+  text-prompt: yes
+  instrumental: yes
+  full-song: no              # no intelligible vocals
+  lyrics-writing: no
+  own-length: no             # every piece is generated at a requested length
+  duration-control: yes
+  stereo: yes
+  local-inference: yes
+specs:
+  sample-rate: 44100
+  parameters: 1.4B
+  architecture: A text-to-audio diffusion transformer with the SAME-L autoencoder.

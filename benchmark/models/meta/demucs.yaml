@@ -11,3 +11,6 @@ description: >-
   Hybrid Transformer Demucs separates a mix into drums, bass, vocals and other
   stems; a six-stem version also splits out guitar and piano. Code and weights
   are open.
+access: [weights, source]
+features:
+  local-inference: yes

@@ -18,3 +18,15 @@ description: >-
   in BF16; quantised variants come from community conversions.
 links:
   - { label: YuE2-3B on Hugging Face, url: https://huggingface.co/m-a-p/YuE2-3B }
+access: [weights, source]
+features:                    # from the YuE2-3B model card
+  text-prompt: yes           # a style prompt
+  custom-lyrics: yes
+  lyrics-writing: no         # needs lyrics and does not write them
+  full-song: yes
+  stereo: yes
+  local-inference: yes
+specs:
+  sample-rate: 48000
+  parameters: 3B
+  architecture: Writes its own plan of the song (melody and chords as ABC notation), then generates audio from it; YuE2-Vae decodes it.

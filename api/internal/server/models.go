@@ -213,7 +213,12 @@ func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps})
+	prof, err := s.profile(ctx, r, m)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps, "profile": prof})
 }
 
 // ── the catalog ───────────────────────────────────────────────

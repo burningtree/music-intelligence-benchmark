@@ -401,7 +401,8 @@
 	}
 	.links {
 		display: flex;
-		gap: 18px;
+		flex-wrap: wrap;
+		gap: 6px 18px;
 	}
 	.version {
 		font-size: 0.72rem;

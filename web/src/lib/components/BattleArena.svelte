@@ -9,6 +9,8 @@
 	import BattleIntro from '#lib/components/BattleIntro.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
+	import { Toggle } from '@ark-ui/svelte/toggle';
+	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
 	import { DEFAULT_PREFS, isDefault, loadPrefs, savePrefs, toRequest, type BattlePrefs } from '#lib/battlePrefs.ts';
 
@@ -189,9 +191,6 @@
 		e.preventDefault();
 	}
 
-	function toggleReason(r: string) {
-		reasons = reasons.includes(r) ? reasons.filter((x) => x !== r) : [...reasons, r];
-	}
 
 	/** The first time, a one-screen intro with the community rules; agreeing is the only way on. AI judges never see it. */
 	const needIntro = $derived(!page.data.me || (page.data.me.kind !== 'service' && !page.data.me.rulesAccepted));
@@ -366,28 +365,33 @@
 
 		{#if !reveal}
 			<div class="others">
-				<button class="alt" class:on={choice === 'tie'} aria-pressed={choice === 'tie'} onclick={() => pick('tie')}>About the same</button>
-				<button class="alt" class:on={choice === 'both_bad'} aria-pressed={choice === 'both_bad'} onclick={() => pick('both_bad')}>Both are bad</button>
+				<Toggle.Root class="alt" pressed={choice === 'tie'} onPressedChange={(on) => on && pick('tie')}>About the same</Toggle.Root>
+				<Toggle.Root class="alt" pressed={choice === 'both_bad'} onPressedChange={(on) => on && pick('both_bad')}>Both are bad</Toggle.Root>
 			</div>
 
 			{#if battle.protocol.secondary}
 				<div class="reasons">
 					<p class="hint">{battle.protocol.secondary.question} <span class="muted">Answer this separately from which you prefer.</span></p>
-					<div class="chips">
+					<ToggleGroup.Root
+						class="chips"
+						aria-label={battle.protocol.secondary.question}
+						value={adherence ? [adherence] : []}
+						onValueChange={(d) => d.value[0] && (adherence = d.value[0] as typeof adherence)}
+					>
 						{#each [['a', 'A'], ['b', 'B'], ['tie', 'About the same']] as const as [v, label] (v)}
-							<button class="chip" class:on={adherence === v} aria-pressed={adherence === v} onclick={() => (adherence = v)}>{label}</button>
+							<ToggleGroup.Item class="chip" value={v}>{label}</ToggleGroup.Item>
 						{/each}
-					</div>
+					</ToggleGroup.Root>
 				</div>
 			{/if}
 
 			<div class="reasons">
 				<p class="hint">Optional: what made the difference?</p>
-				<div class="chips">
+				<ToggleGroup.Root class="chips" aria-label="What made the difference" multiple value={reasons} onValueChange={(d) => (reasons = d.value)}>
 					{#each battle.protocol.reasons as r (r)}
-						<button class="chip" class:on={reasons.includes(r)} aria-pressed={reasons.includes(r)} onclick={() => toggleReason(r)}>{r}</button>
+						<ToggleGroup.Item class="chip" value={r}>{r}</ToggleGroup.Item>
 					{/each}
-				</div>
+				</ToggleGroup.Root>
 			</div>
 
 			<details class="comment" bind:open={commentOpen}>
@@ -538,7 +542,7 @@
 		columns: 15rem; /* full lyrics flow in columns to stay short */
 		column-gap: 32px;
 	}
-	.chips {
+	.reasons :global(.chips) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
@@ -577,7 +581,7 @@
 		gap: 8px;
 		margin-top: 14px;
 	}
-	.alt {
+	.others :global(.alt) {
 		font: inherit;
 		padding: 9px 18px;
 		border-radius: 999px;
@@ -586,11 +590,11 @@
 		color: var(--ink-2);
 		cursor: pointer;
 	}
-	.alt:hover {
+	.others :global(.alt:hover) {
 		border-color: var(--ink);
 		color: var(--ink);
 	}
-	.alt.on {
+	.others :global(.alt[data-state='on']) {
 		background: var(--ink);
 		border-color: var(--ink);
 		color: var(--bg);
@@ -653,7 +657,7 @@
 		border: 1px solid var(--line-strong);
 		border-radius: 4px;
 	}
-	.chip {
+	.reasons :global(.chip) {
 		font: inherit;
 		font-size: 0.85rem;
 		padding: 6px 12px;
@@ -663,10 +667,10 @@
 		color: var(--ink-2);
 		cursor: pointer;
 	}
-	.chip:hover {
+	.reasons :global(.chip:hover) {
 		border-color: var(--ink);
 	}
-	.chip.on {
+	.reasons :global(.chip[data-state='on']) {
 		background: var(--ink);
 		color: var(--bg);
 		border-color: var(--ink);

@@ -20,3 +20,19 @@ links:
   - { label: Paper (LeVo), url: https://arxiv.org/abs/2506.07520 }
   - { label: Licence, url: https://github.com/levo-demo/LeVo/blob/main/LICENSE }
   - { label: Weights, url: https://huggingface.co/lglg666/SongGeneration-v2-medium }
+access: [weights, source]
+features:                    # from the SongGeneration 2 README
+  text-prompt: yes           # a style description
+  custom-lyrics: yes
+  lyrics-writing: no
+  structure-control: yes     # structured lyrics
+  full-song: yes
+  own-length: yes
+  stereo: yes
+  local-inference: yes
+specs:
+  max-duration: 270
+  sample-rate: 48000
+  architecture: A language model plans mixed and separate vocal and accompaniment tokens; a flow VAE renders them.
+relations:
+  - { type: succeeds, model: tencent/songgeneration }

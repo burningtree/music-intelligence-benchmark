@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ChoiceCards from '#lib/components/ui/ChoiceCards.svelte';
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -232,14 +234,13 @@
 	<section class="card">
 		<h3>Favourite models on your profile</h3>
 		<p class="muted small">Who can see which systems you prefer. You always see all of it yourself.</p>
-		<div class="choices" role="radiogroup" aria-label="Favourite models on your profile">
-			{#each visibilities as v (v.id)}
-				<label class="choice" class:on={me.tasteVisibility === v.id}>
-					<input type="radio" name="vis" value={v.id} checked={me.tasteVisibility === v.id} onchange={() => setVisibility(v.id)} />
-					<span><strong>{v.label}</strong><span class="hint">{v.hint}</span></span>
-				</label>
-			{/each}
-		</div>
+		<ChoiceCards
+			label="Favourite models on your profile"
+			name="vis"
+			value={me.tasteVisibility}
+			options={visibilities.map((v) => ({ value: v.id, label: v.label, hint: v.hint }))}
+			onchange={(v) => setVisibility(v as TasteVisibility)}
+		/>
 		{#if visMsg}<p class="error">{visMsg}</p>{/if}
 	</section>
 
@@ -256,14 +257,12 @@
 						<p class="hint">{earned(q.achievement) ? '✓ Achievement earned' : '+25 XP'}</p>
 					</div>
 				{/each}
-				<label class="choice" class:on={answersPublic}>
-					<input type="checkbox" bind:checked={answersPublic} />
-					<span
-						><strong>Show my answers on my profile</strong><span class="hint"
-							>{answersPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'}</span
-						></span
-					>
-				</label>
+				<Checkbox
+					card
+					bind:checked={answersPublic}
+					label="Show my answers on my profile"
+					hint={answersPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'}
+				/>
 				<div class="row between">
 					<span></span>
 					<button class="btn btn-sm btn-primary" disabled={savingProfile || !profileChanged}>{savingProfile ? 'Saving…' : 'Save answers'}</button>
@@ -360,31 +359,6 @@
 	.between {
 		justify-content: space-between;
 		margin-top: 8px;
-	}
-	.choices {
-		display: grid;
-		gap: 8px;
-	}
-	.choice {
-		display: flex;
-		gap: 12px;
-		align-items: flex-start;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		cursor: pointer;
-	}
-	.choice.on {
-		border-color: var(--signal);
-		background: color-mix(in srgb, var(--signal) 7%, transparent);
-	}
-	.choice input {
-		margin-top: 4px;
-		accent-color: var(--signal);
-	}
-	.choice .hint {
-		display: block;
-		margin: 2px 0 0;
 	}
 	.questions {
 		display: grid;

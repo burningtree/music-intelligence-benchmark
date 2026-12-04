@@ -11,3 +11,6 @@ url: https://acemusic.ai/opensource/
 description: >-
   A fast open-source model from the ACE Music line, announced for release
   with open weights.
+access: []                   # announced: open weights planned
+features:
+  local-inference: planned   # announced as open source

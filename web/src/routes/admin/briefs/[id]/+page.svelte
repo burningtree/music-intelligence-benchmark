@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { LANGUAGE_LABEL, genreLabel, systemHref, systemLabel, takeHref } from '#lib/api.ts';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
@@ -85,7 +86,7 @@
 									<div class="details">
 										{#if t.status !== 'failed'}
 											<span class="mono muted small">{[dur(t.duration), t.modelVersion, t.votes ? `${t.votes} vote${t.votes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</span>
-											{#if t.unlistenable}<span class="flagged small" title="Judges marked this take unlistenable instead of comparing it">⚑ Unlistenable in {t.unlistenable} of {t.votes} votes</span>{/if}
+											{#if t.unlistenable}<Tip text="Judges marked this take unlistenable instead of comparing it"><span class="flagged small">⚑ Unlistenable in {t.unlistenable} of {t.votes} votes</span></Tip>{/if}
 											{#if t.audioUrl}<audio controls preload="none" src={t.audioUrl}></audio>{/if}
 										{:else if t.note}
 											<span class="muted small">{t.note}</span>

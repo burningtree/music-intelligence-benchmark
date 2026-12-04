@@ -19,3 +19,17 @@ links:
   - { label: Paper, url: https://arxiv.org/abs/2601.10547 }
   - { label: Weights (happy-new-year), url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B-happy-new-year }
   - { label: Weights, url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B }
+access: [weights, source]
+features:                    # from the heartlib README and paper
+  custom-lyrics: yes
+  lyrics-writing: no
+  style-tags: yes            # comma-separated style tags
+  structure-control: yes     # [Verse], [Prechorus], [Chorus] … section tags
+  full-song: yes
+  local-inference: yes
+specs:
+  max-duration: { value: 240, note: the reference pipeline's default }
+  parameters: 3B
+  architecture: A music language model generates HeartCodec tokens (eight streams at 12.5 Hz), which HeartCodec decodes to audio.
+events:
+  - { date: "2026-02", title: "The happy-new-year checkpoint, which its authors recommend", url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B-happy-new-year }

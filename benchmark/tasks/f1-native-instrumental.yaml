@@ -7,6 +7,7 @@ family: F1
 title: Native instrumental
 capability: generate_instrumental
 protocol: ab-battle
+exercises: [text-prompt, instrumental]
 inputs:
   brief: instrumentals@v1
   supplied: [prompt]

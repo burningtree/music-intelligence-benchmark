@@ -9,3 +9,8 @@ url: https://elevenlabs.io/music
 description: >-
   ElevenLabs' music model, version 2.5, for songs and instrumentals,
   available through its API.
+access: [web, api, mcp]      # ElevenMusic; the ElevenLabs API and its hosted MCP server
+features:
+  text-prompt: yes
+  full-song: yes
+  instrumental: yes          # songs and instrumentals

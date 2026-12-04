@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, ApiError, type AdminKey, type AdminUser } from '#lib/api.ts';
 
@@ -184,7 +185,7 @@
 			Accounts made by trying a battle without signing up, kept by a cookie in one browser. Their votes are not rated; guests who never
 			voted are removed after a week.
 		</p>
-		<label class="toggle small"><input type="checkbox" bind:checked={idleGuests} /> Show guests without votes</label>
+		<div class="toggle small"><Checkbox bind:checked={idleGuests} label="Show guests without votes" /></div>
 		{#if shownGuests.length}
 			<div class="table-wrap">
 				<table>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChoiceCards from '#lib/components/ui/ChoiceCards.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/api.ts';
@@ -57,15 +58,17 @@
 
 			<fieldset>
 				<legend>Vote as</legend>
-				{#each accounts as a (a.id)}
-					<label class="choice" class:on={account === a.id}>
-						<input type="radio" name="account" value={a.id} bind:group={account} />
-						<span>
-							<strong>@{a.username}</strong>
-							<span class="muted small">{a.kind === 'service' ? `AI judge${a.note ? ` · ${a.note}` : ''}` : 'you'}</span>
-						</span>
-					</label>
-				{/each}
+				<ChoiceCards
+					label="Vote as"
+					name="account"
+					value={account}
+					options={accounts.map((a) => ({
+						value: a.id,
+						label: `@${a.username}`,
+						hint: a.kind === 'service' ? `AI judge${a.note ? ` · ${a.note}` : ''}` : 'you'
+					}))}
+					onchange={(v) => (account = v)}
+				/>
 			</fieldset>
 
 			{#if chosen?.kind === 'service'}
@@ -100,9 +103,6 @@
 	.muted {
 		color: var(--ink-2);
 	}
-	.small {
-		font-size: 0.85rem;
-	}
 	fieldset {
 		border: 0;
 		padding: 0;
@@ -113,21 +113,6 @@
 	legend {
 		font-weight: 600;
 		margin-bottom: 8px;
-	}
-	.choice {
-		display: flex;
-		gap: 12px;
-		align-items: center;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: 10px;
-		cursor: pointer;
-	}
-	.choice.on {
-		border-color: var(--ink);
-	}
-	.choice span {
-		display: grid;
 	}
 	.hint {
 		color: var(--muted);

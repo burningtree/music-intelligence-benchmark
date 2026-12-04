@@ -7,6 +7,7 @@ family: F1
 title: Text-to-song
 capability: generate_song
 protocol: ab-battle
+exercises: [text-prompt, full-song, lyrics-writing]   # a description only: systems write the lyrics and sing them
 inputs:
   brief: songs@v1
   supplied: [prompt]   # the description is all systems receive and voters see as the request

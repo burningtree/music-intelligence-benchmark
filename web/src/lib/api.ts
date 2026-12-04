@@ -88,9 +88,10 @@ export function systemLabel(s: System | undefined, fallback = ''): string {
 /** Anchor of a variant on its model page. */
 export const variantAnchor = (systemId: string) => 'v-' + systemId.replace(/[^a-z0-9]+/gi, '-');
 
-/** The model page, scrolled to this variant. */
+/** A system's model page. */
 export function systemHref(s: System | undefined, systemId: string): string {
-	return s?.model ? `/models/${s.model}#${variantAnchor(systemId)}` : `/systems/${systemId}`;
+	// The page opens at its top: the variant is named on the page, no need to jump to it.
+	return s?.model ? `/models/${s.model}` : `/systems/${systemId}`;
 }
 
 /** Shown wherever a system is marked `duration: requested`. */
@@ -197,7 +198,7 @@ export interface EarnedAchievement extends Achievement {
 }
 
 export type CatalogKind = 'model' | 'app' | 'plugin' | 'library';
-export type CatalogStatus = 'available' | 'announced' | 'research' | 'discontinued';
+export type CatalogStatus = 'available' | 'preview' | 'announced' | 'research' | 'discontinued';
 
 /** One entry of the catalog (GET /catalog): a model, app, plugin or library. */
 export interface CatalogEntry {
@@ -210,7 +211,19 @@ export interface CatalogEntry {
 	status: CatalogStatus;
 	/** What it does: benchmark family codes (F1, F5…). */
 	capabilities: string[];
-	meta: { description?: string; url?: string; released?: string; expected?: string; series?: string; licence?: string };
+	meta: {
+		description?: string;
+		url?: string;
+		released?: string;
+		expected?: string;
+		series?: string;
+		licence?: string;
+		features?: Record<string, FeatureClaim>;
+		specs?: Record<string, SpecClaim>;
+		access?: Access[];
+		rights?: Rights;
+		pricing?: Pricing;
+	};
 	/** Families where MIB has benchmarked one of its variants. */
 	benchmarked: string[];
 	/** By family code: its best-rated variant on that family's latest leaderboard. */
@@ -659,4 +672,169 @@ export interface OAuthAccount {
 	username: string;
 	kind: 'person' | 'service';
 	note?: string;
+}
+
+// ── Capabilities and model profiles ───────────────────────────
+
+export type Support = 'yes' | 'partial' | 'no' | 'planned';
+export type Evidence = 'maker' | 'mib' | 'community';
+export type Access = 'web' | 'desktop' | 'mobile' | 'plugin' | 'api' | 'mcp' | 'weights' | 'source';
+
+/** A declared feature: a bare status, or one with its note, source and evidence. */
+export type FeatureClaim = Support | { status: Support; note?: string; source?: string; evidence?: Evidence; via?: string[] };
+export type SpecValue = string | number | string[];
+export type SpecClaim = SpecValue | { value: SpecValue; note?: string; source?: string; evidence?: Evidence };
+
+export interface Rights {
+	commercial?: 'yes' | 'paid-plans' | 'no' | 'unknown';
+	ownership?: string;
+	note?: string;
+	source?: string;
+	as_of?: string;
+}
+export interface Pricing {
+	free?: boolean;
+	summary?: string;
+	source?: string;
+	as_of: string;
+}
+
+export interface CapabilityGroup {
+	id: string;
+	label: string;
+}
+export interface Capability {
+	id: string;
+	kind: 'feature' | 'spec';
+	group: string;
+	label: string;
+	definition: string;
+	families: string[];
+	type?: 'duration' | 'text' | 'number' | 'list';
+	unit?: string;
+}
+export interface CapabilityRegistry {
+	groups: CapabilityGroup[];
+	features: Capability[];
+	specs: Capability[];
+}
+
+export interface Verification {
+	feature: string;
+	system: string;
+	experiment: string;
+	task: string;
+	familySlug: string;
+	outputs: number;
+}
+export interface Observation {
+	system: string;
+	outputs: number;
+	minS: number;
+	medianS: number;
+	maxS: number;
+	lossless: number;
+	lossy: string[];
+	sampleRates: number[];
+	channels: number[];
+	lufs: number | null;
+	requested: boolean;
+}
+export interface Opponent {
+	id: string;
+	name: string;
+	model: boolean;
+	logo: string | null;
+	wins: number;
+	losses: number;
+	ties: number;
+}
+export interface Relation {
+	type: 'succeeds' | 'succeeded-by' | 'based-on' | 'basis-for' | 'uses' | 'used-by' | 'alternative-to';
+	id: string;
+	name: string;
+	vendorName: string;
+	logo: string | null;
+	note: string | null;
+}
+export type InterestStatus = 'using' | 'tried' | 'want';
+export interface Community {
+	using: number;
+	tried: number;
+	want: number;
+	requests: number;
+	mine: { status: InterestStatus | null; request: boolean } | null;
+}
+export interface ModelProfile {
+	verified: Verification[];
+	observed: Observation[];
+	headToHead: Opponent[];
+	relations: Relation[];
+	community: Community;
+}
+
+/** A feature claim as { status, … }. */
+export function featureClaim(c: FeatureClaim | undefined): { status: Support; note?: string; source?: string; evidence?: Evidence } | null {
+	if (c == null) return null;
+	return typeof c === 'string' ? { status: c } : c;
+}
+export function specClaim(c: SpecClaim | undefined): { value: SpecValue; note?: string; source?: string; evidence?: Evidence } | null {
+	if (c == null) return null;
+	return typeof c === 'object' && !Array.isArray(c) ? c : { value: c };
+}
+/** A spec value in words: 600 s as "10 min", 48000 Hz as "48 kHz". */
+export function specText(cap: Capability | undefined, v: SpecValue): string {
+	if (Array.isArray(v)) return v.join(', ');
+	if (typeof v === 'number' && cap?.type === 'duration') return durationText(v);
+	if (typeof v === 'number' && cap?.unit === 'Hz') return v >= 1000 ? `${+(v / 1000).toFixed(1)} kHz` : `${v} Hz`;
+	return String(v) + (cap?.unit && typeof v === 'number' ? ` ${cap.unit}` : '');
+}
+export function durationText(s: number): string {
+	s = Math.round(s);
+	if (s < 60) return `${s} s`;
+	const m = Math.floor(s / 60);
+	const r = s % 60;
+	return r ? `${m}:${String(r).padStart(2, '0')}` : `${m} min`;
+}
+
+export const SUPPORT_LABEL: Record<Support, string> = { yes: 'Yes', partial: 'Partly', no: 'No', planned: 'Planned' };
+export const ACCESS_LABEL: Record<Access, string> = {
+	web: 'Web app',
+	desktop: 'Desktop app',
+	mobile: 'Mobile app',
+	plugin: 'Plugin',
+	api: 'API',
+	mcp: 'MCP server',
+	weights: 'Open weights',
+	source: 'Source code'
+};
+export const STATUS_LABEL: Record<CatalogStatus, string> = {
+	available: 'Available',
+	preview: 'Preview',
+	announced: 'Announced',
+	research: 'Research only',
+	discontinued: 'Discontinued'
+};
+
+/** MIB's own evidence by feature: the tasks whose outputs used it, plus what the received audio showed. */
+export function mibEvidence(p: ModelProfile): Map<string, string[]> {
+	const out = new Map<string, string[]>();
+	const add = (f: string, why: string) => out.set(f, [...new Set([...(out.get(f) ?? []), why])]);
+	for (const v of p.verified) add(v.feature, v.task);
+	if (p.observed.some((o) => o.channels.includes(2))) add('stereo', 'the audio MIB received');
+	if (p.observed.some((o) => o.lossless > 0)) add('lossless', 'the audio MIB received');
+	return out;
+}
+
+/** A feature as a profile shows it: the declared status (or yes, when MIB saw it used) and where that comes from; null when unknown. */
+export function featureState(
+	features: Record<string, FeatureClaim> | undefined,
+	mib: Map<string, string[]>,
+	id: string
+): { status: Support; evidence: Evidence; note?: string; source?: string; mib?: string[] } | null {
+	const claim = featureClaim(features?.[id]);
+	const ver = mib.get(id);
+	if (!claim && !ver) return null;
+	const status = claim?.status ?? 'yes';
+	return { status, evidence: ver && status !== 'no' ? 'mib' : (claim?.evidence ?? 'maker'), note: claim?.note, source: claim?.source, mib: ver };
 }

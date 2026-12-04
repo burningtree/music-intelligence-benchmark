@@ -374,3 +374,292 @@ th.num {
 .crumbs a {
 	color: inherit;
 }
+
+/* ── Ark UI components ─────────────────────────────────────────
+   Interactive widgets are Ark UI (@ark-ui/svelte); their parts carry
+   data-scope / data-part / data-state, styled here once for the whole site.
+   Every rule is wrapped in :where() (no specificity), so a component's own
+   class always wins and can restyle a part while keeping Ark's behaviour. */
+
+:where([data-scope='checkbox'][data-part='root']),
+:where([data-scope='switch'][data-part='root']) {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	cursor: pointer;
+	vertical-align: middle;
+}
+:where([data-scope='checkbox'][data-part='root'][data-disabled]),
+:where([data-scope='switch'][data-part='root'][data-disabled]) {
+	cursor: default;
+	opacity: 0.45;
+}
+:where([data-scope='checkbox'][data-part='control']) {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 5px;
+	border: 1.5px solid var(--line-strong);
+	background: var(--surface);
+	color: var(--bg);
+	transition: background 0.12s, border-color 0.12s;
+}
+:where([data-scope='checkbox'][data-part='control'][data-hover]) {
+	border-color: var(--ink-2);
+}
+:where([data-scope='checkbox'][data-part='control'][data-state='checked']) {
+	background: var(--signal);
+	border-color: var(--signal);
+}
+:where([data-scope='checkbox'][data-part='control'][data-focus-visible]),
+:where([data-scope='switch'][data-part='control'][data-focus-visible]) {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+}
+:where([data-scope='checkbox'][data-part='indicator'] svg) {
+	display: block;
+	width: 12px;
+	height: 12px;
+}
+:where([data-scope='switch'][data-part='control']) {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	width: 30px;
+	height: 18px;
+	padding: 2px;
+	border-radius: 999px;
+	background: var(--line-strong);
+	transition: background 0.15s;
+}
+:where([data-scope='switch'][data-part='control'][data-state='checked']) {
+	background: var(--signal);
+}
+:where([data-scope='switch'][data-part='thumb']) {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--surface);
+	transition: transform 0.15s;
+}
+:where([data-scope='switch'][data-part='thumb'][data-state='checked']) {
+	transform: translateX(12px);
+}
+
+:where([data-scope='toggle-group'][data-part='root']) {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+:where([data-scope='toggle-group'][data-part='item']),
+:where([data-scope='toggle'][data-part='root']) {
+	font: inherit;
+	font-size: 0.9rem;
+	padding: 5px 12px;
+	border-radius: 999px;
+	border: 1px solid var(--line-strong);
+	background: var(--surface);
+	color: var(--ink);
+	cursor: pointer;
+}
+:where([data-scope='toggle-group'][data-part='item'][data-state='on']) {
+	background: var(--ink);
+	color: var(--bg);
+	border-color: var(--ink);
+}
+:where([data-scope='toggle'][data-part='root'][data-state='on']) {
+	background: var(--signal-soft);
+	color: var(--signal-ink);
+	border-color: var(--signal);
+}
+:where([data-scope='toggle-group'][data-part='item'][data-disabled]),
+:where([data-scope='toggle'][data-part='root'][data-disabled]) {
+	opacity: 0.6;
+	cursor: default;
+}
+:where([data-scope='toggle-group'][data-part='item'][data-focus-visible]),
+:where([data-scope='toggle'][data-part='root']:focus-visible) {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+}
+
+:where([data-scope='tooltip'][data-part='content']) {
+	max-width: 300px;
+	padding: 7px 10px;
+	border-radius: 8px;
+	background: var(--ink);
+	color: var(--bg);
+	font-size: 0.82rem;
+	line-height: 1.4;
+	box-shadow: var(--shadow);
+	z-index: 50;
+}
+.tip-trigger {
+	all: unset;
+	cursor: help;
+}
+.tip-trigger:focus-visible {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
+:where([data-scope='combobox'][data-part='input']) {
+	width: 100%;
+	font: inherit;
+	padding: 10px 14px;
+	border-radius: var(--radius);
+	border: 1px solid var(--line-strong);
+	background: var(--surface);
+	color: var(--ink);
+}
+:where([data-scope='combobox'][data-part='input']:focus-visible) {
+	outline: 2px solid var(--signal);
+	outline-offset: 1px;
+}
+:where([data-scope='combobox'][data-part='content']) {
+	z-index: 40;
+	max-height: 340px;
+	overflow: auto;
+	padding: 6px;
+	border-radius: var(--radius);
+	border: 1px solid var(--line-strong);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+:where([data-scope='combobox'][data-part='item']) {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+:where([data-scope='combobox'][data-part='item'][data-highlighted]) {
+	background: var(--surface-2);
+}
+:where([data-scope='combobox'][data-part='empty']) {
+	padding: 8px;
+	color: var(--muted);
+}
+
+/* Radio groups, and option cards (ChoiceCards; Checkbox with card). */
+:where([data-scope='radio-group'][data-part='item']) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+:where([data-scope='radio-group'][data-part='item-control']) {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 1.5px solid var(--line-strong);
+	background: var(--surface);
+	transition: border-color 0.12s, box-shadow 0.12s;
+}
+:where([data-scope='radio-group'][data-part='item-control'][data-state='checked']) {
+	border-color: var(--signal);
+	box-shadow: inset 0 0 0 3.5px var(--surface), inset 0 0 0 8px var(--signal);
+}
+:where([data-scope='radio-group'][data-part='item-control'][data-focus-visible]) {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+}
+:where(.choice-cards) {
+	display: grid;
+	gap: 8px;
+}
+:where(.choice-card) {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	cursor: pointer;
+	transition: border-color 0.12s, background 0.12s;
+}
+:where(.choice-card[data-hover]) {
+	border-color: var(--line-strong);
+}
+:where(.choice-card[data-state='checked']) {
+	border-color: var(--signal);
+	background: color-mix(in srgb, var(--signal) 7%, transparent);
+}
+:where(.choice-card [data-part='item-control'], .choice-card [data-part='control']) {
+	margin-top: 3px;
+}
+:where(.choice-card [data-part='item-text'], .choice-card [data-part='label']) {
+	display: grid;
+	gap: 2px;
+}
+:where(.choice-hint) {
+	color: var(--muted);
+	font-size: 0.88rem;
+}
+
+/* Select (ui/Select.svelte). */
+:where([data-scope='select'][data-part='root']) {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 4px;
+}
+:where([data-scope='select'][data-part='label']) {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	color: var(--muted);
+}
+:where([data-scope='select'][data-part='trigger']) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-width: 160px;
+	font: inherit;
+	font-size: 0.9rem;
+	padding: 6px 10px;
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--ink);
+	cursor: pointer;
+}
+:where([data-scope='select'][data-part='trigger'][data-focus-visible], [data-scope='select'][data-part='trigger']:focus-visible) {
+	outline: 2px solid var(--signal);
+	outline-offset: 1px;
+}
+:where([data-scope='select'][data-part='indicator']) {
+	display: inline-flex;
+	color: var(--muted);
+}
+:where([data-scope='select'][data-part='content']) {
+	z-index: 40;
+	min-width: 200px;
+	max-height: 340px;
+	overflow: auto;
+	padding: 6px;
+	border-radius: 10px;
+	border: 1px solid var(--line-strong);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	outline: none;
+}
+:where([data-scope='select'][data-part='item']) {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 6px 8px;
+	border-radius: 6px;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+:where([data-scope='select'][data-part='item'][data-highlighted]) {
+	background: var(--surface-2);
+}
+:where([data-scope='select'][data-part='item-indicator']) {
+	color: var(--signal-ink);
+}

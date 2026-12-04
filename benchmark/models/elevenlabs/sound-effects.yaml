@@ -9,3 +9,6 @@ url: https://elevenlabs.io/sound-effects
 description: >-
   Generates sound effects from a text description, in the ElevenLabs app and
   through its API.
+access: [web, api]
+features:
+  text-prompt: yes

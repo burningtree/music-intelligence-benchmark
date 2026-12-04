@@ -1,7 +1,7 @@
 // validate / sync / release: the declarative benchmark.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type Benchmark, load, strip } from './declarations.ts';
+import { type Benchmark, type Data, load, strip } from './declarations.ts';
 import { db, fail, rel } from './env.ts';
 
 export function validate(quiet = false): Benchmark {
@@ -44,6 +44,25 @@ export async function sync() {
 				VALUES (${id}, ${vendor}, ${name}, ${weights}, ${tx.json(meta)})
 				ON CONFLICT (id) DO UPDATE SET vendor_id=EXCLUDED.vendor_id, name=EXCLUDED.name,
 					weights=EXCLUDED.weights, meta=EXCLUDED.meta`;
+		}
+		const reg = b.capabilities;
+		if (reg) {
+			const groups: Data[] = reg.groups ?? [];
+			const caps: [string, Data][] = [
+				...(reg.features ?? []).map((x: Data) => ['feature', x] as [string, Data]),
+				...(reg.specs ?? []).map((x: Data) => ['spec', x] as [string, Data])
+			];
+			for (const [i, g] of groups.entries())
+				await tx`INSERT INTO capability_groups (id, label, sort) VALUES (${g.id}, ${g.label}, ${i})
+					ON CONFLICT (id) DO UPDATE SET label=EXCLUDED.label, sort=EXCLUDED.sort`;
+			for (const [i, [kind, c]] of caps.entries())
+				await tx`INSERT INTO capabilities (id, kind, grp, label, definition, families, type, unit, sort)
+					VALUES (${c.id}, ${kind}, ${c.group}, ${c.label}, ${c.definition.trim()}, ${c.families ?? []}, ${c.type ?? null}, ${c.unit ?? null}, ${i})
+					ON CONFLICT (id) DO UPDATE SET kind=EXCLUDED.kind, grp=EXCLUDED.grp, label=EXCLUDED.label,
+						definition=EXCLUDED.definition, families=EXCLUDED.families, type=EXCLUDED.type, unit=EXCLUDED.unit, sort=EXCLUDED.sort`;
+			// Ids are permanent, but one taken out of the registry leaves the site.
+			await tx`DELETE FROM capabilities WHERE NOT (id = ANY(${caps.map(([, c]) => c.id)}))`;
+			await tx`DELETE FROM capability_groups WHERE NOT (id = ANY(${groups.map((g) => g.id)}))`;
 		}
 		for (const s of b.systems.values()) {
 			const { id, name, provider, weights, model, variant, ...meta } = strip(s);

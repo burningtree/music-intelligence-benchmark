@@ -9,3 +9,9 @@ url: https://github.com/magenta/magenta-realtime
 description: >-
   An open-weight model that generates music continuously in real time, steered
   live by text or audio style prompts.
+access: [weights, source]
+features:
+  realtime: yes
+  text-prompt: yes
+  reference-audio: yes       # audio style prompts
+  local-inference: yes

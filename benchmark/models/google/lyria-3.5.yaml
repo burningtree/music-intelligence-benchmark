@@ -12,3 +12,10 @@ description: >-
   Music app, the Gemini API and Vertex AI.
 links:
   - { label: Flow Music, url: https://www.flowmusic.app/ }
+access: [web, api]           # Flow Music; Gemini API and Vertex AI
+features:
+  text-prompt: yes
+  full-song: yes
+  own-length: { status: yes, evidence: mib, note: ends its songs itself in MIB's experiments }
+events:
+  - { date: "2026-09-04", title: Available in the Gemini app and the Gemini API }

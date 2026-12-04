@@ -12,3 +12,13 @@ description: >-
   chooses the style and sings the whole song (simple mode); with lyrics and a
   style it performs those words (custom mode). Each generation returns two
   songs, and the model decides their length and ending.
+access: [web, mcp]           # suno.com and Suno's official MCP server (beta)
+features:                    # from Suno's v6 announcement and app; MIB verifies what its experiments use
+  text-prompt: yes
+  lyrics-writing: yes        # simple mode: writes the lyrics from a description
+  custom-lyrics: yes         # custom mode: sings your lyrics in your style
+  full-song: yes
+  own-length: yes            # decides the length and ending itself
+  multiple-takes: yes
+specs:
+  takes-per-request: 2

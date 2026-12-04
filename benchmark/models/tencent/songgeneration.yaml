@@ -16,3 +16,7 @@ links:
   - { label: Paper (LeVo), url: https://arxiv.org/abs/2506.07520 }
   - { label: Licence, url: https://github.com/levo-demo/LeVo/blob/main/LICENSE }
   - { label: Weights (base-full), url: https://huggingface.co/lglg666/SongGeneration-base-full }
+access: [weights, source]
+features:
+  full-song: yes
+  local-inference: yes

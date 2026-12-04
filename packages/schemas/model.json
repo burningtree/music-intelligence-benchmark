@@ -41,7 +41,7 @@
         "type": "string",
         "pattern": "^F[0-9]+$"
       },
-      "description": "What it does: the benchmark families it covers, by code (F1 music generation, F5 source separation\u2026). The catalog lists it under each."
+      "description": "What it does: the benchmark families it covers, by code (F1 music generation, F5 source separation…). The catalog lists it under each."
     },
     "kind": {
       "enum": [
@@ -56,11 +56,12 @@
     "status": {
       "enum": [
         "available",
+        "preview",
         "announced",
         "research",
         "discontinued"
       ],
-      "description": "available: anyone can use it now; announced: announced, not yet usable; research: a paper or demo only; discontinued: no longer offered. Left out: announced when weights is announced, otherwise available."
+      "description": "available: anyone can use it now; preview: usable, but as an early or beta release that may change; announced: announced, not yet usable; research: a paper or demo only; discontinued: no longer offered. Left out: announced when weights is announced, otherwise available."
     },
     "url": {
       "type": "string",
@@ -91,6 +92,21 @@
           "url": {
             "type": "string",
             "format": "uri"
+          },
+          "type": {
+            "enum": [
+              "docs",
+              "paper",
+              "repo",
+              "weights",
+              "model-card",
+              "demo",
+              "terms",
+              "pricing",
+              "community",
+              "other"
+            ],
+            "description": "What the link is, so the page can group it"
           }
         }
       }
@@ -108,12 +124,284 @@
     "series": {
       "type": "string",
       "minLength": 1,
-      "description": "The model family it belongs to, by name, shared by every member: Suno v6 for v6, v6 mini and v6 wild; YuE2 for YuE2-3B and models grown from it. Shown as the entry's family in the catalog (not to be confused with the benchmark families, F1\u2026F10). Leave it out for a model on its own."
+      "description": "The model family it belongs to, by name, shared by every member: Suno v6 for v6, v6 mini and v6 wild; YuE2 for YuE2-3B and models grown from it. Shown as the entry's family in the catalog (not to be confused with the benchmark families, F1…F10). Leave it out for a model on its own."
     },
     "logo": {
       "type": "string",
       "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
       "description": "A logo file in web/static/logos (suno.svg), shown beside the name on the site. SVG preferred, otherwise a square PNG or WebP of at least 128 px. Use the maker's own mark as published on its website or press page. Leave it out to use the vendor's logo; give one only when the model has a mark of its own."
+    },
+    "features": {
+      "type": "object",
+      "description": "What it can do, by feature id from benchmark/capabilities.yaml. yes, partial, no or planned; give an object to add a note, a source or who established it. Leave a feature out when it is not known: it then shows as unknown. MIB marks the features its own experiments exercised as verified by itself.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "enum": [
+              "yes",
+              "partial",
+              "no",
+              "planned"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "yes",
+                  "partial",
+                  "no",
+                  "planned"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where this is stated: the maker's documentation, paper or announcement"
+              },
+              "evidence": {
+                "enum": [
+                  "maker",
+                  "mib",
+                  "community"
+                ],
+                "description": "Who established it. maker (default): stated by its maker; mib: checked by MIB itself; community: reported by users, not yet confirmed."
+              },
+              "via": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "web",
+                    "desktop",
+                    "mobile",
+                    "plugin",
+                    "api",
+                    "mcp",
+                    "weights",
+                    "source"
+                  ]
+                },
+                "description": "Only through these ways of access"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "specs": {
+      "type": "object",
+      "description": "Its measurable properties, by spec id from benchmark/capabilities.yaml: a value of the spec's type, or an object with value, note and source.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where this is stated: the maker's documentation, paper or announcement"
+              },
+              "evidence": {
+                "enum": [
+                  "maker",
+                  "mib",
+                  "community"
+                ],
+                "description": "Who established it. maker (default): stated by its maker; mib: checked by MIB itself; community: reported by users, not yet confirmed."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "access": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "web",
+          "desktop",
+          "mobile",
+          "plugin",
+          "api",
+          "mcp",
+          "weights",
+          "source"
+        ]
+      },
+      "description": "How people can use it: web (in a browser), desktop and mobile apps, plugin (in a DAW), api, mcp (an MCP server for AI assistants), weights (downloadable), source (its code)."
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What you may do with what it makes, as its terms say on as_of.",
+      "properties": {
+        "commercial": {
+          "enum": [
+            "yes",
+            "paid-plans",
+            "no",
+            "unknown"
+          ],
+          "description": "Commercial use of the output"
+        },
+        "ownership": {
+          "type": "string",
+          "description": "Who owns the output, in a phrase"
+        },
+        "note": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where this is stated: the maker's documentation, paper or announcement"
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What it costs, as its maker lists it on as_of.",
+      "properties": {
+        "free": {
+          "type": "boolean",
+          "description": "A free tier or free use exists"
+        },
+        "summary": {
+          "type": "string",
+          "description": "In a phrase: from US$10 a month; free and open source"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where this is stated: the maker's documentation, paper or announcement"
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "as_of"
+      ]
+    },
+    "relations": {
+      "type": "array",
+      "description": "How it connects to other catalog entries. The other side is shown on their pages too (a successor lists its predecessor, a base model lists what was built on it).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "model"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "succeeds",
+              "based-on",
+              "uses",
+              "alternative-to"
+            ],
+            "description": "succeeds: a newer version of; based-on: built from (fine-tune, extension, conversion); uses: a product built on that model; alternative-to: does the same job"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+/[a-z0-9._-]+$"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Its history beyond the release date: previews, new versions, new access, licence or price changes. Release and expected dates are added from released and expected.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "title"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+            "description": "YYYY-MM-DD, or YYYY-MM or YYYY when only that is known"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
     }
   }
 }

@@ -4,6 +4,7 @@
 	// actually played, to 0.1 s: stretches heard twice count once and seeking
 	// never adds time, so the vote can require listening to both sides.
 	import type { Snippet } from 'svelte';
+	import { Toggle } from '@ark-ui/svelte/toggle';
 
 	let {
 		label,
@@ -146,21 +147,20 @@
 				</span>
 			{/if}
 			{#if onflag && !locked}
-				<button
+				<Toggle.Root
 					class="flag"
-					class:on={flagged}
-					aria-pressed={flagged}
+					pressed={flagged}
 					disabled={!flagged && listened < flagAfter}
 					title={flagged
 						? `Undo: ${label} is listenable after all`
 						: listened < flagAfter
 							? `Play ${label} for ${flagAfter}s first`
 							: `Noise, broken audio, or singing you cannot make out: the other version wins`}
-					onclick={onflag}
+					onPressedChange={() => onflag()}
 				>
 					<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 14V2.5m0 0h8l-1.8 3 1.8 3h-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
 					Unlistenable{#if flagged}<span aria-hidden="true"> ✕</span>{/if}
-				</button>
+				</Toggle.Root>
 			{/if}
 		</span>
 	</header>
@@ -241,14 +241,14 @@
 	<div class="time mono"><span>{fmt(time)}</span><span>{fmt(length)}</span></div>
 
 	{#if onpick && !locked}
-		<button class="pick" class:on={picked} aria-pressed={picked} onclick={onpick}>
+		<Toggle.Root class="pick" pressed={picked} onPressedChange={(on) => on && onpick()}>
 			{#if picked}
 				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
 				Picked {label}
 			{:else}
 				Pick {label}
 			{/if}
-		</button>
+		</Toggle.Root>
 	{/if}
 	{@render footer?.()}
 </section>
@@ -287,7 +287,7 @@
 		flex-wrap: wrap;
 		justify-content: flex-end;
 	}
-	.flag {
+	.side :global(.flag) {
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
@@ -304,15 +304,15 @@
 			border-color 0.15s,
 			background 0.15s;
 	}
-	.flag:hover:not(:disabled) {
+	.side :global(.flag:hover:not([data-disabled])) {
 		color: var(--bad);
 		border-color: color-mix(in srgb, var(--bad) 50%, transparent);
 	}
-	.flag:disabled {
+	.side :global(.flag[data-disabled]) {
 		opacity: 0.45;
 		cursor: not-allowed;
 	}
-	.flag.on {
+	.side :global(.flag[data-state='on']) {
 		color: var(--bad);
 		border-color: var(--bad);
 		background: color-mix(in srgb, var(--bad) 12%, transparent);
@@ -430,7 +430,7 @@
 		padding-left: 66px;
 		margin-top: -6px;
 	}
-	.pick {
+	.side :global(.pick) {
 		font: inherit;
 		font-weight: 600;
 		font-size: 1rem;
@@ -449,10 +449,10 @@
 			border-color 0.15s,
 			color 0.15s;
 	}
-	.pick:hover {
+	.side :global(.pick:hover) {
 		border-color: var(--ink);
 	}
-	.pick.on {
+	.side :global(.pick[data-state='on']) {
 		background: var(--signal);
 		border-color: var(--signal);
 		color: #fff;

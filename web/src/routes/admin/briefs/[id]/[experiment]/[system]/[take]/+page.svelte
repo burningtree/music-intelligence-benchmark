@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import { systemHref, systemLabel } from '#lib/api.ts';
@@ -67,7 +68,7 @@
 		<span class="badge">{data.experiment.task} · {data.experiment.status}</span>
 		<a class="badge" href={systemHref(data.system, data.systemId)}>Model page</a>
 		{#if o?.unlistenable}
-			<span class="badge flagged" title="Judges marked this take unlistenable instead of comparing it">⚑ Unlistenable in {o.unlistenable} of {o.votes} votes</span>
+			<Tip text="Judges marked this take unlistenable instead of comparing it"><span class="badge flagged">⚑ Unlistenable in {o.unlistenable} of {o.votes} votes</span></Tip>
 		{/if}
 	</div>
 

@@ -5,9 +5,11 @@
 	// The choice lives in the address, so a view can be shared.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { AREA_LABEL, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
+	import { AREA_LABEL, STATUS_LABEL, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 
 	let { data } = $props();
 
@@ -15,12 +17,11 @@
 	const byCode = $derived(new Map(families.map((f) => [f.code, f])));
 
 	const KINDS: Record<CatalogKind, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
-	const STATUS: Record<CatalogStatus, string> = {
-		available: 'Available',
-		announced: 'Announced',
-		research: 'Research only',
-		discontinued: 'Discontinued'
-	};
+	const STATUS: Record<CatalogStatus, string> = STATUS_LABEL;
+	/** Entries picked for the compare page, up to four. */
+	let picked = $state<string[]>([]);
+	const pick = (id: string) => (picked = picked.includes(id) ? picked.filter((x) => x !== id) : picked.length < 4 ? [...picked, id] : picked);
+	const nameOf = (id: string) => data.entries.find((e) => e.id === id)?.name ?? id;
 	const WEIGHTS = { open: 'Open weights', closed: 'Closed' } as const;
 
 	const q = $derived(page.url.searchParams);
@@ -141,22 +142,28 @@
 	<p class="lede">Explore existing and upcoming models, tools and technologies across music and audio intelligence.</p>
 
 	<nav class="types" aria-label="What it does">
-		<button class="all" class:on={!type} aria-pressed={!type} onclick={() => set('type', null)}>
+		<ToggleGroup.Root
+			class="types-root"
+			value={[type?.slug ?? 'all']}
+			onValueChange={(d) => d.value[0] && set('type', d.value[0] === 'all' ? null : d.value[0])}
+		>
+		<ToggleGroup.Item class="all" value="all">
 			<span class="t">Everything</span><span class="n mono">{data.entries.length}</span>
-		</button>
+		</ToggleGroup.Item>
 		<div class="areas">
 			{#each AREAS as a (a)}
 				<div class="area tone-{a}">
 					<p class="area-name mono">{AREA_LABEL[a]}</p>
 					{#each inArea(a) as f (f.code)}
 						{@const n = perType(f.code)}
-						<button class="type" class:on={type?.code === f.code} class:empty={!n} aria-pressed={type?.code === f.code} onclick={() => set('type', f.slug)}>
+						<ToggleGroup.Item class={n ? 'type' : 'type empty'} value={f.slug}>
 							<span class="code mono">{f.code}</span><span class="t">{f.title}</span><span class="n mono">{n}</span>
-						</button>
+						</ToggleGroup.Item>
 					{/each}
 				</div>
 			{/each}
 		</div>
+		</ToggleGroup.Root>
 	</nav>
 
 	{#if type}
@@ -167,24 +174,24 @@
 		{#if series}
 			<button class="chip on fam" onclick={() => set('series', null)} aria-label="Stop showing only the {series} family">{series} family <span aria-hidden="true">×</span></button>
 		{/if}
-		<div class="group" role="group" aria-label="Kind">
+		<ToggleGroup.Root class="group" aria-label="Kind" deselectable value={kind ? [kind] : []} onValueChange={(d) => set('kind', d.value[0] ?? null)}>
 			{#each Object.entries(KINDS) as [k, label] (k)}
 				{@const n = count('kind', k)}
-				<button class="chip" class:on={kind === k} aria-pressed={kind === k} disabled={!n && kind !== k} onclick={() => set('kind', k)}>{label} <span class="mono">{n}</span></button>
+				<ToggleGroup.Item class="chip" value={k} disabled={!n && kind !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
 			{/each}
-		</div>
-		<div class="group" role="group" aria-label="Status">
+		</ToggleGroup.Root>
+		<ToggleGroup.Root class="group" aria-label="Status" deselectable value={status ? [status] : []} onValueChange={(d) => set('status', d.value[0] ?? null)}>
 			{#each Object.entries(STATUS) as [k, label] (k)}
 				{@const n = count('status', k)}
-				<button class="chip" class:on={status === k} aria-pressed={status === k} disabled={!n && status !== k} onclick={() => set('status', k)}>{label} <span class="mono">{n}</span></button>
+				<ToggleGroup.Item class="chip" value={k} disabled={!n && status !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
 			{/each}
-		</div>
-		<div class="group" role="group" aria-label="Weights">
+		</ToggleGroup.Root>
+		<ToggleGroup.Root class="group" aria-label="Weights" deselectable value={weights ? [weights] : []} onValueChange={(d) => set('weights', d.value[0] ?? null)}>
 			{#each Object.entries(WEIGHTS) as [k, label] (k)}
 				{@const n = count('weights', k)}
-				<button class="chip" class:on={weights === k} aria-pressed={weights === k} disabled={!n && weights !== k} onclick={() => set('weights', k)}>{label} <span class="mono">{n}</span></button>
+				<ToggleGroup.Item class="chip" value={k} disabled={!n && weights !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
 			{/each}
-		</div>
+		</ToggleGroup.Root>
 		{#if filtered}
 			<button
 				class="link"
@@ -209,6 +216,7 @@
 								>
 							</th>
 						{/snippet}
+						<th class="pick"><span class="visually-hidden">Compare</span></th>
 						{@render head('name', 'Name')}
 						<th class="c-caps">What it does</th>
 						{@render head('kind', 'Kind', 'c-kind')}
@@ -220,9 +228,19 @@
 				{#each groups as g (g.label)}
 					{#if g.rows.length}
 						<tbody>
-							{#if g.label}<tr class="band"><th colspan="6" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
+							{#if g.label}<tr class="band"><th colspan="7" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
 							{#each g.rows as e (e.id)}
-								<tr class:dim={e.status === 'discontinued'}>
+								<tr class:dim={e.status === 'discontinued'} class:picked={picked.includes(e.id)}>
+									<td class="pick">
+										<Checkbox
+											checked={picked.includes(e.id)}
+											disabled={!picked.includes(e.id) && picked.length >= 4}
+											label="Compare {e.name}"
+											hideLabel
+											title={picked.includes(e.id) ? 'Remove from comparison' : picked.length >= 4 ? 'Up to 4 can be compared' : 'Add to comparison'}
+											onchange={() => pick(e.id)}
+										/>
+									</td>
 									<td class="name">
 										<span class="mark"><MakerLogo logo={e.logo} name={e.vendorName} size={28} /></span>
 										<a class="nm" href="/models/{e.id}">{e.name}</a>
@@ -279,19 +297,75 @@
 			</p>
 		</div>
 	{/if}
+	{#if picked.length}
+		<div class="comparebar" role="region" aria-label="Comparison">
+			<span class="cmp-names">{#each picked as id, i (id)}{i ? ' · ' : ''}<button class="link" onclick={() => pick(id)} title="Remove {nameOf(id)}">{nameOf(id)} ×</button>{/each}</span>
+			<span class="cmp-actions">
+				<button class="link" onclick={() => (picked = [])}>Clear</button>
+				<a class="btn btn-sm btn-primary" href="/compare?m={picked.join(',')}" aria-disabled={picked.length < 2}
+					>{picked.length < 2 ? 'Pick one more' : `Compare ${picked.length}`}</a
+				>
+			</span>
+		</div>
+	{/if}
 </div>
 
 <style>
+	.pick {
+		width: 30px;
+		padding-right: 0 !important;
+	}
+	td.pick :global([data-scope='checkbox'][data-part='root']) {
+		opacity: 0.35;
+		transition: opacity 0.12s;
+	}
+	tr:hover td.pick :global([data-scope='checkbox'][data-part='root']),
+	tr.picked td.pick :global([data-scope='checkbox'][data-part='root']),
+	td.pick :global([data-focus-visible]) {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		td.pick :global([data-scope='checkbox'][data-part='root']) {
+			opacity: 1;
+		}
+	}
+	.comparebar {
+		position: sticky;
+		bottom: 16px;
+		z-index: 5;
+		margin-top: 16px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+		padding: 10px 14px;
+		background: var(--surface);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+	}
+	.comparebar a[aria-disabled='true'] {
+		pointer-events: none;
+		opacity: 0.6;
+	}
+	.cmp-actions {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
 	.page {
 		padding-top: 40px;
 	}
 	.types {
 		margin-top: 28px;
+	}
+	.types :global(.types-root) {
 		display: grid;
 		gap: 10px;
 	}
-	.all,
-	.type {
+	.types :global(.all),
+	.types :global(.type) {
 		display: flex;
 		align-items: center;
 		gap: 10px;
@@ -301,19 +375,19 @@
 		color: var(--ink);
 		cursor: pointer;
 	}
-	.all {
+	.types :global(.all) {
 		justify-self: start;
 		padding: 7px 16px;
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		font-weight: 500;
 	}
-	.all.on {
+	.types :global(.all[data-state='on']) {
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--bg);
 	}
-	.all.on .n {
+	.types :global(.all[data-state='on'] .n) {
 		color: inherit;
 		opacity: 0.7;
 	}
@@ -342,37 +416,37 @@
 		color: var(--c);
 		font-weight: 600;
 	}
-	.type {
+	.types :global(.type) {
 		padding: 7px 8px;
 		border: 0;
 		border-radius: 10px;
 		transition: background 0.15s;
 	}
-	.type:hover {
+	.types :global(.type:hover) {
 		background: color-mix(in srgb, var(--c) 12%, transparent);
 	}
-	.type.on {
+	.types :global(.type[data-state='on']) {
 		background: var(--c);
 		color: #fff;
 	}
-	.type .code {
+	.types :global(.type .code) {
 		flex-shrink: 0;
 		width: 30px;
 		font-size: 0.72rem;
 		color: var(--c);
 	}
-	.type.on .code,
-	.type.on .n {
+	.types :global(.type[data-state='on'] .code),
+	.types :global(.type[data-state='on'] .n) {
 		color: inherit;
 		opacity: 0.85;
 	}
-	.type .t {
+	.types :global(.type .t) {
 		flex: 1;
 		font-size: 0.92rem;
 		font-weight: 500;
 		line-height: 1.25;
 	}
-	.type.empty:not(.on) .t {
+	.types :global(.type.empty:not([data-state='on']) .t) {
 		color: var(--muted);
 		font-weight: 400;
 	}
@@ -394,12 +468,12 @@
 		padding-top: 18px;
 		border-top: 1px solid var(--line);
 	}
-	.group {
+	.filters :global(.group) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 	}
-	.chip {
+	.filters :global(.chip) {
 		font: inherit;
 		font-size: 0.85rem;
 		padding: 5px 11px;
@@ -409,16 +483,17 @@
 		color: var(--ink);
 		cursor: pointer;
 	}
-	.chip .mono {
+	.filters :global(.chip .mono) {
 		color: var(--muted);
 		font-size: 0.75rem;
 		margin-left: 3px;
 	}
-	.chip.on {
+	.filters :global(.chip[data-state='on']),
+	.filters .chip.on {
 		border-color: var(--signal);
 		background: color-mix(in srgb, var(--signal) 14%, transparent);
 	}
-	.chip:disabled {
+	.filters :global(.chip[data-disabled]) {
 		opacity: 0.4;
 		cursor: default;
 	}

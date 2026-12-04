@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import { Dialog } from '@ark-ui/svelte/dialog';
+	import { Portal } from '@ark-ui/svelte/portal';
 	// The new judge's wizard, offered once after signing up:
 	//   1. the community rules: the one required step (already done by a guest
 	//      who agreed before their first battle);
@@ -32,7 +35,6 @@
 	let step = $state(0);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
-	let box: HTMLElement | undefined = $state();
 	let fileInput: HTMLInputElement | undefined = $state();
 	/** XP when the wizard opened, for the finish screen. */
 	let startXP = $state(0);
@@ -50,10 +52,8 @@
 		links = m.links.length ? [...m.links] : [''];
 		startXP = m.xp.total;
 	});
-	// Not a native modal <dialog>: its top layer would hide the XP burst that each answer sets off.
-	$effect(() => {
-		box?.focus();
-	});
+	// An Ark UI dialog, not a native modal <dialog>: the native top layer would hide the
+	// XP burst that each answer sets off. Ark traps focus and handles Escape (as Later).
 
 	const questions = $derived(profile?.questions ?? []);
 	// Steps: rules, profile, one per question, then the finish screen.
@@ -135,10 +135,17 @@
 	const gained = $derived(Math.max(0, me.xp.total - startXP));
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && later()} />
-
-<div class="backdrop" aria-hidden="true"></div>
-<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="onb-title" tabindex="-1" bind:this={box}>
+<Dialog.Root
+	open
+	closeOnInteractOutside={false}
+	onOpenChange={(d) => {
+		if (!d.open) later();
+	}}
+>
+	<Portal>
+		<Dialog.Backdrop class="onb-backdrop" />
+		<Dialog.Positioner>
+			<Dialog.Content class="onb-dialog" aria-labelledby="onb-title">
 	{#if !profile}
 		<p class="muted">Loading…</p>
 	{:else if kind === 'finish'}
@@ -211,13 +218,14 @@
 					<JudgeQuestionField question={q} bind:value={answers[q.id]} />
 				{/key}
 				<p class="reward mono">+25 XP for answering · {answered}/{questions.length} answered</p>
-				<label class="public">
-					<input type="checkbox" bind:checked={isPublic} />
-					<span>
-						<strong>Show my answers on my profile</strong>
-						<span class="muted">{isPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'} You can change this in Settings.</span>
-					</span>
-				</label>
+				<div class="public">
+					<Checkbox
+						card
+						bind:checked={isPublic}
+						label="Show my answers on my profile"
+						hint="{isPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'} You can change this in Settings."
+					/>
+				</div>
 			{/if}
 		</div>
 
@@ -235,17 +243,20 @@
 			{/if}
 		</div>
 	{/if}
-</div>
+			</Dialog.Content>
+		</Dialog.Positioner>
+	</Portal>
+</Dialog.Root>
 
 <style>
-	.backdrop {
+	:global(.onb-backdrop) {
 		position: fixed;
 		inset: 0;
 		z-index: 50;
 		background: color-mix(in srgb, var(--bg) 60%, transparent);
 		backdrop-filter: blur(3px);
 	}
-	.dialog {
+	:global(.onb-dialog) {
 		position: fixed;
 		z-index: 51;
 		left: 50%;
@@ -325,24 +336,7 @@
 		color: var(--muted);
 	}
 	.public {
-		display: flex;
-		gap: 10px;
-		align-items: flex-start;
 		margin-top: 18px;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		cursor: pointer;
-		font-size: 0.92rem;
-		font-weight: 400;
-	}
-	.public input {
-		margin-top: 3px;
-		accent-color: var(--signal);
-	}
-	.public .muted {
-		display: block;
-		font-size: 0.85rem;
 	}
 	.small {
 		font-size: 0.88rem;

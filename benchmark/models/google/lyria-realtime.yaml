@@ -10,3 +10,8 @@ url: https://ai.google.dev/gemini-api/docs/music-generation
 description: >-
   An interactive music model in the Gemini API that streams instrumental music
   and can be steered while it plays.
+access: [api]
+features:
+  realtime: yes
+  instrumental: yes
+  text-prompt: yes

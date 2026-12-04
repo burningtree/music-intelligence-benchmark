@@ -4,9 +4,13 @@ vendor: ace-studio
 name: ACE Music v1.1 preview
 series: ACE Music v1
 weights: closed
+status: preview
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-11-11"          # earliest verified availability: launched alongside ACE Music v1 (launch-day reviews); no separate announcement
 url: https://acemusic.ai
 description: >-
   A preview of the next ACE Music model on the hosted service. Preview builds
   can change, so each take records the exact build.
+access: [web, mcp]
+relations:
+  - { type: succeeds, model: ace-studio/ace-music-v1, note: a preview of the next ACE Music model }

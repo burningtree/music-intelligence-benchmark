@@ -11,3 +11,11 @@ description: >-
   The model behind ACE Music, the ACE-Step team's hosted song service. It
   sings supplied lyrics in a described style, two songs per generation.
   Unlike ACE-Step, it is closed: available only through the service.
+access: [web, mcp]           # acemusic.ai and its MCP server
+features:
+  text-prompt: yes
+  custom-lyrics: yes
+  full-song: yes
+  multiple-takes: yes
+specs:
+  takes-per-request: 2

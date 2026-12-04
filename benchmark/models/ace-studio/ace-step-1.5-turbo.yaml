@@ -17,3 +17,19 @@ description: >-
   renderer with planners of different sizes (0.6B, 1.7B, 4B).
 links:
   - { label: Model on Hugging Face, url: https://huggingface.co/ACE-Step }
+access: [weights, source]
+features:                    # from the ACE-Step 1.5 README and paper
+  text-prompt: yes
+  lyrics-writing: yes        # its language model writes the caption and lyrics from a short description
+  custom-lyrics: yes
+  instrumental: yes          # lyrics "[Instrumental]"
+  full-song: yes
+  own-length: yes
+  local-inference: yes
+specs:
+  max-duration: 600
+  languages: 50+ languages
+  parameters: 0.6B, 1.7B or 4B planner with the turbo diffusion transformer
+  architecture: A language model plans the song; a distilled diffusion transformer renders it in 8 steps.
+events:
+  - { date: "2026-01-31", title: ACE-Step 1.5 paper, url: https://arxiv.org/abs/2602.00744 }

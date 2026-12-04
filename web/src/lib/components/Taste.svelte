@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import Tip from '#lib/components/ui/Tip.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	// One judge's own rankings, one per benchmark: which systems won their
 	// battles. Only that person's taste: no rating model, no uncertainty.
@@ -106,9 +107,9 @@
 						<MakerLogo logo={p.logo} name={p.name} size={20} /><span class="name">{p.name}</span>
 						<WeightsBadge weights={p.weights} />
 						{#if c}
-							<span class="delta mono" title="This vote: {c.result}{c.moved ? `, ${Math.abs(c.moved)} place${Math.abs(c.moved) === 1 ? '' : 's'} ${c.moved > 0 ? 'up' : 'down'}` : ''}">
+							<Tip text="This vote: {c.result}{c.moved ? `, ${Math.abs(c.moved)} place${Math.abs(c.moved) === 1 ? '' : 's'} ${c.moved > 0 ? 'up' : 'down'}` : ''}"><span class="delta mono">
 								{badge(c)}
-							</span>
+							</span></Tip>
 						{/if}
 					</span>
 					<span class="bar" role="img" aria-label={tip(p)}>

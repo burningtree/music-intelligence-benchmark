@@ -4,6 +4,7 @@ vendor: ruach-studio
 name: YuE2-RS-FTW-4.6B
 series: YuE2
 weights: open
+status: preview
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-12-02"          # ftw.ruachstudio.art: "open weights · 2 December 2026"; weights on Hugging Face
 url: https://ftw.ruachstudio.art/
@@ -19,3 +20,14 @@ links:
   - { label: Model on Hugging Face, url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B }
   - { label: Paper, url: https://ruachstudio.art/paper/FTW-4.6B-PAPER.html }
   - { label: Source on GitHub, url: https://github.com/igrbible/Ruach_Studio }
+access: [weights, source]
+features:
+  custom-lyrics: yes
+  full-song: yes
+  local-inference: yes
+specs:
+  max-duration: 480
+  parameters: 4.6B
+  architecture: YuE2-3B with ten new layers in each of its two towers, trained further on about 7,200 hours of music.
+relations:
+  - { type: based-on, model: m-a-p/yue2, note: grown from YuE2-3B }

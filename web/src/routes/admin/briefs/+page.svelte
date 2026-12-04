@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { untrack } from 'svelte';
@@ -53,16 +54,12 @@
 	<h1>Brief explorer</h1>
 	<p class="lede">Every prompt the systems are asked to answer.</p>
 
-	<div class="chips" role="tablist" aria-label="Type of brief">
-		<button role="tab" aria-selected={!task} class:on={!task} onclick={() => (taskId = '')}>
-			All <span class="n">{data.briefs.length}</span>
-		</button>
+	<ToggleGroup.Root class="chips" aria-label="Type of brief" value={[taskId || 'all']} onValueChange={(d) => d.value[0] && (taskId = d.value[0] === 'all' ? '' : d.value[0])}>
+		<ToggleGroup.Item value="all">All <span class="n">{data.briefs.length}</span></ToggleGroup.Item>
 		{#each tasks as t (t.id)}
-			<button role="tab" aria-selected={taskId === t.id} class:on={taskId === t.id} onclick={() => (taskId = t.id)}>
-				{t.title} <span class="n">{briefsOf(t).length}</span>
-			</button>
+			<ToggleGroup.Item value={t.id}>{t.title} <span class="n">{briefsOf(t).length}</span></ToggleGroup.Item>
 		{/each}
-	</div>
+	</ToggleGroup.Root>
 
 	{#if task}
 		<div class="details">
@@ -123,13 +120,13 @@
 	.muted {
 		color: var(--muted);
 	}
-	.chips {
+	.wrap :global(.chips) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 		margin: 26px 0 14px;
 	}
-	.chips button {
+	.wrap :global(.chips [data-part='item']) {
 		font: inherit;
 		font-size: 0.9rem;
 		border: 1px solid var(--line);
@@ -139,10 +136,10 @@
 		padding: 6px 12px;
 		cursor: pointer;
 	}
-	.chips button:hover {
+	.wrap :global(.chips [data-part='item']:hover) {
 		border-color: var(--line-strong);
 	}
-	.chips button.on {
+	.wrap :global(.chips [data-part='item'][data-state='on']) {
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--bg);
