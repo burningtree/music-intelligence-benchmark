@@ -170,6 +170,9 @@
 		<div class="fb">
 			<Logo />
 			<span>Music Intelligence Benchmark · an open, independent benchmark of music AI</span>
+			<a class="version mono" href={PUBLIC_SPEC_URL + '/changelog'} rel="external" title="What changed{__MIB_VERSION_DATE__ ? `, released ${__MIB_VERSION_DATE__}` : ''}"
+				>{__MIB_VERSION__}</a
+			>
 		</div>
 		<div class="links">
 			<a href={PUBLIC_SPEC_URL + '/introduction'} rel="external">Specification<span class="arrow" aria-hidden="true">↗</span></a>
@@ -402,6 +405,18 @@
 	.links {
 		display: flex;
 		gap: 18px;
+	}
+	.version {
+		font-size: 0.72rem;
+		padding: 1px 8px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.version:hover {
+		color: var(--ink);
+		border-color: var(--ink-2);
 	}
 	@media (max-width: 760px) {
 		.brand span,

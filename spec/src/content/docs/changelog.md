@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.37 · 4 December 2026
+
+**Site**
+- The homepage hero shows the three leading model families in music generation: each family's best model, its rating and how far ahead it is, with links to the family and the full leaderboard.
+- The footer shows the current version, linked to this changelog.
+- The ACE Music family is now named ACE Music v1.
+
 ## v0.36 · 4 December 2026
 
 **Specification**
@@ -38,7 +45,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 - The Catalog is a table now: name, maker and a short description, what it does, kind, weights and date, with links to its rankings and website.
 - Choosing what it does is grouped by the four areas (Create, Manipulate, Understand, Interact), each in its own colour.
 - Upcoming entries come first with their expected date. New: ACE Music v1 Flash (expected Q4 2026) and AethrMusik (expected 2027), plus YuE2-RS-FTW-4.6B from Ruach Studio, an open-weight model grown from YuE2-3B and released on 2 December 2026.
-- Models belong to model families (Suno v6 for v6, v6 mini and v6 wild; YuE2; ACE Music…). The catalog filters by family, and a model's page names its family and the other members.
+- Models belong to model families (Suno v6 for v6, v6 mini and v6 wild; YuE2; ACE Music v1…). The catalog filters by family, and a model's page names its family and the other members.
 - The user menu closes when you click outside it or press Escape.
 
 ## v0.32 · 4 December 2026

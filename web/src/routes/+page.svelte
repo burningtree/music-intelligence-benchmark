@@ -3,10 +3,13 @@
 	import { AREA_LABEL, type Area } from '#lib/api.ts';
 	import FamilyCard from '#lib/components/FamilyCard.svelte';
 	import GithubStars from '#lib/components/GithubStars.svelte';
+	import TopFamilies from '#lib/components/TopFamilies.svelte';
 
 	let { data } = $props();
 	const liveExps = $derived(data.experiments.filter((x) => x.experiment.status === 'active'));
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
+	// The flagship benchmark's votes, for the hero's leading families.
+	const f1Votes = $derived(data.experiments.filter((x) => x.family?.code === 'F1').reduce((n, x) => n + x.experiment.votes, 0));
 </script>
 
 <section class="hero">
@@ -15,16 +18,21 @@
 			<p class="eyebrow">Open benchmark · Phase 1</p>
 			<GithubStars url={data.github?.url ?? 'https://github.com/burningtree/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
 		</div>
-		<h1>How good is music AI, <em>really?</em></h1>
-		<p class="lede">
-			Listen to two tracks made from the same brief, without knowing which system made them, and pick the one you prefer.
-			Every vote builds an open leaderboard with honest uncertainty, for open-weight and proprietary systems alike.
-		</p>
-		<div class="cta">
-			{#if liveExps.length}
-				<a class="btn btn-signal" href="/battle">Start judging →</a>
-			{/if}
-			<a class="btn" href="/leaderboards">See leaderboards</a>
+		<div class="split">
+			<div>
+				<h1>How good is music AI, <em>really?</em></h1>
+				<p class="lede">
+					Listen to two tracks made from the same brief, without knowing which system made them, and pick the one you prefer.
+					Every vote builds an open leaderboard with honest uncertainty, for open-weight and proprietary systems alike.
+				</p>
+				<div class="cta">
+					{#if liveExps.length}
+						<a class="btn btn-signal" href="/battle">Start judging →</a>
+					{/if}
+					<a class="btn" href="/leaderboards">See leaderboards</a>
+				</div>
+			</div>
+			<TopFamilies entries={data.catalog} code="F1" slug="music-generation" title="Music generation" votes={f1Votes} />
 		</div>
 	</div>
 </section>
@@ -78,6 +86,18 @@
 	}
 	.hero h1 em {
 		color: var(--signal-ink);
+	}
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+		gap: 56px;
+		align-items: center;
+	}
+	@media (max-width: 960px) {
+		.split {
+			grid-template-columns: 1fr;
+			gap: 8px;
+		}
 	}
 	.cta {
 		display: flex;

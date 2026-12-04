@@ -2,7 +2,7 @@
 id: ace-studio/ace-music-v1-flash
 vendor: ace-studio
 name: ACE Music v1 Flash
-series: ACE Music
+series: ACE Music v1
 weights: announced
 capabilities: [F1]          # what it does: benchmark family codes
 status: announced

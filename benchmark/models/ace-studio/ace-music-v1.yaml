@@ -2,7 +2,7 @@
 id: ace-studio/ace-music-v1
 vendor: ace-studio
 name: ACE Music v1
-series: ACE Music
+series: ACE Music v1
 weights: closed
 capabilities: [F1]          # what it does: benchmark family codes
 released: "2026-11-11"          # launched on acemusic.ai; debuted on Artificial Analysis AA-Music-Vocal
