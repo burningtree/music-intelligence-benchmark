@@ -5,13 +5,14 @@
 	// level gets its own moment. Reduced motion: the numbers just change.
 	import { onMount, tick, untrack } from 'svelte';
 	import type { XpInfo } from '#lib/api.ts';
+	import { take, unlocked } from '#lib/achievements.svelte.ts';
 
 	let { xp, who }: { xp: XpInfo; who: string } = $props();
 
 	let meter: HTMLAnchorElement | undefined = $state();
 	let shown = $state(0); // the number on screen, counted up after a gain
 	let fill = $state(0); // 0–1 of the way to the next level, as drawn
-	let bursts = $state<{ id: number; amount: number }[]>([]);
+	let bursts = $state<{ id: number; amount: number; titles: string[] }[]>([]);
 	let levelUp = $state<XpInfo | null>(null);
 	let pulse = $state(false);
 
@@ -36,7 +37,8 @@
 
 	$effect(() => {
 		const now = { who, total: xp.total, level: xp.level };
-		const before = last;
+		// The meter first appears with a guest's first vote: an achievement waiting means XP was just earned.
+		const before = last ?? (untrack(() => unlocked.list.length) ? { who, total: 0, level: 1 } : null);
 		last = now;
 		// First paint, another account, or XP went down (removed votes): no show.
 		if (!before || before.who !== now.who || now.total <= before.total || reduced || typeof window === 'undefined') {
@@ -51,7 +53,7 @@
 
 	async function celebrate(amount: number, from: number, newLevel: XpInfo | null) {
 		const id = ++nextId;
-		bursts = [...bursts, { id, amount }];
+		bursts = [...bursts, { id, amount, titles: take().map((a) => a.title) }];
 		await tick();
 		const el = document.querySelector<HTMLElement>(`[data-burst="${id}"]`);
 		const target = meter?.getBoundingClientRect();
@@ -114,6 +116,9 @@
 {#each bursts as b (b.id)}
 	<div class="burst" data-burst={b.id} aria-hidden="true" use:portal>
 		<span class="plus">+{b.amount}</span><span class="label">XP</span>
+		{#if b.titles.length}
+			<span class="unlocked"><span class="eyebrow">Achievement</span>{b.titles.join(' · ')}</span>
+		{/if}
 		{#each Array(12) as _, i}<i style:--a="{i * 30}deg" style:--d="{90 + (i % 3) * 40}px"></i>{/each}
 	</div>
 {/each}
@@ -199,6 +204,8 @@
 		pointer-events: none;
 		display: flex;
 		align-items: baseline;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 10px;
 		opacity: 0;
 		color: var(--signal);
@@ -213,6 +220,21 @@
 	.label {
 		font-size: clamp(1.6rem, 4vw, 3rem);
 		font-weight: 600;
+	}
+	.unlocked {
+		flex-basis: 100%;
+		text-align: center;
+		font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+		font-weight: 600;
+		color: var(--ink);
+		text-shadow: none;
+	}
+	.unlocked .eyebrow {
+		display: block;
+		font-size: 0.75rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--signal);
 	}
 	.burst i {
 		position: absolute;

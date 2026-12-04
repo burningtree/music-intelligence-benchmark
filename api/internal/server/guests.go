@@ -290,8 +290,8 @@ func (s *Server) myTaste(w http.ResponseWriter, r *http.Request) {
 // userTaste: GET /api/users/{username}/taste, shown on public profiles. It is
 // an aggregate of finished votes; it never says which battle had which system.
 func (s *Server) userTaste(w http.ResponseWriter, r *http.Request) {
-	var id string
-	err := s.db.QueryRow(r.Context(), `SELECT id::text FROM users WHERE lower(username) = lower($1)`, r.PathValue("username")).Scan(&id)
+	var id, visibility string
+	err := s.db.QueryRow(r.Context(), `SELECT id::text, taste_visibility FROM users WHERE lower(username) = lower($1)`, r.PathValue("username")).Scan(&id, &visibility)
 	if isNotFound(err) {
 		writeErr(w, http.StatusNotFound, "not_found", "No such judge.")
 		return
@@ -299,10 +299,57 @@ func (s *Server) userTaste(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	// The judge always sees their own; others see what the judge chose to show.
+	if viewer, err := s.currentUser(r); err == nil && viewer != nil && viewer.ID == id {
+		visibility = "full"
+	}
+	if visibility == "hidden" {
+		writeJSON(w, http.StatusOK, []tasteBoard{})
+		return
+	}
 	boards, err := s.taste(r.Context(), id, "")
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
+	if visibility == "aggregate" {
+		boards = aggregateTaste(boards)
+	}
 	writeJSON(w, http.StatusOK, boards)
+}
+
+// aggregateTaste folds systems by their kind of weights (open, closed…), so a
+// profile can show a judge's leaning without naming a model.
+func aggregateTaste(boards []tasteBoard) []tasteBoard {
+	names := map[string]string{"open": "Open-weights systems", "closed": "Closed systems", "announced": "Weights announced", "pending": "Weights not yet known"}
+	for i, b := range boards {
+		byKind := map[string]*preference{}
+		order := []string{}
+		for _, p := range b.Systems {
+			g, ok := byKind[p.Weights]
+			if !ok {
+				name := names[p.Weights]
+				if name == "" {
+					name = p.Weights
+				}
+				g = &preference{System: p.Weights, Name: name, Weights: p.Weights}
+				byKind[p.Weights] = g
+				order = append(order, p.Weights)
+			}
+			g.Battles += p.Battles
+			g.Wins += p.Wins
+			g.Ties += p.Ties
+			g.Losses += p.Losses
+			g.BothBad += p.BothBad
+		}
+		systems := []preference{}
+		for _, k := range order {
+			g := byKind[k]
+			g.Score = (float64(g.Wins) + float64(g.Ties)/2) / float64(g.Battles)
+			systems = append(systems, *g)
+		}
+		slices.SortStableFunc(systems, func(a, b preference) int { return cmp.Compare(b.Score, a.Score) })
+		boards[i].Systems = systems
+	}
+	return boards
 }

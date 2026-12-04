@@ -7,18 +7,27 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import XpMeter from '#lib/components/XpMeter.svelte';
+	import JudgeOnboarding from '#lib/components/JudgeOnboarding.svelte';
 	import BattleIcon from '~icons/mib/swords';
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
 
+	/** Whether the page is dark now (a chosen theme, else the system's). */
+	let dark = $state(false);
+	const isDark = () => {
+		const root = document.documentElement;
+		return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+	};
+	$effect(() => {
+		dark = isDark();
+	});
+
 	function toggleTheme() {
 		const root = document.documentElement;
-		const dark = root.dataset.theme
-			? root.dataset.theme === 'dark'
-			: matchMedia('(prefers-color-scheme: dark)').matches;
-		root.dataset.theme = dark ? 'light' : 'dark';
+		root.dataset.theme = isDark() ? 'light' : 'dark';
 		localStorage.setItem('mib-theme', root.dataset.theme);
+		dark = root.dataset.theme === 'dark';
 	}
 
 	const current = (path: string) => page.url.pathname === path || page.url.pathname.startsWith(path + '/');
@@ -32,6 +41,26 @@
 	const guest = $derived(data.me?.kind === 'guest');
 	/** A guest shows as signed in once it has voted; before that it is just a visitor trying a battle. */
 	const signedIn = $derived(!!data.me && (!guest || data.me.votes > 0));
+
+	/** The judge questionnaire, offered once to registered judges. Right after
+	 * signing up it opens anywhere; later it waits until no battle is open, so it
+	 * never interrupts listening. Not on sign-in, sign-up or app-approval pages. */
+	let onboardingClosed = $state(false);
+	let mounted = $state(false);
+	$effect(() => {
+		mounted = true;
+	});
+	const offerOnboarding = $derived.by(() => {
+		if (!mounted || !data.me?.onboarding || onboardingClosed) return false;
+		const path = page.url.pathname;
+		if (['/signin', '/signup', '/oauth'].some((p) => path.startsWith(p))) return false;
+		const justJoined = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mib:joined') === '1';
+		return justJoined || !path.startsWith('/battle');
+	});
+	function closeOnboarding() {
+		onboardingClosed = true;
+		sessionStorage.removeItem('mib:joined');
+	}
 
 	/** Remove a guest account and everything it did, after asking. */
 	async function removeGuest() {
@@ -69,7 +98,9 @@
 			<a class="ext gh" href="https://github.com/burningtree/music-intelligence-benchmark" rel="external" aria-label="Source code on GitHub" title="Source code on GitHub">
 				<svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
 			</a>
-			<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
+			{#if !(data.me && signedIn)}
+				<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle dark mode">◐</button>
+			{/if}
 			{#if data.me && signedIn}
 				<XpMeter xp={data.me.xp} who={data.me.username} />
 				<div class="menu">
@@ -82,6 +113,18 @@
 						<div class="dropdown" role="menu" onclick={() => (menuOpen = false)}>
 							<a role="menuitem" href="/u/{data.me.username}">Profile</a>
 							<a role="menuitem" href="/battles">Battles</a>
+							<!-- Switching keeps the menu open, so the switch is seen to move. -->
+							<button
+								role="menuitemcheckbox"
+								aria-checked={dark}
+								class="theme"
+								onclick={(e) => {
+									e.stopPropagation();
+									toggleTheme();
+								}}
+							>
+								Dark mode <span class="switch" class:on={dark} aria-hidden="true"><i></i></span>
+							</button>
 							{#if guest}
 								<a role="menuitem" href="/signup?next=%2Fbattles">Register</a>
 								<button role="menuitem" class="signout" onclick={removeGuest}>Remove this account</button>
@@ -104,6 +147,10 @@
 	{@render children()}
 </main>
 
+{#if offerOnboarding}
+	<JudgeOnboarding onclose={closeOnboarding} />
+{/if}
+
 <footer class="site-footer">
 	<div class="wrap foot">
 		<div class="fb">
@@ -120,6 +167,46 @@
 </footer>
 
 <style>
+	.theme {
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: 0;
+		padding: 8px 10px;
+		border-radius: 8px;
+		cursor: pointer;
+		text-align: left;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+	}
+	.switch {
+		position: relative;
+		width: 30px;
+		height: 17px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--ink) 18%, transparent);
+		transition: background 0.2s;
+		flex-shrink: 0;
+	}
+	.switch i {
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 13px;
+		height: 13px;
+		border-radius: 50%;
+		background: var(--bg);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+		transition: transform 0.2s;
+	}
+	.switch.on {
+		background: var(--signal);
+	}
+	.switch.on i {
+		transform: translateX(13px);
+	}
 	.site-header {
 		position: sticky;
 		top: 0;
@@ -292,6 +379,7 @@
 		cursor: pointer;
 	}
 	.signout:hover,
+	.theme:hover,
 	.dropdown a:hover {
 		background: var(--surface-2);
 	}

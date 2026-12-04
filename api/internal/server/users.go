@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -27,8 +28,15 @@ type publicUser struct {
 	Kind      string    `json:"kind"` // person, service (an AI judge) or guest (votes never rated)
 	Note      string    `json:"note,omitempty"`
 	XP        xpInfo    `json:"xp"`
+	// Web and social links, shown on the profile.
+	Links []string `json:"links"`
+	// Favourite models on the profile: full, aggregate (totals by kind of weights) or hidden.
+	TasteVisibility string              `json:"tasteVisibility"`
+	Achievements    []earnedAchievement `json:"achievements"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
+	// Only on /me: a registered judge who has not yet answered or dismissed the judge questionnaire.
+	Onboarding bool `json:"onboarding,omitempty"`
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
@@ -42,8 +50,12 @@ func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
 	}
 	var xp int
 	err := s.db.QueryRow(r.Context(), `SELECT (SELECT count(*) FROM battles WHERE user_id = $1 AND voted_at IS NOT NULL),
-		(SELECT xp FROM users WHERE id = $1)`, u.ID).Scan(&p.Votes, &xp)
+		xp, links, taste_visibility FROM users WHERE id = $1`, u.ID).Scan(&p.Votes, &xp, &p.Links, &p.TasteVisibility)
+	if err != nil {
+		return p, err
+	}
 	p.XP = xpFor(xp)
+	p.Achievements, err = s.achievementsOf(r.Context(), u.ID)
 	return p, err
 }
 
@@ -55,6 +67,12 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Admin = u.Admin
+	if u.Kind == "person" {
+		if err := s.db.QueryRow(r.Context(), `SELECT onboarded_at IS NULL FROM users WHERE id = $1`, u.ID).Scan(&p.Onboarding); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, p)
 }
 
@@ -77,7 +95,9 @@ func (s *Server) getUser(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Bio *string `json:"bio"`
+		Bio             *string   `json:"bio"`
+		Links           *[]string `json:"links"`
+		TasteVisibility *string   `json:"tasteVisibility"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid request.")
@@ -98,6 +118,27 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		u.Bio = bio
+	}
+	if body.Links != nil {
+		links, msg := cleanLinks(*body.Links)
+		if msg != "" {
+			writeErr(w, http.StatusBadRequest, "bad_link", msg)
+			return
+		}
+		if _, err := s.db.Exec(r.Context(), `UPDATE users SET links = $1 WHERE id = $2`, links, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
+	if v := body.TasteVisibility; v != nil {
+		if !slices.Contains(tasteVisibilities, *v) {
+			writeErr(w, http.StatusBadRequest, "bad_visibility", "Choose full, aggregate or hidden.")
+			return
+		}
+		if _, err := s.db.Exec(r.Context(), `UPDATE users SET taste_visibility = $1 WHERE id = $2`, *v, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
 	}
 	s.me(w, r)
 }

@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { api, ApiError, type Me } from '#lib/api.ts';
+	import { api, ApiError, type JudgeAnswers, type JudgeProfile, type Me, type TasteVisibility } from '#lib/api.ts';
+	import { announce } from '#lib/achievements.svelte.ts';
+	import { describeLink } from '#lib/links.ts';
+	import JudgeQuestionField from '#lib/components/JudgeQuestionField.svelte';
 	import { addPasskey, passkeyError } from '#lib/passkeys.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 
@@ -9,13 +12,76 @@
 	const me = $derived(data.me!);
 
 	let bio = $state('');
+	let links = $state<string[]>([]);
+	let answers = $state<JudgeAnswers>({});
 	let bioInit = false;
 	$effect(() => {
 		if (!bioInit && data.me) {
 			bio = data.me.bio;
+			links = data.me.links.length ? [...data.me.links] : [''];
+			answers = { ...(data.profile?.answers ?? {}) };
 			bioInit = true;
 		}
 	});
+
+	// ── links ──
+	let linksMsg = $state<{ ok: boolean; text: string } | null>(null);
+	let savingLinks = $state(false);
+	const linksChanged = $derived(JSON.stringify(links.filter((l) => l.trim())) !== JSON.stringify(me.links));
+	async function saveLinks(e: SubmitEvent) {
+		e.preventDefault();
+		savingLinks = true;
+		linksMsg = null;
+		try {
+			const saved = await api<Me>('/me', { method: 'PATCH', json: { links } });
+			links = saved.links.length ? [...saved.links] : [''];
+			await invalidate('app:me');
+			linksMsg = { ok: true, text: 'Saved.' };
+		} catch (err) {
+			linksMsg = { ok: false, text: err instanceof ApiError ? err.message : 'Could not save.' };
+		} finally {
+			savingLinks = false;
+		}
+	}
+
+	// ── favourite models privacy ──
+	const visibilities: { id: TasteVisibility; label: string; hint: string }[] = [
+		{ id: 'full', label: 'Fully visible', hint: 'Every system, with your wins, ties and losses.' },
+		{ id: 'aggregate', label: 'Only aggregated', hint: 'Totals for open-weights and closed systems, no model named.' },
+		{ id: 'hidden', label: 'Hidden', hint: 'Nothing on your profile. Your votes still count in the leaderboards.' }
+	];
+	let visMsg = $state<string | null>(null);
+	async function setVisibility(v: TasteVisibility) {
+		visMsg = null;
+		try {
+			await api<Me>('/me', { method: 'PATCH', json: { tasteVisibility: v } });
+			await invalidate('app:me');
+		} catch (err) {
+			visMsg = err instanceof ApiError ? err.message : 'Could not save.';
+		}
+	}
+
+	// ── judge profile ──
+	let profileMsg = $state<{ ok: boolean; text: string } | null>(null);
+	let savingProfile = $state(false);
+	const clean = (a: JudgeAnswers) => Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined));
+	const profileChanged = $derived(JSON.stringify(clean(answers)) !== JSON.stringify(data.profile?.answers ?? {}));
+	async function saveProfile(e: SubmitEvent) {
+		e.preventDefault();
+		savingProfile = true;
+		profileMsg = null;
+		try {
+			const p = await api<JudgeProfile>('/me/profile', { method: 'PUT', json: { answers: clean(answers), done: true } });
+			announce(p.earned);
+			await Promise.all([invalidate('app:me'), invalidate('app:profile')]);
+			profileMsg = { ok: true, text: p.earned?.length ? `Saved: +${p.earned.reduce((n, a) => n + a.xp, 0)} XP.` : 'Saved.' };
+		} catch (err) {
+			profileMsg = { ok: false, text: err instanceof ApiError ? err.message : 'Could not save.' };
+		} finally {
+			savingProfile = false;
+		}
+	}
+	const earned = (code: string) => me.achievements.some((a) => a.code === code);
 
 	let savingBio = $state(false);
 	let bioMsg = $state<{ ok: boolean; text: string } | null>(null);
@@ -162,6 +228,75 @@
 	</section>
 
 	<section class="card">
+		<h3>Links</h3>
+		<p class="muted small">Your website or accounts elsewhere: X, Spotify, RateYourMusic, Bandcamp, SoundCloud… Shown on your profile.</p>
+		<form onsubmit={saveLinks}>
+			<div class="links">
+				{#each links as _, i (i)}
+					<div class="link-row">
+						<input
+							type="text"
+							inputmode="url"
+							autocapitalize="none"
+							spellcheck="false"
+							maxlength="300"
+							bind:value={links[i]}
+							placeholder="https://open.spotify.com/user/…"
+							aria-label="Link {i + 1}"
+						/>
+						<span class="site hint">{links[i].trim() ? describeLink(links[i].includes('://') ? links[i] : 'https://' + links[i]).site : ''}</span>
+						<button type="button" class="btn btn-sm btn-ghost" onclick={() => (links = links.length > 1 ? links.filter((_, j) => j !== i) : [''])} aria-label="Remove link {i + 1}">✕</button>
+					</div>
+				{/each}
+			</div>
+			<div class="row between">
+				{#if links.length < 6}
+					<button type="button" class="btn btn-sm" onclick={() => (links = [...links, ''])}>Add a link</button>
+				{:else}<span class="hint">Up to 6 links.</span>{/if}
+				<button class="btn btn-sm btn-primary" disabled={savingLinks || !linksChanged}>{savingLinks ? 'Saving…' : 'Save'}</button>
+			</div>
+			{#if linksMsg}<p class={linksMsg.ok ? 'success' : 'error'}>{linksMsg.text}</p>{/if}
+		</form>
+	</section>
+
+	<section class="card">
+		<h3>Favourite models on your profile</h3>
+		<p class="muted small">Who can see which systems you prefer. You always see all of it yourself.</p>
+		<div class="choices" role="radiogroup" aria-label="Favourite models on your profile">
+			{#each visibilities as v (v.id)}
+				<label class="choice" class:on={me.tasteVisibility === v.id}>
+					<input type="radio" name="vis" value={v.id} checked={me.tasteVisibility === v.id} onchange={() => setVisibility(v.id)} />
+					<span><strong>{v.label}</strong><span class="hint">{v.hint}</span></span>
+				</label>
+			{/each}
+		</div>
+		{#if visMsg}<p class="error">{visMsg}</p>{/if}
+	</section>
+
+	{#if data.profile}
+		<section class="card">
+			<h3>Judge profile</h3>
+			<p class="muted small">
+				Private: only you see your answers. They are used only in aggregate, to compare how different listeners hear music AI. Each
+				first answer earns 25 XP.
+			</p>
+			<form onsubmit={saveProfile} class="questions">
+				{#each data.profile.questions as q (q.id)}
+					<div class="q">
+						<JudgeQuestionField question={q} bind:value={answers[q.id]} />
+						<p class="hint">{earned(q.achievement) ? '✓ Achievement earned' : '+25 XP'}</p>
+					</div>
+				{/each}
+				<div class="row between">
+					<span></span>
+					<button class="btn btn-sm btn-primary" disabled={savingProfile || !profileChanged}>{savingProfile ? 'Saving…' : 'Save answers'}</button>
+				</div>
+				{#if profileMsg}<p class={profileMsg.ok ? 'success' : 'error'}>{profileMsg.text}</p>{/if}
+			</form>
+		</section>
+	{/if}
+
+	<section class="card">
 		<h3>Passkeys</h3>
 		{#if page.url.searchParams.has('link')}
 			<p class="notice">You signed in with a one-time link. Add a passkey for this site now: the link works only once.</p>
@@ -248,6 +383,53 @@
 	.between {
 		justify-content: space-between;
 		margin-top: 8px;
+	}
+	.links {
+		display: grid;
+		gap: 8px;
+	}
+	.link-row {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		gap: 8px;
+		align-items: center;
+	}
+	.site {
+		min-width: 90px;
+		margin: 0;
+	}
+	.choices {
+		display: grid;
+		gap: 8px;
+	}
+	.choice {
+		display: flex;
+		gap: 12px;
+		align-items: flex-start;
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		cursor: pointer;
+	}
+	.choice.on {
+		border-color: var(--signal);
+		background: color-mix(in srgb, var(--signal) 7%, transparent);
+	}
+	.choice input {
+		margin-top: 4px;
+		accent-color: var(--signal);
+	}
+	.choice .hint {
+		display: block;
+		margin: 2px 0 0;
+	}
+	.questions {
+		display: grid;
+		gap: 22px;
+		margin-top: 16px;
+	}
+	.q .hint {
+		margin: 8px 0 0;
 	}
 	.keys {
 		list-style: none;

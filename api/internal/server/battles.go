@@ -487,6 +487,10 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 	if _, err := s.awardBattleXP(ctx, r.PathValue("id")); err != nil {
 		s.log.Error("award xp", "battle", r.PathValue("id"), "err", err)
 	}
+	earned, err := s.awardVoteMilestones(ctx, u.ID)
+	if err != nil {
+		s.log.Error("award milestones", "user", u.ID, "err", err)
+	}
 	// Queue a ratings refresh (one queued job per experiment is enough). Guests'
 	// votes are never rated, so theirs change nothing.
 	if u.Kind != "guest" {
@@ -500,7 +504,8 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, rev)
+	// The two systems, and any achievement this vote earned.
+	writeJSON(w, http.StatusOK, map[string]any{"a": rev["a"], "b": rev["b"], "achievements": earned})
 }
 
 type revealSide struct {

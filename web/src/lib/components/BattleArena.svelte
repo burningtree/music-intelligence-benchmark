@@ -3,6 +3,7 @@
 	import { invalidate, replaceState } from '$app/navigation';
 	import { api, ApiError, battleHref, type Battle, type Reveal, type TasteBoard } from '#lib/api.ts';
 	import Taste from '#lib/components/Taste.svelte';
+	import { announce } from '#lib/achievements.svelte.ts';
 	import GuestNotice from '#lib/components/GuestNotice.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
@@ -106,6 +107,7 @@
 				json: { choice, adherence, reasons, listenA, listenB, unlistenable, comment: comment.trim() || undefined }
 			});
 			votesThisSession += 1;
+			announce(reveal.achievements);
 			playerA?.pause();
 			playerB?.pause();
 			invalidate('app:me');
@@ -396,7 +398,7 @@
 						From your {taste[0].votes} vote{taste[0].votes === 1 ? '' : 's'} in {taste[0].title}: the share of each system's battles you
 						gave it{page.data.me?.kind === 'guest' ? '. As a guest, these votes are only yours: they don\'t count in the leaderboards.' : '.'}
 					</p>
-					<Taste boards={taste} titles={false} />
+					<Taste boards={taste} titles={false} last={reveal ? { a: reveal.a.id, b: reveal.b.id, choice: choice ?? '' } : null} />
 				</div>
 			{/if}
 		{/if}

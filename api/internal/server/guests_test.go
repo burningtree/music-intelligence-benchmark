@@ -110,13 +110,21 @@ func TestGuestFlow(t *testing.T) {
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "a", "listenA": need - 1, "listenB": need}, nil); code != 400 {
 		t.Fatalf("guest vote without listening: want 400, got %d", code)
 	}
-	var rev map[string]revealSide
-	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "a", "listenA": need, "listenB": need}, &rev); code != 200 {
+	var voted struct {
+		A, B         revealSide
+		Achievements []achievementDef
+	}
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "a", "listenA": need, "listenB": need}, &voted); code != 200 {
 		t.Fatalf("guest vote: %d", code)
 	}
-	// XP: 10 for the vote, plus the listening bonus: the test songs are 20 s, so
-	// each counts up to 20 s heard, and the less-heard one sets the share.
-	wantXP := 10 + int(10*min(1, need/20)+1e-9)
+	if len(voted.Achievements) != 1 || voted.Achievements[0].Code != "votes.1" {
+		t.Fatalf("first vote achievements: %+v", voted.Achievements)
+	}
+	rev := map[string]revealSide{"a": voted.A, "b": voted.B}
+	// XP: 10 for the vote, plus the listening bonus (the test songs are 20 s, so
+	// each counts up to 20 s heard, and the less-heard one sets the share), plus
+	// 25 for the first battle.
+	wantXP := 10 + int(10*min(1, need/20)+1e-9) + 25
 	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.XP.Total != wantXP || me.XP.Level != 1 || me.XP.Next == nil {
 		t.Fatalf("guest xp: want %d, got %+v", wantXP, me.XP)
 	}
@@ -170,6 +178,59 @@ func TestGuestFlow(t *testing.T) {
 	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Username != registered || me.Kind != "person" || me.Votes != 1 || me.XP.Total != wantXP {
 		t.Fatalf("me after registering: %d %+v", code, me)
 	}
+	if !me.Onboarding {
+		t.Fatal("a new judge is offered the questionnaire")
+	}
+
+	// The judge profile: known answers only, each question's achievement once.
+	var prof judgeProfile
+	if code := c.do("PUT", "/api/me/profile", map[string]any{"answers": map[string]any{"music": []string{"bogus"}}}, nil); code != 400 {
+		t.Fatalf("unknown answer: want 400, got %d", code)
+	}
+	if code := c.do("PUT", "/api/me/profile", map[string]any{"answers": map[string]any{"music": []string{"producer", "dj"}, "ai": "generated"}}, &prof); code != 200 || len(prof.Earned) != 2 || prof.Onboarded {
+		t.Fatalf("save profile: %d %+v", code, prof)
+	}
+	if code := c.do("PUT", "/api/me/profile", map[string]any{"answers": map[string]any{"music": []string{"dj"}, "ai": "generated", "genres": []string{"jazz"}}, "done": true}, &prof); code != 200 || len(prof.Earned) != 1 || !prof.Onboarded || prof.Earned[0].Code != "profile.genres" {
+		t.Fatalf("save profile again: %d %+v", code, prof)
+	}
+	var snapshots int
+	_ = srv.db.QueryRow(ctx, `SELECT count(*) FROM judge_profiles p JOIN users u ON u.id = p.user_id WHERE u.username = $1`, registered).Scan(&snapshots)
+	if snapshots != 2 {
+		t.Fatalf("profile snapshots: want 2, got %d", snapshots)
+	}
+	wantXP += 75
+	me = Me{}
+	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.Onboarding || me.XP.Total != wantXP || len(me.Achievements) != 4 {
+		t.Fatalf("me after profile: %d %+v", code, me)
+	}
+
+	// Links and the favourite-models privacy setting.
+	if code := c.do("PATCH", "/api/me", map[string]any{"links": []string{"javascript:alert(1)"}}, nil); code != 400 {
+		t.Fatalf("bad link: want 400, got %d", code)
+	}
+	if code := c.do("PATCH", "/api/me", map[string]any{"links": []string{"rateyourmusic.com/~someone", " https://open.spotify.com/user/x "}, "tasteVisibility": "aggregate"}, &me); code != 200 ||
+		len(me.Links) != 2 || me.Links[0] != "https://rateyourmusic.com/~someone" || me.TasteVisibility != "aggregate" {
+		t.Fatalf("links: %d %+v", code, me)
+	}
+	var folded []tasteBoard
+	if code := newClient().do("GET", "/api/users/"+registered+"/taste", nil, &folded); code != 200 || len(folded) != 1 {
+		t.Fatalf("aggregate taste: %d %+v", code, folded)
+	}
+	for _, p := range folded[0].Systems {
+		if p.System != p.Weights {
+			t.Fatalf("aggregate taste names a system: %+v", p)
+		}
+	}
+	var own []tasteBoard
+	if code := c.do("GET", "/api/users/"+registered+"/taste", nil, &own); code != 200 || len(own) != 1 || own[0].Systems[0].System != rev["a"].ID {
+		t.Fatalf("own taste stays full: %d %+v", code, own)
+	}
+	c.do("PATCH", "/api/me", map[string]any{"tasteVisibility": "hidden"}, nil)
+	var hidden []tasteBoard
+	if code := newClient().do("GET", "/api/users/"+registered+"/taste", nil, &hidden); code != 200 || len(hidden) != 0 {
+		t.Fatalf("hidden taste: %d %+v", code, hidden)
+	}
+
 	// The Judges board lists people, never guests.
 	var board struct {
 		People []judgeRow `json:"people"`

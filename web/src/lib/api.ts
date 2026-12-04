@@ -154,6 +154,47 @@ export interface Me {
 	admin?: boolean;
 	/** Experience from judging; never changes a vote's weight. */
 	xp: XpInfo;
+	/** Web and social links shown on the profile. */
+	links: string[];
+	/** Favourite models on the public profile: every system, only totals by kind of weights, or nothing. */
+	tasteVisibility: TasteVisibility;
+	achievements: EarnedAchievement[];
+	/** Only on /me: a registered judge who hasn't answered or dismissed the judge questionnaire yet. */
+	onboarding?: boolean;
+}
+
+export type TasteVisibility = 'full' | 'aggregate' | 'hidden';
+
+export interface Achievement {
+	code: string;
+	title: string;
+	description: string;
+	xp: number;
+	group: 'profile' | 'battles';
+}
+
+export interface EarnedAchievement extends Achievement {
+	earnedAt: string;
+}
+
+/** The judge questionnaire (GET/PUT /me/profile): stable ids, answers private to the judge. */
+export interface JudgeQuestion {
+	id: string;
+	title: string;
+	multi: boolean;
+	options: { id: string; label: string }[];
+	achievement: string;
+}
+
+export type JudgeAnswers = Record<string, string | string[]>;
+
+export interface JudgeProfile {
+	questionnaire: string;
+	questions: JudgeQuestion[];
+	answers: JudgeAnswers;
+	onboarded: boolean;
+	/** After a save: achievements it earned. */
+	earned?: Achievement[];
 }
 
 /** XP total and level; `from` is where the level starts, `next` where the next begins (null at the top). */
@@ -264,6 +305,8 @@ export interface Battle {
 export interface Reveal {
 	a: { id: string; name: string; weights: Weights };
 	b: { id: string; name: string; weights: Weights };
+	/** Achievements the vote earned (only in the vote's response). */
+	achievements?: Achievement[];
 }
 
 export class ApiError extends Error {

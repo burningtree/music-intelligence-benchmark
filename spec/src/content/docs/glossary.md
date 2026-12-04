@@ -43,4 +43,6 @@ order: 50
 
 **Sentinel prompt**: A fixed prompt run on a schedule to detect silent model updates.
 
-**XP**: Experience points earned by judging: 10 per vote plus up to 10 for listening. A record of contribution that never affects vote weight. See [XP](/spec/evaluation#xp).
+**XP**: Experience points earned by judging: 10 per vote plus up to 10 for listening, and achievements. A record of contribution that never affects vote weight. See [XP](/spec/evaluation#xp).
+
+**Judge profile**: A judge's private answers to four optional questions about their musical background, used only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).

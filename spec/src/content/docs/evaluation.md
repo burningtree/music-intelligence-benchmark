@@ -139,8 +139,17 @@ Judging earns **XP**, a record of how much a judge has contributed. It rewards t
 - **10 XP** for every valid vote, by anyone (people, guests and AI judges).
 - **Up to 10 XP more** for listening in the web player. Each song counts up to the first 60 seconds (or its whole length, if shorter) of distinct listening: replays and skipping ahead add nothing. The song heard less sets the bonus. Votes cast without the player (AI judges, chat apps) have no measured listening and earn the base only.
 - Skipped and put-back battles earn nothing, and nothing rewards agreeing with other judges or with the eventual leaderboard.
+- **Achievements**, earned once each: battle milestones (25 XP for the first battle and for 10, 100 XP for 100, 250 XP for 1,000) and 25 XP for answering each question of the judge profile. No answer earns more than another, and no demographic question is ever rewarded.
 
 **XP never changes a vote's weight.** Levels (*Newcomer* at 0 XP up to *Legendary judge* at 30,000) describe contribution, not expertise. XP is kept as an append-only ledger with a rule version on every entry, so rules can change and rewards can be audited or reversed. The *Judges* page ranks people by XP earned this week, this month or in total; AI judges are ranked apart, and guests are not listed.
+
+### Judge profiles
+
+After signing up, a judge is asked four optional questions: how they relate to music (enthusiast, musician, producer, DJ, audio engineer…), whether they make music, which genres they enjoy, and how familiar AI-generated music is to them. Answers are fixed choices with stable identifiers from a versioned questionnaire (`judge-v1`), never free text, and can be changed later. Every saved set of answers is kept, so a vote can be matched with the profile its judge had when voting.
+
+Answers are **private**: shown only to their judge and used only in aggregate. They let later analyses ask not just which system wins, but who prefers it: musicians or casual listeners, people new to AI music or regular users. Such cohort views are published only under the same coverage and precision gates as any slice.
+
+Judges choose how their favourite models appear on their public profile: fully visible, only aggregated (totals for open-weights and closed systems, no model named), or hidden.
 
 ### Publication gates
 

@@ -300,11 +300,12 @@ func TestPasskeyFlow(t *testing.T) {
 			t.Fatalf("unlistenable without playing it: want 400, got %d", code)
 		}
 	}
-	var rev map[string]map[string]string
+	var rev map[string]any
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"Groove", "bogus"}, "listenA": need, "listenB": need}, &rev); code != 200 {
 		t.Fatalf("vote: %d", code)
 	}
-	if rev["a"]["id"] == "" || rev["a"]["id"] == rev["b"]["id"] {
+	side := func(k string) string { m, _ := rev[k].(map[string]any); id, _ := m["id"].(string); return id }
+	if side("a") == "" || side("a") == side("b") {
 		t.Fatalf("bad reveal: %+v", rev)
 	}
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "b", "adherence": "a", "listenA": need, "listenB": need}, nil); code != 409 {

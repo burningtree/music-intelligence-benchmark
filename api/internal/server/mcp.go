@@ -379,11 +379,13 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 		if status != http.StatusOK {
 			return apiErr(body, status)
 		}
-		var rev map[string]struct {
-			Name string `json:"name"`
+		var rev struct {
+			A, B struct {
+				Name string `json:"name"`
+			}
 		}
 		_ = json.Unmarshal(body, &rev)
-		return toolJSON(map[string]any{"voted": true, "page": page(bid), "revealed": map[string]string{"a": rev["a"].Name, "b": rev["b"].Name}})
+		return toolJSON(map[string]any{"voted": true, "page": page(bid), "revealed": map[string]string{"a": rev.A.Name, "b": rev.B.Name}})
 
 	case "skip", "put_back":
 		bid, ok := id()

@@ -43,6 +43,8 @@
 		error = null;
 		try {
 			await register(name);
+			// Ask the judge questionnaire next, even over a battle (see +layout.svelte).
+			sessionStorage.setItem('mib:joined', '1');
 			await invalidateAll();
 			goto(safeNext(page.url.searchParams.get('next')));
 		} catch (err) {

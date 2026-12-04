@@ -7,6 +7,19 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.29 · December 2026
+
+**Specification**
+- New [Judge profiles](/spec/evaluation#judge-profiles): four optional, private questions about a judge's musical background, versioned and kept over time, so results can later be compared across kinds of listeners.
+- [XP](/spec/evaluation#xp) adds achievements: battle milestones and the steps of the judge profile.
+
+**Platform**
+- After signing up, a short dialog asks the four judge-profile questions; each first answer earns 25 XP. Your profile shows how complete it is, and Settings lets you change the answers.
+- **Achievements** on profiles: first battle, 10, 100 and 1,000 battles, and the judge-profile steps. Past votes have earned their milestones. A new achievement is named in the XP burst.
+- Settings: up to six **links** (your website, X, Spotify, RateYourMusic…) shown on your profile, and who sees your **favourite models**: everyone, only aggregated totals, or no one.
+- After a vote, *Models you like the most so far* marks the two systems of that battle, with the result and how many places each moved.
+- The dark mode switch is in the account menu when you are signed in.
+
 ## v0.28 · December 2026
 
 **Platform**

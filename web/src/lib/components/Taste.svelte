@@ -1,7 +1,17 @@
+<script module lang="ts">
+	/** One vote: the systems on sides A and B and the choice (a, b, tie or both_bad). */
+	export interface LastVote {
+		a: string;
+		b: string;
+		choice: string;
+	}
+</script>
+
 <script lang="ts">
 	// One judge's own rankings, one per benchmark: which systems won their
 	// battles. Only that person's taste: no rating model, no uncertainty.
 	import type { Preference, TasteBoard } from '#lib/api.ts';
+
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let {
@@ -11,8 +21,10 @@
 		/** Rows shown before "Show all". */
 		limit = 8,
 		/** Whose votes these are, for the empty state ("you" or "@name"). */
-		who = 'you'
-	}: { boards: TasteBoard[]; titles?: boolean; limit?: number; who?: string } = $props();
+		who = 'you',
+		/** The vote just cast: its two systems' rows are marked, with how they moved. */
+		last = null
+	}: { boards: TasteBoard[]; titles?: boolean; limit?: number; who?: string; last?: LastVote | null } = $props();
 
 	/** Fewer battles than this: shown faded, the share says little yet. */
 	const FEW = 5;
@@ -22,6 +34,45 @@
 	const lost = (p: Preference) => p.losses + p.bothBad;
 	const share = (n: number, p: Preference) => `${(n / p.battles) * 100}%`;
 	const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+	// Same order as the server's: share, then wins, then battles, then name.
+	const order = (x: Preference, y: Preference) =>
+		y.score - x.score || y.wins - x.wins || y.battles - x.battles || x.name.localeCompare(y.name);
+	const outcome = (side: 'a' | 'b', choice: string) =>
+		choice === 'tie' ? 'tied' : choice === 'both_bad' ? 'lost' : choice === side ? 'won' : 'lost';
+
+	/** Per system in the last vote: what it got and how many places it moved (up is positive). */
+	function moves(b: TasteBoard, v: LastVote | null) {
+		const out = new Map<string, { result: string; moved: number; isNew: boolean }>();
+		if (!v || v.a === v.b) return out;
+		const sides = { [v.a]: outcome('a', v.choice), [v.b]: outcome('b', v.choice) };
+		// The board before this vote: take the vote back out and sort again.
+		const before = b.systems
+			.map((p) => {
+				const r = sides[p.system];
+				if (!r) return p;
+				const q = { ...p, battles: p.battles - 1 };
+				if (r === 'won') q.wins--;
+				else if (r === 'tied') q.ties--;
+				else if (v.choice === 'both_bad') q.bothBad--;
+				else q.losses--;
+				q.score = q.battles ? (q.wins + q.ties / 2) / q.battles : 0;
+				return q;
+			})
+			.filter((p) => p.battles > 0)
+			.sort(order);
+		for (const [sys, result] of Object.entries(sides)) {
+			const now = b.systems.findIndex((p) => p.system === sys);
+			if (now < 0) continue;
+			const was = before.findIndex((p) => p.system === sys);
+			out.set(sys, { result, moved: was < 0 ? 0 : was - now, isNew: was < 0 });
+		}
+		return out;
+	}
+
+	const badge = (c: { result: string; moved: number; isNew: boolean }) =>
+		(c.result === 'won' ? '+1 win' : c.result === 'tied' ? '+1 tie' : '+1 loss') +
+		(c.isNew ? ' · new' : c.moved > 0 ? ` · ▲${c.moved}` : c.moved < 0 ? ` · ▼${-c.moved}` : '');
+
 	const tip = (p: Preference) =>
 		`${p.name}: won ${p.wins}, tied ${p.ties}, lost ${lost(p)}${p.bothBad ? ` (${p.bothBad} both bad)` : ''} of ${plural(p.battles, 'battle')}`;
 </script>
@@ -30,7 +81,9 @@
 	<p class="muted">No votes yet: once {who} vote{who === 'you' ? '' : 's'}, the systems {who === 'you' ? 'you' : 'they'} prefer show up here.</p>
 {/if}
 {#each boards as b (b.family)}
-	{@const rows = open[b.family] ? b.systems : b.systems.slice(0, limit)}
+	{@const changed = moves(b, last)}
+	<!-- The vote's rows always show, even past the limit. -->
+	{@const rows = open[b.family] ? b.systems : b.systems.filter((p, i) => i < limit || changed.has(p.system))}
 	<section class="board">
 		<header>
 			{#if titles}
@@ -44,12 +97,18 @@
 			</span>
 		</header>
 		<ol class="card list">
-			{#each rows as p, i (p.system)}
-				<li class:few={p.battles < FEW} title={tip(p)}>
-					<span class="rank mono">{i + 1}</span>
+			{#each rows as p (p.system)}
+				{@const c = changed.get(p.system)}
+				<li class:few={p.battles < FEW} class:changed={!!c} class={c?.result} title={tip(p)}>
+					<span class="rank mono">{b.systems.indexOf(p) + 1}</span>
 					<span class="sys">
 						<span class="name">{p.name}</span>
 						<WeightsBadge weights={p.weights} />
+						{#if c}
+							<span class="delta mono" title="This vote: {c.result}{c.moved ? `, ${Math.abs(c.moved)} place${Math.abs(c.moved) === 1 ? '' : 's'} ${c.moved > 0 ? 'up' : 'down'}` : ''}">
+								{badge(c)}
+							</span>
+						{/if}
 					</span>
 					<span class="bar" role="img" aria-label={tip(p)}>
 						{#if p.wins}<span class="seg won" style:width={share(p.wins, p)}></span>{/if}
@@ -139,6 +198,44 @@
 	}
 	.list li.few {
 		opacity: 0.55;
+	}
+	/* The two systems of the vote just cast. */
+	.list li.changed {
+		opacity: 1;
+		background: color-mix(in srgb, var(--signal) 9%, transparent);
+		box-shadow: inset 3px 0 0 var(--signal);
+		animation: flash 1.6s ease-out;
+	}
+	.list li.changed.lost,
+	.list li.changed.tied {
+		background: color-mix(in srgb, var(--ink) 5%, transparent);
+		box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ink) 40%, transparent);
+	}
+	@keyframes flash {
+		from {
+			background: color-mix(in srgb, var(--signal) 28%, transparent);
+		}
+	}
+	.delta {
+		flex-shrink: 0;
+		font-size: 0.7rem;
+		padding: 1px 7px;
+		border-radius: 999px;
+		white-space: nowrap;
+		color: var(--ink-2);
+		border: 1px solid var(--line);
+	}
+	.won .delta {
+		color: var(--signal);
+		border-color: color-mix(in srgb, var(--signal) 50%, transparent);
+	}
+	.seg {
+		transition: width 0.6s ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.list li.changed {
+			animation: none;
+		}
 	}
 	.rank {
 		color: var(--muted);

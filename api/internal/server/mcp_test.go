@@ -186,11 +186,12 @@ func TestMCPJudge(t *testing.T) {
 	if rev, _ := structured(res)["revealed"].(map[string]any); isErr || rev["a"] == "" || rev["b"] == "" {
 		t.Fatalf("vote: %v", res)
 	}
-	// An AI judge earns the vote's 10 XP; without the web player there is no listening bonus.
+	// An AI judge earns the vote's 10 XP and the first battle's 25; without the
+	// web player there is no listening bonus.
 	var xp int
 	_ = srv.db.QueryRow(ctx, `SELECT xp FROM users WHERE username = $1`, judge).Scan(&xp)
-	if xp != 10 {
-		t.Fatalf("AI judge xp: want 10, got %d", xp)
+	if xp != 35 {
+		t.Fatalf("AI judge xp: want 35, got %d", xp)
 	}
 	if _, isErr := call("listen", map[string]any{"battle_id": id, "side": "a"}); !isErr {
 		t.Fatal("a voted battle must not be playable through listen")

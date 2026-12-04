@@ -127,6 +127,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/me", s.requireUser(s.removeMe))
 	mux.HandleFunc("GET /api/me/battles", s.requireUser(s.myBattles))
 	mux.HandleFunc("GET /api/me/taste", s.requireUser(s.myTaste))
+	mux.HandleFunc("GET /api/me/profile", s.requireUser(s.myProfile))
+	mux.HandleFunc("PUT /api/me/profile", s.requireUser(s.saveProfile))
 
 	mux.HandleFunc("GET /api/media/{key...}", s.media)
 

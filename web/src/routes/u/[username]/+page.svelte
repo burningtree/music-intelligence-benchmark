@@ -1,11 +1,23 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Taste from '#lib/components/Taste.svelte';
+	import { describeLink } from '#lib/links.ts';
 	let { data } = $props();
 	const u = $derived(data.user);
 	const mine = $derived(data.me?.username === u.username);
 	const xp = $derived(u.xp);
 	const share = $derived(xp.next === null ? 1 : (xp.total - xp.from) / (xp.next - xp.from));
+	const has = (code: string) => u.achievements.some((a) => a.code === code);
+	/** Progressive profiling: the steps that make a judge, for the judge's own eyes. */
+	const steps = $derived([
+		{ code: 'profile.music', label: 'Say how you relate to music', href: '/settings' },
+		{ code: 'profile.creating', label: 'Say whether you make music', href: '/settings' },
+		{ code: 'profile.genres', label: 'Pick the genres you enjoy', href: '/settings' },
+		{ code: 'profile.ai', label: 'Say how familiar AI music is to you', href: '/settings' },
+		{ code: 'votes.1', label: 'Judge your first battle', href: '/battle' }
+	]);
+	const doneSteps = $derived(steps.filter((s) => has(s.code)).length);
+	const vis = $derived(u.tasteVisibility);
 </script>
 
 <svelte:head><title>@{u.username} · MIB</title></svelte:head>
@@ -40,6 +52,16 @@
 				: ''}.
 		</p>
 	{/if}
+	{#if u.links.length}
+		<ul class="links">
+			{#each u.links as l (l)}
+				{@const d = describeLink(l)}
+				<li>
+					<a href={l} rel="nofollow ugc noopener noreferrer" target="_blank"><strong>{d.site}</strong>{#if d.rest}<span class="muted"> {d.rest}</span>{/if}<span class="arrow" aria-hidden="true"> ↗</span></a>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 	{#if u.bio}
 		<p class="bio">{u.bio}</p>
 	{:else if mine && u.kind !== 'guest'}
@@ -53,12 +75,59 @@
 		</div>
 	{/if}
 
+	{#if mine && u.kind === 'person' && doneSteps < steps.length}
+		<section class="card complete">
+			<div class="complete-head">
+				<h2>Complete your judge profile</h2>
+				<span class="mono pct">{Math.round((doneSteps / steps.length) * 100)}%</span>
+			</div>
+			<span class="bar wide" aria-hidden="true"><span style:width="{(doneSteps / steps.length) * 100}%"></span></span>
+			<ul class="steps">
+				{#each steps as s (s.code)}
+					<li class:done={has(s.code)}>
+						<span class="tick" aria-hidden="true">{has(s.code) ? '✓' : ''}</span>
+						{#if has(s.code)}<span>{s.label}</span>{:else}<a href={s.href}>{s.label}</a>{/if}
+						<span class="mono muted">+25 XP</span>
+					</li>
+				{/each}
+			</ul>
+			<p class="muted small">Answers stay private and are only used in aggregate.</p>
+		</section>
+	{/if}
+
+	{#if u.achievements.length}
+		<h2>Achievements</h2>
+		<ul class="badges">
+			{#each u.achievements as a (a.code)}
+				<li title="{a.description} Earned {new Date(a.earnedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}.">
+					<span class="medal" aria-hidden="true">★</span>
+					<span><strong>{a.title}</strong><span class="muted small">{a.description}</span></span>
+					{#if a.xp}<span class="mono muted xp">+{a.xp}</span>{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
 	<h2>Favourite models</h2>
-	<p class="muted small">
-		From {mine ? 'your' : `@${u.username}'s`} own votes, per benchmark: the share of each system's battles {mine ? 'you' : 'they'} gave
-		it. {u.kind === 'service' ? 'An AI judge' : 'One judge'}'s taste, not a rating.
-	</p>
-	<Taste boards={data.taste} who={mine ? 'you' : `@${u.username}`} />
+	{#if mine && vis !== 'full'}
+		<p class="notice small">
+			Only you see this list. Others see {vis === 'aggregate' ? 'only totals for open-weights and closed systems' : 'nothing'}. <a href="/settings">Change</a>
+		</p>
+	{/if}
+	{#if !mine && vis === 'hidden'}
+		<p class="muted">@{u.username} keeps their favourite models private.</p>
+	{:else}
+		<p class="muted small">
+			{#if !mine && vis === 'aggregate'}
+				From @{u.username}'s own votes, per benchmark, shown only as totals by kind of system: the share of those systems' battles they
+				won. One judge's taste, not a rating.
+			{:else}
+				From {mine ? 'your' : `@${u.username}'s`} own votes, per benchmark: the share of each system's battles {mine ? 'you' : 'they'} gave
+				it. {u.kind === 'service' ? 'An AI judge' : 'One judge'}'s taste, not a rating.
+			{/if}
+		</p>
+		<Taste boards={data.taste} who={mine ? 'you' : `@${u.username}`} />
+	{/if}
 </div>
 
 <style>
@@ -98,6 +167,120 @@
 		height: 100%;
 		background: var(--signal);
 		border-radius: 3px;
+	}
+	.links {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 18px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.links a {
+		display: inline-block;
+		padding: 5px 12px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		text-decoration: none;
+		font-size: 0.9rem;
+	}
+	.links a:hover {
+		border-color: var(--signal);
+	}
+	.arrow {
+		color: var(--muted);
+	}
+	.complete {
+		margin-top: 32px;
+	}
+	.complete-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+	}
+	.complete h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.pct {
+		color: var(--signal);
+		font-size: 1.1rem;
+	}
+	.bar.wide {
+		display: block;
+		width: 100%;
+		height: 6px;
+		margin: 12px 0 6px;
+		border-radius: 3px;
+		background: color-mix(in srgb, var(--ink) 12%, transparent);
+		overflow: hidden;
+	}
+	.bar.wide span {
+		display: block;
+		height: 100%;
+		background: var(--signal);
+		transition: width 0.6s;
+	}
+	.steps {
+		list-style: none;
+		padding: 0;
+		margin: 8px 0;
+	}
+	.steps li {
+		display: grid;
+		grid-template-columns: 22px 1fr auto;
+		gap: 10px;
+		align-items: center;
+		padding: 7px 0;
+	}
+	.steps li.done {
+		color: var(--muted);
+	}
+	.tick {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		border: 1.5px solid var(--line);
+		font-size: 0.75rem;
+		color: var(--signal);
+	}
+	.steps li.done .tick {
+		border-color: var(--signal);
+	}
+	.badges {
+		list-style: none;
+		padding: 0;
+		margin: 12px 0 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+		gap: 10px;
+	}
+	.badges li {
+		display: grid;
+		grid-template-columns: 34px 1fr auto;
+		gap: 10px;
+		align-items: center;
+		padding: 10px 12px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+	}
+	.badges strong,
+	.badges .small {
+		display: block;
+	}
+	.medal {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--signal) 16%, transparent);
+		color: var(--signal);
+	}
+	.xp {
+		font-size: 0.8rem;
 	}
 	.head {
 		display: flex;

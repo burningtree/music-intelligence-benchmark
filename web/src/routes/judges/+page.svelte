@@ -86,6 +86,10 @@
 				ahead don't add), and the song you heard less sets the bonus.
 			</li>
 			<li>Skipped and put-back battles earn nothing. XP is the same whichever song you choose.</li>
+			<li>
+				<strong>Achievements</strong>: 25 XP for your first battle, then more at 10, 100 and 1,000 battles; 25 XP for each of the four
+				questions of your judge profile (answers stay private).
+			</li>
 		</ul>
 		<h3>Levels</h3>
 		<ol class="levels">
