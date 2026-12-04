@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
@@ -55,7 +56,7 @@
 	}
 </script>
 
-<svelte:head><title>Join · MIB</title></svelte:head>
+<Seo title="Join as a judge" description="Join the Music Intelligence Benchmark as a judge: listen to blind battles between music AI systems, shape public rankings and discover your own taste." />
 
 <div class="auth wrap">
 	<div class="card box">

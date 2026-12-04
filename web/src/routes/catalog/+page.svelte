@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	// The catalog: models, apps, plugins and libraries, chosen by what they do
 	// (the benchmark's families), then narrowed by kind, status and weights.
 	// The choice lives in the address, so a view can be shared.
@@ -128,7 +129,11 @@
 	const year = (d?: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
 </script>
 
-<svelte:head><title>{type ? `${type.title} · ` : ''}Catalog · MIB</title></svelte:head>
+<Seo
+	title={type ? `${type.title} · Catalog of music AI` : 'Catalog of music AI'}
+	description="Every model, app, plugin and library in music AI, released or announced: {data.entries?.length ?? ''} entries grouped into families, with open-weight status and blind benchmark ratings."
+	path={type ? `/catalog?type=${type.slug}` : '/catalog'}
+/>
 
 <div class="wrap page">
 	<p class="eyebrow">Catalog</p>

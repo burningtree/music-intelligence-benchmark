@@ -1,9 +1,10 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Vendors · MIB</title></svelte:head>
+<Seo title="Music AI makers" description="The companies, labs and research groups behind music AI models, apps and tools, with their models and benchmark results." />
 
 <div class="wrap page">
 	<p class="eyebrow">Vendors</p>

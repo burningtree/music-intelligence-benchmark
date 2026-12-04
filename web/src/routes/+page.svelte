@@ -1,5 +1,7 @@
 <script lang="ts">
+	import Seo, { SITE_NAME, GITHUB_URL } from '#lib/components/Seo.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
+	import { page } from '$app/state';
 	import { AREA_LABEL, type Area } from '#lib/api.ts';
 	import GithubStars from '#lib/components/GithubStars.svelte';
 	import TopFamilies from '#lib/components/TopFamilies.svelte';
@@ -73,11 +75,34 @@
 		{ title: 'Not for sale', text: 'Developers may fund the process, never the outcome. Every result is published.' },
 		{ title: 'Honest', text: 'Ratings carry confidence intervals and appear only once they pass their gates.' }
 	];
+
+	const siteLd = [
+		{
+			'@context': 'https://schema.org',
+			'@type': 'WebSite',
+			name: SITE_NAME,
+			alternateName: 'MIB',
+			url: page.url.origin + '/',
+			description: 'An independent, open benchmark of music AI built on blind listening battles.'
+		},
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Organization',
+			name: SITE_NAME,
+			alternateName: 'MIB',
+			url: page.url.origin + '/',
+			logo: page.url.origin + '/icon-512.png',
+			sameAs: [GITHUB_URL, PUBLIC_SPEC_URL.replace(/\/spec$/, '')]
+		}
+	];
 </script>
 
-<svelte:head>
-	<title>Music Intelligence Benchmark: how good is music AI, really?</title>
-</svelte:head>
+<Seo
+	full
+	title="Music Intelligence Benchmark: how good is music AI, really?"
+	description="An independent, open benchmark of music AI. Judge blind listening battles between AI music generators and see public rankings with honest uncertainty, for open-weight and proprietary systems alike."
+	jsonld={siteLd}
+/>
 
 <section class="hero">
 	<div class="wrap split">

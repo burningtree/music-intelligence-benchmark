@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, ApiError, type JudgeAnswers, type JudgeProfile, type Me, type TasteVisibility } from '#lib/api.ts';
@@ -177,7 +178,7 @@
 	const date = (s: string | null) => (s ? new Date(s).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'never');
 </script>
 
-<svelte:head><title>Settings · MIB</title></svelte:head>
+<Seo title="Settings" noindex />
 
 <div class="wrap page">
 	<p class="eyebrow">Settings</p>

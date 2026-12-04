@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
@@ -12,7 +13,11 @@
 			.sort((a, b) => (b.row.rating ?? 0) - (a.row.rating ?? 0))[0];
 </script>
 
-<svelte:head><title>{v.name} · MIB</title></svelte:head>
+<Seo
+	title="{v.name}: music AI models"
+	description={meta.description ?? `${v.name}'s music AI models and tools, with their blind benchmark results.`}
+	jsonld={{ '@context': 'https://schema.org', '@type': 'Organization', name: v.name, ...(meta.description ? { description: meta.description } : {}), ...(meta.url ? { sameAs: meta.url } : {}) }}
+/>
 
 <div class="wrap page">
 	<p class="eyebrow"><a href="/vendors">Vendors</a></p>

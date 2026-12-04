@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { page } from '$app/state';
 	import Ago from '#lib/components/Ago.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
@@ -25,9 +27,32 @@
 	const overall = $derived(withAll(board?.rows ?? [], allSystems));
 	const rowsOf = (id: string, entered: string[]) => withAll(data.lb.experiments.find((x) => x.experiment.id === id)?.rows ?? [], entered);
 	const ratedCount = (rows: LeaderboardRow[]) => rows.filter((r) => r.rating != null).length;
+
+	const ld = $derived([
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Dataset',
+			name: `MIB ${f.title} benchmark`,
+			description: f.summary,
+			url: page.url.origin + page.url.pathname,
+			license: 'https://creativecommons.org/licenses/by/4.0/',
+			isAccessibleForFree: true,
+			creator: { '@type': 'Organization', name: 'Music Intelligence Benchmark', url: page.url.origin + '/' },
+			keywords: ['music AI', 'benchmark', 'leaderboard', 'blind listening test', f.title],
+			...(board ? { dateModified: board.computedAt } : {})
+		},
+		{
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Benchmarks', item: page.url.origin + '/benchmarks' },
+				{ '@type': 'ListItem', position: 2, name: f.title, item: page.url.origin + page.url.pathname }
+			]
+		}
+	]);
 </script>
 
-<svelte:head><title>{f.code} {f.title} · MIB</title></svelte:head>
+<Seo title="{f.title} benchmark ({f.code})" description="{f.summary} {f.status === 'active' ? 'Live rankings with a 95% interval on every rating.' : `In preparation: ${f.phase}.`}" jsonld={ld} />
 
 <div class="wrap page tone-{f.area}">
 	<p class="crumbs mono"><a href="/benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>

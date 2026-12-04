@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { passkeyError, safeNext, signIn } from '#lib/passkeys.ts';
@@ -21,7 +22,7 @@
 	}
 </script>
 
-<svelte:head><title>Sign in · MIB</title></svelte:head>
+<Seo title="Sign in" noindex />
 
 <div class="auth wrap">
 	<div class="card box">

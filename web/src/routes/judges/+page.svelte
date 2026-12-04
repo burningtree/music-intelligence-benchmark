@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import type { JudgeRow } from '#lib/api.ts';
 
@@ -15,7 +16,7 @@
 	const xpLabel = $derived(board.period === 'all' ? 'XP' : `XP ${board.period === 'week' ? 'this week' : 'this month'}`);
 </script>
 
-<svelte:head><title>Judges · MIB</title></svelte:head>
+<Seo title="Judges" description="The people who judge music AI on MIB, ranked by contribution: XP and levels earned from careful blind listening, never by how their votes went." />
 
 {#snippet table(rows: JudgeRow[], ai: boolean)}
 	<ol class="card board">

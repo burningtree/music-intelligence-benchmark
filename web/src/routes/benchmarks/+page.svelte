@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { AREA_LABEL } from '#lib/api.ts';
 	import Ago from '#lib/components/Ago.svelte';
 	import RatingTable from '#lib/components/RatingTable.svelte';
@@ -7,7 +8,10 @@
 	const prep = $derived(data.boards.filter((x) => x.family.status !== 'active'));
 </script>
 
-<svelte:head><title>Benchmarks · MIB</title></svelte:head>
+<Seo
+	title="Benchmarks: rankings of music AI"
+	description="Rankings of music AI systems from blind listening battles, one per benchmark, each rating with a 95% interval. Music generation is live; nine more benchmarks are in preparation."
+/>
 
 <div class="wrap page">
 	<p class="eyebrow">Ten benchmarks · four areas</p>

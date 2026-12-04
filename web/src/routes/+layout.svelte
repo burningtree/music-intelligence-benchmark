@@ -91,10 +91,6 @@
 
 <svelte:document onpointerdown={closeMenuOutside} onkeydown={closeMenuOnEscape} />
 
-<svelte:head>
-	<title>Music Intelligence Benchmark</title>
-	<meta name="description" content="An independent, community-powered benchmark of music AI: blind listening battles and public leaderboards." />
-</svelte:head>
 
 <header class="site-header">
 	<div class="wrap bar">

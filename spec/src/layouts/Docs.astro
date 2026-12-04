@@ -9,12 +9,13 @@ interface Props {
   current: string;
   toc?: { depth: number; slug: string; text: string }[];
   crumbs?: string[];
+  jsonld?: Record<string, unknown>;
 }
-const { title, description, current, toc = [], crumbs = [] } = Astro.props;
+const { title, description, current, toc = [], crumbs = [], jsonld } = Astro.props;
 const nav = await getNav();
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} jsonld={jsonld}>
   <div class="doc-shell">
     <aside class="sidebar" aria-label="Documentation">
       <details class="sidebar-mobile">

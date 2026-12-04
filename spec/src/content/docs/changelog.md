@@ -7,6 +7,17 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.40 · 4 December 2026
+
+**Site**
+- Search and sharing: every public page has its own title, description, canonical address, link-preview card and image; models, makers and benchmarks carry structured data (schema.org); private pages are kept out of search results.
+- `robots.txt` and a `sitemap.xml` built from the live catalog, so new models and benchmarks are found without a deploy.
+- [`llms.txt`](https://musicintelligence.xyz/llms.txt) for language models: what MIB is, the current leaders of each live benchmark (marked provisional until they pass the publication gates), and where the data lives; `llms-full.txt` adds every ranking and the whole catalog.
+- App icons and a web app manifest.
+
+**Specification**
+- Link-preview cards, canonical addresses and structured data on every page, a sitemap, and [`llms.txt`](https://spec.musicintelligence.xyz/llms.txt) with `llms-full.txt`: the whole specification as one Markdown file.
+
 ## v0.39 · 4 December 2026
 
 **Site**

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import HowItWorks from '#lib/components/HowItWorks.svelte';
 	import RulesList from '#lib/components/RulesList.svelte';
@@ -9,7 +10,7 @@
 	const me = $derived(data.me);
 </script>
 
-<svelte:head><title>Rules · MIB</title></svelte:head>
+<Seo title="Community rules" description="The rules every MIB judge agrees to: listen honestly, one person one account, no coordinated voting, and open, anonymised vote data." />
 
 <div class="wrap page">
 	<p class="eyebrow">Community</p>

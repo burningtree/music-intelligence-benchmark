@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Docs from '../../layouts/Docs.astro';
-import { getDocs, href, url, PARTS, AREA, REPO, type Doc } from '../../lib/nav';
+import { getDocs, href, url, PARTS, AREA, REPO, APP, VERSION, type Doc } from '../../lib/nav';
 
 export async function getStaticPaths() {
   const docs = await getDocs();
@@ -29,6 +29,17 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
   current={doc.id}
   toc={toc}
   crumbs={[part.label]}
+  jsonld={{
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: doc.data.title,
+    description: doc.data.description,
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    inLanguage: 'en',
+    version: VERSION,
+    isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence Benchmark specification', url: new URL('/spec/introduction', Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Music Intelligence Benchmark', url: APP },
+  }}
 >
   <header class="doc-head">
     <h1>{doc.data.title}</h1>

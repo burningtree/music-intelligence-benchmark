@@ -6,8 +6,15 @@ import { API_ORIGIN, API_URL } from '$app/env/private';
 // production a reverse proxy can route /api straight to Go instead.
 const HOP = ['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'host', 'content-length'];
 
+/** Private pages: kept out of search results even when linked from elsewhere. */
+const PRIVATE = /^\/(admin|settings|oauth|xp|battles)(\/|$)/;
+
 export const handle: Handle = async ({ event, resolve }) => {
-	if (!event.url.pathname.startsWith('/api/')) return resolve(event);
+	if (!event.url.pathname.startsWith('/api/')) {
+		const res = await resolve(event);
+		if (PRIVATE.test(event.url.pathname)) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+		return res;
+	}
 	const target = new URL(event.url.pathname + event.url.search, API_URL);
 	const headers = new Headers(event.request.headers);
 	for (const h of HOP) headers.delete(h);

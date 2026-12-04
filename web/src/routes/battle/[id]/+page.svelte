@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { adminBattleHref } from '#lib/api.ts';
@@ -22,7 +23,7 @@
 	const short = $derived(pb.id.slice(0, 8));
 </script>
 
-<svelte:head><title>Battle {short} · MIB</title></svelte:head>
+<Seo title="Battle {short}" noindex />
 
 {#if pb.mine && pb.status === 'open' && bt}
 	<!-- The judge's own open battle: carry on voting. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { battleHref } from '#lib/api.ts';
@@ -13,7 +14,7 @@
 	const VERDICT: Record<string, string> = { a: 'A better', b: 'B better', tie: 'About the same', both_bad: 'Both bad' };
 </script>
 
-<svelte:head><title>Your battles · MIB</title></svelte:head>
+<Seo title="Your battles" noindex />
 
 <div class="wrap page">
 	<GuestNotice />

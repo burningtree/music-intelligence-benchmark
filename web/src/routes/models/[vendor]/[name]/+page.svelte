@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
+	import { page } from '$app/state';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import { FIXED_LENGTH, variantAnchor, type System } from '#lib/api.ts';
@@ -17,9 +19,35 @@
 	/** What it does: the families it covers, linked to the catalog. */
 	const does = $derived(((meta.capabilities ?? []) as string[]).map((c) => data.allFamilies.find((f) => f.code === c)).filter((f) => !!f));
 	const status = $derived((meta.status as string | undefined) ?? (m.weights === 'announced' ? 'announced' : 'available'));
+
+	const ld = $derived([
+		{
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareApplication',
+			name: m.name,
+			applicationCategory: 'MultimediaApplication',
+			...(meta.description ? { description: meta.description } : {}),
+			url: page.url.origin + page.url.pathname,
+			...(meta.url ? { sameAs: meta.url } : {}),
+			author: { '@type': 'Organization', name: data.vendor.name, url: page.url.origin + `/vendors/${data.vendor.id}` }
+		},
+		{
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Catalog', item: page.url.origin + '/catalog' },
+				{ '@type': 'ListItem', position: 2, name: data.vendor.name, item: page.url.origin + `/vendors/${data.vendor.id}` },
+				{ '@type': 'ListItem', position: 3, name: m.name, item: page.url.origin + page.url.pathname }
+			]
+		}
+	]);
 </script>
 
-<svelte:head><title>{m.name} · MIB</title></svelte:head>
+<Seo
+	title="{m.name} by {data.vendor.name}"
+	description={meta.description ?? `${m.name}, a music AI ${(KIND[meta.kind ?? 'model'] ?? 'model').toLowerCase()} by ${data.vendor.name}: what it does, its versions and its blind benchmark ratings.`}
+	jsonld={ld}
+/>
 
 <div class="wrap page">
 	<p class="eyebrow">{KIND[meta.kind ?? 'model'] ?? 'Model'} · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>

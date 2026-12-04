@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	// Your XP: level and progress, standing, achievements earned and still to
 	// earn, and every recent reward. Opened from the XP meter in the header.
 	import { battleHref } from '#lib/api.ts';
@@ -18,7 +19,7 @@
 	const how = (code: string) => (!code.startsWith('profile.') ? '/battle' : m.kind === 'guest' ? '/signup?next=%2Fxp' : '/settings');
 </script>
 
-<svelte:head><title>Your XP · MIB</title></svelte:head>
+<Seo title="Your XP" noindex />
 
 <div class="wrap page">
 	<p class="eyebrow">Your progress</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/api.ts';
 
@@ -32,7 +33,7 @@
 	}
 </script>
 
-<svelte:head><title>Connect an app · MIB</title></svelte:head>
+<Seo title="Connect an app" noindex />
 
 <div class="auth wrap">
 	<div class="card box">

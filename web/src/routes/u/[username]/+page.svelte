@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Taste from '#lib/components/Taste.svelte';
 	import { describeLink } from '#lib/links.ts';
@@ -20,7 +21,12 @@
 	const vis = $derived(u.tasteVisibility);
 </script>
 
-<svelte:head><title>@{u.username} · MIB</title></svelte:head>
+<Seo
+	title="@{u.username}"
+	type="profile"
+	description={u.bio || `@${u.username}, a judge on the Music Intelligence Benchmark: level, achievements and musical taste from blind votes.`}
+	noindex={u.kind === 'guest'}
+/>
 
 <div class="wrap page">
 	<div class="head">
