@@ -4,35 +4,54 @@ vendor: tencent
 name: LeVo 2 Medium
 series: LeVo
 weights: open
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-03-17"          # Hugging Face lglg666/SongGeneration-v2-medium created
+capabilities: [ F1 ] # what it does: benchmark family codes
+released: "2026-03-17" # Hugging Face lglg666/SongGeneration-v2-medium created
 url: https://github.com/levo-demo/LeVo
 licence: LeVo licence (Tencent)
 description: >-
-  The medium model of Tencent AI Lab's SongGeneration 2 (LeVo 2). A language
-  model plans a song from structured lyrics and a style description as mixed
-  and separate vocal and accompaniment tokens, and a flow VAE renders 48 kHz
-  stereo. It sings lyrics it is given and does not write them; songs run up to
-  4 min 30 s, and it ends the song itself.
+  The medium model of Tencent AI Lab's SongGeneration 2 (LeVo 2). A language model plans a song from
+  structured lyrics and a style description as mixed and separate vocal and accompaniment tokens,
+  and a flow VAE renders 48 kHz stereo. It sings lyrics it is given and does not write them; songs
+  run up to 4 min 30 s, and it ends the song itself.
 links:
   - { label: Demo, url: https://levo-demo.github.io/ }
   - { label: LeVo 2 samples, url: https://levo-demo.github.io/levo_v2_demo/ }
   - { label: Paper (LeVo), url: https://arxiv.org/abs/2506.07520 }
   - { label: Licence, url: https://github.com/levo-demo/LeVo/blob/main/LICENSE }
   - { label: Weights, url: https://huggingface.co/lglg666/SongGeneration-v2-medium }
-access: [weights, source]
-features:                    # from the SongGeneration 2 README
-  text-prompt: yes           # a style description
-  custom-lyrics: yes
-  lyrics-writing: no
-  structure-control: yes     # structured lyrics
-  full-song: yes
-  own-length: yes
-  stereo: yes
-  local-inference: yes
+access: [ weights, source ]
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  custom-lyrics:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  structure-control:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  reference-audio:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  full-song:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  local-inference:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  lyrics-writing:
+    status: no
+    source: https://github.com/levo-demo/LeVo
+  stereo:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  own-length:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
 specs:
   max-duration: 270
   sample-rate: 48000
-  architecture: A language model plans mixed and separate vocal and accompaniment tokens; a flow VAE renders them.
+  architecture: A language model plans mixed and separate vocal and accompaniment tokens; a flow VAE
+    renders them.
 relations:
   - { type: succeeds, model: tencent/songgeneration }

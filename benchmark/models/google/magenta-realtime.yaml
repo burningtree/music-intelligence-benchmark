@@ -3,15 +3,37 @@ id: google/magenta-realtime
 vendor: google
 name: Magenta RealTime
 weights: open
-capabilities: [F10]
+capabilities: [ F10 ]
 kind: model
-url: https://github.com/magenta/magenta-realtime
+url: https://magenta.withgoogle.com/magenta-realtime
 description: >-
-  An open-weight model that generates music continuously in real time, steered
-  live by text or audio style prompts.
-access: [weights, source]
+  An open-weight model that generates music continuously in real time, steered live by text or audio
+  style prompts.
+access: [ weights, source ]
 features:
-  realtime: yes
-  text-prompt: yes
-  reference-audio: yes       # audio style prompts
-  local-inference: yes
+  realtime:
+    status: yes
+    source: https://magenta.withgoogle.com/magenta-realtime
+  text-prompt:
+    status: yes
+    source: https://magenta.withgoogle.com/magenta-realtime
+  reference-audio:
+    status: yes
+    source: https://magenta.withgoogle.com/magenta-realtime
+  local-inference:
+    status: yes
+    source: https://magenta.withgoogle.com/magenta-realtime
+series: Magenta RealTime
+released: "2025-06-20" # Magenta announcement confirms downloadable weights
+licence: Apache-2.0 inference code and model license as linked by Magenta
+links:
+  - label: Original release and weights
+    url: https://magenta.withgoogle.com/magenta-realtime
+    type: docs
+specs:
+  parameters:
+    value: 760M and 220M checkpoints
+    source: https://magenta.withgoogle.com/magenta-realtime-2
+  hardware:
+    value: TPU or GPU for the original reference implementation.
+    source: https://magenta.withgoogle.com/magenta-realtime-2

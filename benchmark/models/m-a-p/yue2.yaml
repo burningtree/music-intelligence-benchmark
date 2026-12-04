@@ -4,29 +4,71 @@ vendor: m-a-p
 name: YuE2-3B
 series: YuE2
 weights: open
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-09-09"          # Hugging Face m-a-p/YuE2-3B created
+capabilities:
+  - F1
+  - F6
+released: "2026-09-09" # Hugging Face m-a-p/YuE2-3B created
 url: https://github.com/multimodal-art-projection/YuE
 licence: >-
-  Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission
-  (see MODEL_LICENSE in the repository).
-description: >-
-  YuE2-3B, an open-weight lyrics-to-song model. From a style prompt and lyrics
-  it first writes its own plan of the song, melody and chords as ABC notation,
-  then generates the audio from that plan; YuE2-Vae decodes it to 48 kHz
-  stereo. It needs lyrics and does not write them. The official release runs
-  in BF16; quantised variants come from community conversions.
+  Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission (see MODEL_LICENSE in the
+  repository).
+description: An open-weight lyrics-to-song model that can write a melody and chord plan in ABC
+  notation before generating audio. YuE2-Vae decodes 48 kHz stereo. An editable score can guide a
+  new arrangement or a cover using an external transcription step.
 links:
-  - { label: YuE2-3B on Hugging Face, url: https://huggingface.co/m-a-p/YuE2-3B }
-access: [weights, source]
-features:                    # from the YuE2-3B model card
-  text-prompt: yes           # a style prompt
-  custom-lyrics: yes
-  lyrics-writing: no         # needs lyrics and does not write them
-  full-song: yes
-  stereo: yes
-  local-inference: yes
+  - label: Weights and supported workflows
+    url: https://huggingface.co/m-a-p/YuE2-3B
+    type: model-card
+  - label: Inference repository and licenses
+    url: https://github.com/multimodal-art-projection/YuE
+    type: repo
+access: [ weights, source ]
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  custom-lyrics:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  full-song:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  stereo:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  lossless:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  seed-control:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  local-inference:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  melody-input:
+    status: yes
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  lyrics-writing:
+    status: no
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  cover:
+    status: partial
+    source: https://huggingface.co/m-a-p/YuE2-3B
+    note: The documented cover pipeline uses an external transcription to supply an ABC melody and needs
+      lyrics.
 specs:
-  sample-rate: 48000
-  parameters: 3B
-  architecture: Writes its own plan of the song (melody and chords as ABC notation), then generates audio from it; YuE2-Vae decodes it.
+  sample-rate:
+    value: 48000
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  parameters:
+    value: 3.6B total; released as YuE2-3B
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  architecture:
+    value: Optional ABC score planning, autoregressive audio generation and a 48 kHz stereo VAE decoder.
+    source: https://huggingface.co/m-a-p/YuE2-3B
+  hardware:
+    value: "Official quick start: Linux, Python 3.10+ and a BF16-capable NVIDIA GPU with 24 GB VRAM."
+    source: https://huggingface.co/m-a-p/YuE2-3B
+relations:
+  - type: succeeds
+    model: m-a-p/yue

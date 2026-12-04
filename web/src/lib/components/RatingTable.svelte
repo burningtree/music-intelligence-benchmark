@@ -3,7 +3,9 @@
 	import type { LeaderboardRow, System } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
-	import { FIXED_LENGTH, systemHref, systemLabel } from '#lib/api.ts';
+	import { FIXED_LENGTH, seriesHref, systemHref, systemLabel } from '#lib/api.ts';
+	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
+	import { boardView, restoreBoardView, setBoardView, type BoardView } from '#lib/boardView.svelte.ts';
 
 	let {
 		rows,
@@ -16,15 +18,55 @@
 	const lo = $derived(Math.min(...rated.map((r) => r.ci_low ?? r.rating!), 900) - 20);
 	const hi = $derived(Math.max(...rated.map((r) => r.ci_high ?? r.rating!), 1100) + 20);
 	const x = (v: number) => ((v - lo) / (hi - lo)) * 100;
-	const shown = $derived(limit ? rows.slice(0, limit) : rows);
+
+	// Families view: one row per model family, shown by its best-rated model
+	// (its rating and interval are that model's; ratings are never pooled).
+	type Row = { r: LeaderboardRow; family?: { name: string; members: number; best: string } };
+	const familyKey = (id: string) => systems[id]?.series ?? id;
+	/** Families with more than one model on this board: only then is there something to switch. */
+	const grouped = $derived.by(() => {
+		const n = new Map<string, number>();
+		for (const r of rows) n.set(familyKey(r.system), (n.get(familyKey(r.system)) ?? 0) + 1);
+		return [...n.values()].some((c) => c > 1);
+	});
+	const families = $derived(grouped && boardView.value === 'families');
+	const view = $derived.by((): Row[] => {
+		if (!families) return rows.map((r) => ({ r }));
+		const by = new Map<string, LeaderboardRow[]>();
+		for (const r of rows) by.set(familyKey(r.system), [...(by.get(familyKey(r.system)) ?? []), r]);
+		const out = [...by.entries()].map(([key, rs]) => {
+			const best = [...rs].sort((a, b) => (b.rating ?? -Infinity) - (a.rating ?? -Infinity))[0];
+			const series = systems[best.system]?.series;
+			return {
+				r: best,
+				family: series && rs.length > 1 ? { name: key, members: rs.length, best: systemLabel(systems[best.system], best.system) } : undefined
+			};
+		});
+		out.sort((a, b) => (b.r.rating ?? -Infinity) - (a.r.rating ?? -Infinity));
+		let place = 0;
+		return out.map((o) => ({ ...o, place: o.r.rating != null ? ++place : null }));
+	});
+	const shown = $derived(limit ? view.slice(0, limit) : view);
+	const rankOf = (it: Row & { place?: number | null }) => (families ? (it.place ?? null) : it.r.rank);
+	$effect(restoreBoardView);
 </script>
+
+{#if grouped}
+	<div class="viewbar" class:compact>
+		<SegmentGroup.Root class="viewseg" value={boardView.value} aria-label="Show" onValueChange={(d) => d.value && setBoardView(d.value as BoardView)}>
+			<SegmentGroup.Item value="models"><SegmentGroup.ItemText>Models</SegmentGroup.ItemText><SegmentGroup.ItemHiddenInput /></SegmentGroup.Item>
+			<SegmentGroup.Item value="families"><SegmentGroup.ItemText>Families</SegmentGroup.ItemText><SegmentGroup.ItemHiddenInput /></SegmentGroup.Item>
+		</SegmentGroup.Root>
+		{#if families}<span class="muted note">Each family shown by its best model: its rating, interval and battles</span>{/if}
+	</div>
+{/if}
 
 <div class="table-wrap">
 	<table class:compact>
 		<thead>
 			<tr>
 				<th class="num">Rank</th>
-				<th>System</th>
+				<th>{families ? 'Family' : 'System'}</th>
 				{#if !compact}<th>Weights</th>{/if}
 				<th class="num">Rating</th>
 				<th class="ci">95% interval</th>
@@ -33,16 +75,27 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each shown as r (r.system)}
+			{#each shown as it (it.r.system)}
+				{@const r = it.r}
 				{@const s = systems[r.system]}
 				<tr>
 					<td class="num mono">
-						{#if r.rank}{r.rank}{#if !compact && r.rank_low != null && r.rank_low !== r.rank_high}<span class="muted range">
+						{#if rankOf(it)}{rankOf(it)}{#if !families && !compact && r.rank_low != null && r.rank_low !== r.rank_high}<span class="muted range">
 									{r.rank_low}–{r.rank_high}</span
 								>{/if}{:else}–{/if}
 					</td>
 					<td>
-						<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a></span>
+						{#if it.family}
+							<span class="sys"
+								><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><span class="fam"
+									><a href={seriesHref(it.family.name)}>{it.family.name}</a><span class="muted sub"
+										>best: <a href={systemHref(s, r.system)}>{it.family.best}</a> · {it.family.members} models</span
+									></span
+								></span
+							>
+						{:else}
+							<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a></span>
+						{/if}
 						{#if compact && s}<WeightsBadge weights={s.weights} />{/if}
 						{#if s?.meta?.duration === 'requested'}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
 					</td>
@@ -65,6 +118,53 @@
 </div>
 
 <style>
+	.viewbar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0 0 10px;
+	}
+	.viewbar .note {
+		font-size: 0.82rem;
+	}
+	.viewbar :global(.viewseg) {
+		display: inline-flex;
+		gap: 2px;
+		padding: 2px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--bg);
+	}
+	.viewbar :global(.viewseg [data-part='item']) {
+		font-size: 0.8rem;
+		padding: 3px 11px;
+		border-radius: 999px;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.viewbar :global(.viewseg [data-part='item'][data-hover]:not([data-state='checked'])) {
+		background: var(--surface-2);
+	}
+	.viewbar :global(.viewseg [data-part='item'][data-state='checked']) {
+		background: var(--ink);
+		color: var(--bg);
+		font-weight: 600;
+	}
+	.viewbar :global(.viewseg [data-part='item'][data-focus-visible]) {
+		outline: 2px solid var(--signal);
+		outline-offset: 1px;
+	}
+	.fam {
+		display: inline-flex;
+		flex-direction: column;
+		line-height: 1.25;
+	}
+	.fam .sub {
+		font-size: 0.78rem;
+	}
+	.fam .sub a {
+		color: inherit;
+	}
 	.sys {
 		display: inline-flex;
 		align-items: center;

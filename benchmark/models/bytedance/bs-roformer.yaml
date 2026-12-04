@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: bytedance/bs-roformer
+vendor: bytedance
+name: BS-RoFormer
+status: research
+weights: closed
+capabilities:
+  - F5
+url: https://arxiv.org/abs/2309.02612
+description: ByteDance AI Lab’s Band-Split RoPE Transformer for separating musical sources. It
+  estimates spectrogram masks using attention within and between frequency bands. The linked
+  implementation is maintained by a separate author.
+links:
+  - label: Original paper
+    url: https://arxiv.org/abs/2309.02612
+    type: paper
+  - label: Community implementation
+    url: https://github.com/lucidrains/BS-RoFormer
+    type: community
+features:
+  source-separation:
+    status: yes
+    source: https://arxiv.org/abs/2309.02612
+specs:
+  architecture:
+    value: Frequency-band splitting followed by hierarchical attention with rotary position embeddings.
+    source: https://arxiv.org/abs/2309.02612
+events:
+  - date: 2023-09
+    title: Original preprint
+    url: https://arxiv.org/abs/2309.02612

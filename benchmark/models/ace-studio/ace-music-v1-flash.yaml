@@ -4,13 +4,18 @@ vendor: ace-studio
 name: ACE Music v1 Flash
 series: ACE Music v1
 weights: announced
-capabilities: [F1]          # what it does: benchmark family codes
+capabilities: [ F1 ] # what it does: benchmark family codes
 status: announced
-expected: "2026-Q4"          # acemusic.ai/opensource: open-source release planned for Q4 2026
-url: https://acemusic.ai/opensource/
+expected: "2026-Q4" # acemusic.ai/opensource: open-source release planned for Q4 2026
+url: https://acemusic.ai/acemusic-v1/
 description: >-
-  A fast open-source model from the ACE Music line, announced for release
-  with open weights.
-access: []                   # announced: open weights planned
+  A fast open-source model from the ACE Music line, announced for release with open weights.
+access: [] # announced: open weights planned
 features:
-  local-inference: planned   # announced as open source
+  local-inference:
+    status: planned
+    source: https://acemusic.ai/acemusic-v1/
+links:
+  - label: Open-weights announcement
+    url: https://acemusic.ai/acemusic-v1/
+    type: docs

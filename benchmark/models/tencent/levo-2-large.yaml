@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: tencent/levo-2-large
+vendor: tencent
+name: LeVo 2 Large
+series: LeVo
+weights: open
+capabilities:
+  - F1
+url: https://huggingface.co/lglg666/SongGeneration-v2-large
+description: Tencent AI Lab’s Large checkpoint for SongGeneration 2 (LeVo 2), with structured
+  lyrics, style descriptions and short style reference clips.
+licence: LeVo licence (Tencent)
+access:
+  - weights
+  - source
+links:
+  - label: Inference and input guide
+    url: https://github.com/levo-demo/LeVo
+    type: repo
+  - label: Weights
+    url: https://huggingface.co/lglg666/SongGeneration-v2-large
+    type: weights
+  - label: Licence
+    url: https://github.com/levo-demo/LeVo/blob/main/LICENSE
+    type: terms
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  custom-lyrics:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  full-song:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  structure-control:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  reference-audio:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+  local-inference:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+relations:
+  - type: succeeds
+    model: tencent/songgeneration

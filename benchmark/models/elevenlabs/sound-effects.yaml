@@ -3,12 +3,37 @@ id: elevenlabs/sound-effects
 vendor: elevenlabs
 name: ElevenLabs Sound Effects
 weights: closed
-capabilities: [F4]
+capabilities: [ F4 ]
 kind: model
 url: https://elevenlabs.io/sound-effects
-description: >-
-  Generates sound effects from a text description, in the ElevenLabs app and
-  through its API.
-access: [web, api]
+description: Text-driven effects, ambience and musical samples with an optional target duration and
+  seamless loop mode. Non-looping effects can be downloaded as 48 kHz WAV.
+access: [ web, api ]
 features:
-  text-prompt: yes
+  text-prompt:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+  duration-control:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+  lossless:
+    status: partial
+    note: WAV is available for non-looping effects.
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+links:
+  - label: Sound Effects documentation
+    url: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+    type: docs
+specs:
+  max-duration:
+    value: 30
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+  formats:
+    value:
+      - MP3
+      - WAV
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+  sample-rate:
+    value: 48000
+    source: https://elevenlabs.io/docs/overview/capabilities/sound-effects
+    note: For non-looping WAV downloads.

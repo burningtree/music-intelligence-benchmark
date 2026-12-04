@@ -3,14 +3,44 @@ id: meta/demucs
 vendor: meta
 name: Demucs
 weights: open
-capabilities: [F5]
+capabilities: [ F5 ]
 kind: model
 url: https://github.com/facebookresearch/demucs
 licence: MIT
-description: >-
-  Hybrid Transformer Demucs separates a mix into drums, bass, vocals and other
-  stems; a six-stem version also splits out guitar and piano. Code and weights
-  are open.
-access: [weights, source]
+description: Meta’s music demixing project. Hybrid Transformer Demucs offers four-stem separation,
+  with an experimental six-source checkpoint adding guitar and piano. The original Meta repository
+  is archived.
+access: [ weights, source ]
 features:
-  local-inference: yes
+  local-inference:
+    status: yes
+    source: https://github.com/facebookresearch/demucs
+  source-separation:
+    status: yes
+    source: https://github.com/facebookresearch/demucs
+  stereo:
+    status: yes
+    source: https://github.com/facebookresearch/demucs
+  lossless:
+    status: yes
+    source: https://github.com/facebookresearch/demucs
+links:
+  - label: Archived upstream and checkpoints
+    url: https://github.com/facebookresearch/demucs
+    type: repo
+  - label: Hybrid Transformers paper
+    url: https://arxiv.org/abs/2211.08553
+    type: paper
+specs:
+  sample-rate:
+    value: 44100
+    source: https://github.com/facebookresearch/demucs
+  formats:
+    value:
+      - WAV
+      - MP3
+      - FLAC
+    source: https://github.com/facebookresearch/demucs
+  architecture:
+    value: Hybrid waveform and spectrogram separation with cross-domain Transformer layers.
+    source: https://github.com/facebookresearch/demucs

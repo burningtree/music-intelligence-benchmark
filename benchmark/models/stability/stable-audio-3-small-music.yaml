@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: stability/stable-audio-3-small-music
+vendor: stability
+name: Stable Audio 3 Small Music
+series: Stable Audio
+weights: open
+capabilities:
+  - F1
+  - F6
+released: "2026-05-20" # Stability AI launch and model release
+url: https://huggingface.co/stabilityai/stable-audio-3-small-music
+description: CPU-capable instrumental music checkpoint. It pairs a diffusion transformer with the
+  SAME-Small audio autoencoder.
+licence: Stability AI Community License
+access:
+  - weights
+  - source
+links:
+  - label: Inference and editing
+    url: https://github.com/Stability-AI/stable-audio-3
+    type: repo
+  - label: Technical report
+    url: https://arxiv.org/abs/2605.17991
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  duration-control:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  stereo:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  local-inference:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  lossless:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  instrumental:
+    status: yes
+    source: https://arxiv.org/abs/2605.17991
+  full-song:
+    status: no
+    source: https://arxiv.org/abs/2605.17991
+  inpaint:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+  extend:
+    status: yes
+    source: https://github.com/Stability-AI/stable-audio-3
+specs:
+  max-duration:
+    value: 120
+    source: https://github.com/Stability-AI/stable-audio-3
+  sample-rate:
+    value: 44100
+    source: https://github.com/Stability-AI/stable-audio-3
+  parameters:
+    value: 433M
+    source: https://github.com/Stability-AI/stable-audio-3
+  architecture:
+    value: Diffusion transformer with SAME-Small autoencoder.
+    source: https://github.com/Stability-AI/stable-audio-3
+  hardware:
+    value: CPU supported; CUDA acceleration also available.
+    source: https://github.com/Stability-AI/stable-audio-3
+rights:
+  commercial: yes
+  ownership: User, as between the user and Stability AI
+  note: The Community License covers qualifying users below US$1 million in annual revenue. Enterprise
+    terms apply above that threshold.
+  source: https://stability.ai/license
+  as_of: 2026-12-04
+pricing:
+  free: true
+  summary: Open weights for local use under the Community License for eligible users.
+  source: https://stability.ai/license
+  as_of: 2026-12-04

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: amadeus-authors/amadeus
+vendor: amadeus-authors
+name: Amadeus
+status: research
+weights: closed
+capabilities:
+  - F2
+url: https://aclanthology.org/2026.acl-long.1898/
+description: Symbolic music research from Hongju Su and colleagues. The framework generates a
+  sequence of notes autoregressively and uses bidirectional discrete diffusion for note attributes.
+  The paper describes Amadeus and Amadeus-M.
+links:
+  - label: ACL paper
+    url: https://aclanthology.org/2026.acl-long.1898/
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://aclanthology.org/2026.acl-long.1898/pdf
+  symbolic-midi-output:
+    status: yes
+    source: https://aclanthology.org/2026.acl-long.1898/pdf
+specs:
+  architecture:
+    value: Autoregressive note sequence model with bidirectional discrete diffusion for note attributes.
+    source: https://aclanthology.org/2026.acl-long.1898/
+events:
+  - date: 2026-07
+    title: Published in the ACL proceedings
+    url: https://aclanthology.org/2026.acl-long.1898/

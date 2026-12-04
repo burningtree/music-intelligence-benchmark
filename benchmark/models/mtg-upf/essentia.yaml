@@ -3,12 +3,28 @@ id: mtg-upf/essentia
 vendor: mtg-upf
 name: Essentia
 weights: open
-capabilities: [F8]
+capabilities: [ F8 ]
 kind: library
 url: https://essentia.upf.edu
-licence: AGPL-3.0
+licence: AGPL-3.0 library; individual pretrained models have their own licensing terms
 description: >-
-  An open source C++ library with Python bindings for audio analysis and music
-  information retrieval: tempo, key, loudness and many other descriptors, with
-  pre-trained models for tagging and classification.
-access: [source]
+  An open source C++ library with Python bindings for audio analysis and music information
+  retrieval: tempo, key, loudness and many other descriptors, with pre-trained models for tagging
+  and classification.
+access:
+  - weights
+  - source
+links:
+  - label: Library licensing
+    url: https://essentia.upf.edu/licensing_information.html
+    type: terms
+  - label: Pretrained model catalog
+    url: https://essentia.upf.edu/models.html
+    type: weights
+features:
+  local-inference:
+    status: yes
+    source: https://essentia.upf.edu/models.html
+  music-embeddings:
+    status: yes
+    source: https://essentia.upf.edu/models.html

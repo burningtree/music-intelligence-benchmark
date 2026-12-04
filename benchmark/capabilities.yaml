@@ -50,7 +50,7 @@ features:
     group: inputs
     label: Text description
     definition: Accepts a description in plain words (genre, mood, instruments, story) as the request.
-    families: [F1, F4, F10]
+    families: [F1, F2, F4, F10]
   - id: custom-lyrics
     group: inputs
     label: Your own lyrics
@@ -75,7 +75,7 @@ features:
     group: inputs
     label: MIDI input
     definition: Takes MIDI (notes, chords) as part of the request.
-    families: [F1, F2, F3]
+    families: [F1, F2, F3, F10]
   - id: voice-reference
     group: inputs
     label: Your own voice
@@ -140,6 +140,21 @@ features:
     label: Add or replace parts
     definition: Adds, removes or regenerates single parts (vocals, drums, an instrument) of a song.
     families: [F1, F6]
+  - id: voice-conversion
+    group: editing
+    label: Convert a singing voice
+    definition: Changes the voice in an existing singing performance while following the original performance.
+    families: [F3]
+  - id: source-separation
+    group: editing
+    label: Separate sources
+    definition: Isolates voices, instruments or other sources from a mixed recording.
+    families: [F5]
+  - id: target-extraction
+    group: editing
+    label: Extract a requested sound
+    definition: Isolates a specific sound selected by a description, a visual cue or a time range.
+    families: [F5]
 
   # ── Output ──
   - id: stereo
@@ -162,6 +177,11 @@ features:
     label: MIDI export
     definition: Delivers the notes as MIDI as well as audio.
     families: [F1, F2]
+  - id: symbolic-midi-output
+    group: output
+    label: MIDI output
+    definition: Produces a MIDI file from a composition, arrangement or transcription.
+    families: [F2, F8]
   - id: timed-lyrics
     group: output
     label: Timed lyrics
@@ -179,6 +199,56 @@ features:
     label: Runs on your own computer
     definition: Can run offline on your own hardware, without the maker's servers.
     families: [F1, F2, F3, F4, F5, F7, F8, F10]
+  - id: mix-assistant
+    group: workflow
+    label: Mixing assistant
+    definition: Proposes or applies mix settings across tracks.
+    families: [F7]
+  - id: mastering-assistant
+    group: workflow
+    label: Mastering assistant
+    definition: Analyses a mix and proposes or applies mastering settings.
+    families: [F7]
+  - id: music-qa
+    group: workflow
+    label: Music question answering
+    definition: Answers questions about a supplied recording.
+    families: [F8]
+  - id: music-transcription
+    group: workflow
+    label: Note transcription
+    definition: Estimates musical notes or notation from a recording.
+    families: [F8]
+  - id: lyric-transcription
+    group: workflow
+    label: Lyric transcription
+    definition: Transcribes the sung words in a recording.
+    families: [F8]
+  - id: music-captioning
+    group: workflow
+    label: Music captioning
+    definition: Produces a natural-language description of a recording.
+    families: [F8]
+  - id: music-structure-analysis
+    group: workflow
+    label: Musical structure analysis
+    definition: Identifies sections or their boundaries in a recording.
+    families: [F8]
+  - id: music-embeddings
+    group: workflow
+    label: Music embeddings
+    definition: Produces numerical music representations for downstream analysis or retrieval.
+    families: [F8]
+  - id: editable-project
+    group: workflow
+    label: Editable project
+    definition: Produces or updates a project with tracks, arrangement or settings that a person can continue editing.
+    families: [F9]
+  - id: agent-tool-use
+    group: workflow
+    label: Agent tool use
+    definition: Executes music creation or production operations through tools in response to a request.
+    families: [F9]
 
 specs:
   - id: max-duration
@@ -215,18 +285,18 @@ specs:
   - id: parameters
     group: workflow
     label: Size
-    definition: The number of parameters, for open-weight models.
+    definition: The number of parameters, as disclosed by the maker.
     type: text
-    families: [F1, F2, F3, F4, F5, F10]
+    families: [F1, F2, F3, F4, F5, F8, F10]
   - id: architecture
     group: workflow
     label: Architecture
     definition: How the model works, in a sentence.
     type: text
-    families: [F1, F2, F3, F4, F5, F10]
+    families: [F1, F2, F3, F4, F5, F8, F10]
   - id: hardware
     group: workflow
     label: Hardware to run it
     definition: What it needs to run locally, as its maker states it.
     type: text
-    families: [F1, F2, F3, F4, F5, F10]
+    families: [F1, F2, F3, F4, F5, F8, F10]

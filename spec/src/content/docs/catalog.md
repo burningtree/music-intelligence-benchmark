@@ -77,6 +77,18 @@ A registered judge can mark an entry as *I use it*, *I've tried it* or *I want t
 
 Comments, written reviews and following an entry are **deferred**. They need moderation, notifications and protection against brigading before they can be trusted, and a review that names a system must never feed back into blind voting.
 
+## Model families
+
+Catalog entries that share a `series` in their declarations form a **model family**, such as Suno v6 or Stable Audio. Each family has its own page with:
+
+- its models side by side;
+- each model's rating and 95% interval;
+- battles within the family, and the family's combined record against other families;
+- the capability and spec matrix;
+- a combined history.
+
+A family has **no rating of its own**. Leaderboards can be switched to a *Families* view. That view shows one row per family, using its best model's rating, interval and battle count. Ratings are never pooled across models, because each model is rated on its own battles.
+
 ## Compare
 
 Any two to four entries can be compared side by side. The comparison shows:

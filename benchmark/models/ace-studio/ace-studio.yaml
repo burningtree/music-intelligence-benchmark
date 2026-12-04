@@ -3,14 +3,34 @@ id: ace-studio/ace-studio
 vendor: ace-studio
 name: ACE Studio
 weights: closed
-capabilities: [F3]
+capabilities: [ F3 ]
 kind: app
-url: https://acestudio.ai
-description: >-
-  A desktop app for AI singing voice synthesis: write a melody and lyrics,
-  choose an AI singer and shape the performance.
-access: [desktop]
+url: https://acestudio.ai/
+description: A desktop production app for singing voices, virtual instruments and editable
+  arrangements. It turns notes and lyrics into vocal performances and offers an official external
+  agent interface.
+access:
+  - desktop
 features:
-  custom-lyrics: yes
-  melody-input: yes
-  vocal-control: yes         # choose an AI singer
+  custom-lyrics:
+    status: yes
+    source: https://acestudio.ai/
+  midi-input:
+    status: yes
+    source: https://acestudio.ai/
+  melody-input:
+    status: yes
+    source: https://acestudio.ai/
+  vocal-control:
+    status: yes
+    source: https://acestudio.ai/
+links:
+  - label: Product features
+    url: https://acestudio.ai/
+    type: docs
+  - label: Plans
+    url: https://acestudio.ai/pricing/
+    type: pricing
+  - label: External agent skills
+    url: https://github.com/BeatMagic/acestudio_agent_plugin
+    type: repo

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: elevenlabs/eleven-music-v2
+vendor: elevenlabs
+name: Eleven Music v2
+series: Eleven Music
+weights: closed
+capabilities:
+  - F1
+  - F6
+released: "2026-06-15" # ElevenLabs API changelog confirms availability
+url: https://elevenlabs.io/music
+description: ElevenLabs’ second-generation music model, with section-by-section composition plans,
+  genre changes, uploaded audio references and inpainting.
+access:
+  - web
+  - api
+links:
+  - label: API release
+    url: https://elevenlabs.io/docs/changelog/2026/6/15
+    type: docs
+  - label: Music model documentation
+    url: https://elevenlabs.io/docs/overview/capabilities/music
+    type: docs
+  - label: Composition plans
+    url: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/music
+  full-song:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/music
+  instrumental:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/music
+  reference-audio:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/music
+  inpaint:
+    status: yes
+    source: https://elevenlabs.io/docs/overview/capabilities/music
+  custom-lyrics:
+    status: yes
+    source: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+  structure-control:
+    status: yes
+    source: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+  negative-prompt:
+    status: yes
+    source: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+  duration-control:
+    status: yes
+    source: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+  timed-lyrics:
+    status: yes
+    source: https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans
+specs:
+  max-duration:
+    value: 300
+    source: https://elevenlabs.io/docs/overview/capabilities/music

@@ -4,18 +4,61 @@ vendor: ace-studio
 name: ACE Music v1
 series: ACE Music v1
 weights: closed
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-11-11"          # launched on acemusic.ai; debuted on Artificial Analysis AA-Music-Vocal
-url: https://acemusic.ai
-description: >-
-  The model behind ACE Music, the ACE-Step team's hosted song service. It
-  sings supplied lyrics in a described style, two songs per generation.
-  Unlike ACE-Step, it is closed: available only through the service.
-access: [web, mcp]           # acemusic.ai and its MCP server
+capabilities:
+  - F1
+released: "2026-11-11" # launched on acemusic.ai; debuted on Artificial Analysis AA-Music-Vocal
+url: https://acemusic.ai/acemusic-v1/
+description: ACE Music’s hosted song model for descriptions and supplied lyrics. The website and MCP
+  normally return two song versions per request.
+access:
+  - web
+  - api
+  - mcp
 features:
-  text-prompt: yes
-  custom-lyrics: yes
-  full-song: yes
-  multiple-takes: yes
+  text-prompt:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  custom-lyrics:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  full-song:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  multiple-takes:
+    status: yes
+    source: https://acemusic.ai/help/articles/credits-usage/
+    via:
+      - web
+      - mcp
 specs:
-  takes-per-request: 2
+  takes-per-request:
+    value: 2
+    source: https://acemusic.ai/help/articles/credits-usage/
+    note: Normally two versions on the website and MCP.
+links:
+  - label: Model picker and inputs
+    url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+    type: docs
+  - label: Official API
+    url: https://acemusic.ai/api-docs/
+    type: docs
+  - label: Web and MCP credits
+    url: https://acemusic.ai/help/articles/credits-usage/
+    type: pricing
+  - label: API pricing
+    url: https://acemusic.ai/api-docs/pricing/
+    type: pricing
+  - label: Web service terms
+    url: https://acemusic.ai/terms/
+    type: terms
+rights:
+  commercial: paid-plans
+  note: For the web service under its terms, paid-at-generation outputs may be used commercially,
+    subject to third-party rights. Free-plan outputs are for personal use.
+  source: https://acemusic.ai/terms/
+  as_of: 2026-12-04
+pricing:
+  free: false
+  summary: Official API US$0.12 per song. Web and MCP use a separate credit balance.
+  source: https://acemusic.ai/api-docs/pricing/
+  as_of: 2026-12-04

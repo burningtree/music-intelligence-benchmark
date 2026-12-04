@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: aslp-lab/diffrhythm-2
+vendor: aslp-lab
+name: DiffRhythm 2
+series: DiffRhythm
+weights: open
+capabilities:
+  - F1
+url: https://aslp-lab.github.io/DiffRhythm2.github.io/
+description: A song generator developed by ASLP Lab and Xiaomi’s MiLM Plus team. Block flow matching
+  pairs autoregressive block generation with parallel processing inside each block. It accepts style
+  and structured lyrics.
+access:
+  - weights
+  - source
+links:
+  - label: Project and model downloads
+    url: https://aslp-lab.github.io/DiffRhythm2.github.io/
+    type: demo
+features:
+  text-prompt:
+    status: yes
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+  custom-lyrics:
+    status: yes
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+  full-song:
+    status: yes
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+  structure-control:
+    status: yes
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+  local-inference:
+    status: yes
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+specs:
+  max-duration:
+    value: 210
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/
+  architecture:
+    value: Block flow matching for song generation.
+    source: https://aslp-lab.github.io/DiffRhythm2.github.io/

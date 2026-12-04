@@ -4,28 +4,49 @@ vendor: minimax
 name: MiniMax Music 3
 series: MiniMax Music 3
 weights: open
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-08-13"          # open weights on Hugging Face (MiniMaxAI/MiniMax-Music3)
+capabilities: [ F1 ] # what it does: benchmark family codes
+released: "2026-08-13" # open weights on Hugging Face (MiniMaxAI/MiniMax-Music3)
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 licence: MiniMax-Music3 Community License
-description: >-
-  MiniMax's open-weight song model. An autoregressive model plans the song
-  from a style caption and lyrics, and a flow decoder renders 44.1 kHz
-  stereo. It always needs lyrics and does not write them; [instrumental] as
-  the lyrics makes an instrumental. It decides the length and ending itself,
-  within a cap.
+description: MiniMax’s downloadable Music 3 checkpoint. The documented local workflow takes lyrics
+  and a style caption, supports instrumental input and generates 44.1 kHz stereo. The hosted API
+  offers a separate lyrics optimizer.
 links:
-  - { label: Model on Hugging Face, url: https://huggingface.co/MiniMaxAI/MiniMax-Music3 }
-access: [weights]
-features:                    # from the MiniMax-Music3 model card
-  text-prompt: yes           # a style caption
-  custom-lyrics: yes
-  lyrics-writing: no         # always needs lyrics
-  instrumental: yes          # "[instrumental]" as the lyrics
-  full-song: yes
-  own-length: yes            # within a cap
-  stereo: yes
-  local-inference: yes
+  - label: Open weights and inference
+    url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+    type: model-card
+  - label: Music 3.0 technical overview
+    url: https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model
+    type: docs
+access:
+  - weights
+  - source
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  custom-lyrics:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  instrumental:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  full-song:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  stereo:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  local-inference:
+    status: yes
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  lyrics-writing:
+    status: no
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 specs:
-  sample-rate: 44100
-  architecture: An autoregressive model plans the song; a flow decoder renders the audio.
+  sample-rate:
+    value: 44100
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+  architecture:
+    value: Autoregressive music language model with a flow decoder.
+    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3

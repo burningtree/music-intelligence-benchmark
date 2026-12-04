@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: openmoss/moss-soundeffect
+vendor: openmoss
+name: MOSS-SoundEffect
+series: MOSS-SoundEffect
+weights: open
+capabilities:
+  - F4
+url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect
+description: An autoregressive sound-effect generator in the MOSS-TTS family, designed for
+  environmental sounds and ambience from text.
+licence: Apache-2.0
+access:
+  - weights
+  - source
+links:
+  - label: Inference repository
+    url: https://github.com/OpenMOSS/MOSS-TTS
+    type: repo
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect
+  local-inference:
+    status: yes
+    source: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect
+specs:
+  architecture:
+    value: Autoregressive discrete audio tokens decoded by an audio tokenizer and vocoder.
+    source: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect

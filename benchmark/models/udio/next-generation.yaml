@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: udio/next-generation
+vendor: udio
+name: Udio next-generation platform
+kind: app
+status: announced
+weights: announced
+capabilities:
+  - F1
+  - F6
+url: https://www.udio.com/blog/udio-warner
+description: Udio’s planned licensed service with Warner and Universal. Udio plans to offer new
+  songs, remixes and covers using the styles and voices of participating artists.
+features:
+  full-song:
+    status: planned
+    source: https://www.udio.com/blog/udio-warner
+  cover:
+    status: planned
+    source: https://www.udio.com/blog/udio-warner
+events:
+  - date: 2025-11-19
+    title: Warner Music Group collaboration announced
+    url: https://www.udio.com/blog/udio-warner
+relations:
+  - type: succeeds
+    model: udio/v1.5

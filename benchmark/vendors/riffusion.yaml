@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: riffusion
+name: Riffusion
+url: https://github.com/riffusion
+description: The team behind the original spectrogram-based Riffusion model and the product later
+  called ProducerAI.

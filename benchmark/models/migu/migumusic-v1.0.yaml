@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: migu/migumusic-v1.0
+vendor: migu
+name: MiguMusic V1.0
+status: research
+weights: closed
+capabilities:
+  - F1
+  - F6
+url: https://arxiv.org/abs/2612.01638
+description: Research on generating stereo songs from lyrics and style descriptions. A shared
+  language model predicts semantic and acoustic codes, then two diffusion transformers render and
+  refine the audio. The rearrangement workflow uses feedback and an ABC score to revise passages.
+links:
+  - label: Technical report
+    url: https://arxiv.org/abs/2612.01638
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2612.01638
+  custom-lyrics:
+    status: yes
+    source: https://arxiv.org/abs/2612.01638
+  full-song:
+    status: yes
+    source: https://arxiv.org/abs/2612.01638
+  stereo:
+    status: yes
+    source: https://arxiv.org/abs/2612.01638
+specs:
+  architecture:
+    value: Dual-codebook tokenizer, causal language model and two cascaded diffusion transformers.
+    source: https://arxiv.org/abs/2612.01638
+events:
+  - date: 2026-12-01
+    title: Technical report posted
+    url: https://arxiv.org/abs/2612.01638

@@ -2,7 +2,7 @@
 	// The leading model families in one benchmark: each family (Suno v6, YuE2…,
 	// or a model on its own) by its best-rated model on that benchmark's
 	// latest leaderboard. For the homepage hero.
-	import type { CatalogEntry } from '#lib/api.ts';
+	import { seriesHref, type CatalogEntry } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 
 	let { entries, code, slug, title, votes = 0, limit = 3 }: { entries: CatalogEntry[]; code: string; slug: string; title: string; votes?: number; limit?: number } = $props();
@@ -43,7 +43,7 @@
 					<span class="place" aria-label="Place {i + 1}">{i + 1}</span>
 					<MakerLogo logo={f.best.logo} name={f.best.vendorName} size={38} />
 					<span class="who">
-						<a class="name" href={f.members > 1 ? `/catalog?series=${encodeURIComponent(f.name)}` : `/models/${f.best.id}`}>{f.name}</a>
+						<a class="name" href={f.best.meta.series ? seriesHref(f.best.meta.series) : `/models/${f.best.id}`}>{f.name}</a>
 						<span class="sub">
 							{#if f.members > 1}best: <a href="/models/{f.best.id}">{f.best.name}</a> · {f.members} models{:else if f.best.name !== f.name}<a
 									href="/models/{f.best.id}">{f.best.name}</a> · {f.best.vendorName}{:else}by {f.best.vendorName}{/if}

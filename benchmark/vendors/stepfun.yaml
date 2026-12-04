@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: stepfun
+name: StepFun
+url: https://www.stepfun.com/

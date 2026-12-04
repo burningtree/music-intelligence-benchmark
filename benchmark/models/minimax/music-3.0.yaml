@@ -4,9 +4,45 @@ vendor: minimax
 name: MiniMax Music 3.0 (API)
 series: MiniMax Music 3
 weights: closed
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-07-16"          # MiniMax API release log: music-3.0
-url: https://www.minimax.io
-description: >-
-  MiniMax's Music 3.0 as offered through the MiniMax API.
-access: [api]
+capabilities: [ F1 ] # what it does: benchmark family codes
+released: "2026-07-16" # MiniMax API release log: music-3.0
+url: https://platform.minimax.io/docs/api-reference/music-generation
+description: Hosted MiniMax Music 3.0. The API can write lyrics from a prompt with lyrics_optimizer
+  enabled. It also accepts supplied lyrics and supports streaming and instrumental generation.
+access: [ api ]
+links:
+  - label: Music generation endpoint
+    url: https://platform.minimax.io/docs/api-reference/music-generation
+    type: docs
+  - label: API release log
+    url: https://platform.minimax.io/docs/release-notes/models
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+  custom-lyrics:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+  lyrics-writing:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+  full-song:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+  instrumental:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+  structure-control:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+specs:
+  max-duration:
+    value: 300
+    source: https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model
+    note: Music 3.0 family limit reported by MiniMax.
+relations:
+  - type: alternative-to
+    model: minimax/music3
+    note: MiniMax offers both deployed API access and a downloadable checkpoint. The API includes its
+      own lyrics optimizer.

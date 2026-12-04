@@ -3,9 +3,22 @@ id: moises/moises
 vendor: moises
 name: Moises
 weights: closed
-capabilities: [F5]
+capabilities:
+  - F5
+  - F8
 kind: app
 url: https://moises.ai
-description: >-
-  An app for musicians that separates songs into stems, with practice tools
-  such as chord detection and tempo and pitch changes.
+description: A practice and production app with stem separation, chord and key detection, and tempo
+  or pitch changes for playback.
+access:
+  - web
+  - desktop
+  - mobile
+links:
+  - label: Feature guide
+    url: https://moises.ai/features/
+    type: docs
+features:
+  source-separation:
+    status: yes
+    source: https://moises.ai/features/

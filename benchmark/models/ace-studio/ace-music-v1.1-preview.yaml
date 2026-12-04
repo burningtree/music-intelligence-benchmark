@@ -5,12 +5,71 @@ name: ACE Music v1.1 preview
 series: ACE Music v1
 weights: closed
 status: preview
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-11-11"          # earliest verified availability: launched alongside ACE Music v1 (launch-day reviews); no separate announcement
-url: https://acemusic.ai
-description: >-
-  A preview of the next ACE Music model on the hosted service. Preview builds
-  can change, so each take records the exact build.
-access: [web, mcp]
+capabilities:
+  - F1
+  - F6
+url: https://acemusic.ai/
+description: An ACE Music preview supporting text and lyrics, melody or score references, covers and mashups.
+access:
+  - web
+  - api
+  - mcp
 relations:
   - { type: succeeds, model: ace-studio/ace-music-v1, note: a preview of the next ACE Music model }
+links:
+  - label: Model picker and inputs
+    url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+    type: docs
+  - label: Official API
+    url: https://acemusic.ai/api-docs/
+    type: docs
+  - label: Web and MCP credits
+    url: https://acemusic.ai/help/articles/credits-usage/
+    type: pricing
+  - label: API pricing
+    url: https://acemusic.ai/api-docs/pricing/
+    type: pricing
+  - label: Web service terms
+    url: https://acemusic.ai/terms/
+    type: terms
+features:
+  text-prompt:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  custom-lyrics:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  full-song:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  multiple-takes:
+    status: yes
+    source: https://acemusic.ai/help/articles/credits-usage/
+    via:
+      - web
+      - mcp
+  cover:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  midi-input:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  melody-input:
+    status: yes
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+specs:
+  takes-per-request:
+    value: 2
+    source: https://acemusic.ai/help/articles/credits-usage/
+    note: Normally two versions on the website and MCP.
+rights:
+  commercial: paid-plans
+  note: For the web service under its terms, paid-at-generation outputs may be used commercially,
+    subject to third-party rights. Free-plan outputs are for personal use.
+  source: https://acemusic.ai/terms/
+  as_of: 2026-12-04
+pricing:
+  free: false
+  summary: Official API US$0.15 per song. Web and MCP use a separate credit balance.
+  source: https://acemusic.ai/api-docs/pricing/
+  as_of: 2026-12-04

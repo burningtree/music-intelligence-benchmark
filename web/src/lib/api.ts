@@ -42,6 +42,8 @@ export interface System {
 	released?: string | null;
 	/** Its logo file in /logos: its own, else its model's, else its vendor's. */
 	logo?: string | null;
+	/** Its model's family ("Suno v6"), when it has one. */
+	series?: string | null;
 }
 
 export interface Vendor {
@@ -838,3 +840,12 @@ export function featureState(
 	const status = claim?.status ?? 'yes';
 	return { status, evidence: ver && status !== 'no' ? 'mib' : (claim?.evidence ?? 'maker'), note: claim?.note, source: claim?.source, mib: ver };
 }
+
+/** A model family's address part: "Suno v6" → "suno-v6". */
+export const seriesSlug = (name: string) =>
+	name
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+/** A model family's page. */
+export const seriesHref = (name: string) => `/model-families/${seriesSlug(name)}`;

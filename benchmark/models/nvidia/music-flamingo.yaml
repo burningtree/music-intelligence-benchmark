@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: nvidia/music-flamingo
+vendor: nvidia
+name: Music Flamingo
+weights: open
+capabilities:
+  - F8
+url: https://research.nvidia.com/labs/adlr/MF/
+description: A music audio-language model from NVIDIA and the University of Maryland. It answers
+  questions about instrumentation, harmony, rhythm, production and lyrics from recorded music.
+access:
+  - web
+  - weights
+  - source
+links:
+  - label: Research paper
+    url: https://arxiv.org/abs/2511.10289
+    type: paper
+  - label: Project and checkpoint links
+    url: https://research.nvidia.com/labs/adlr/MF/
+    type: model-card
+features:
+  local-inference:
+    status: yes
+    source: https://research.nvidia.com/labs/adlr/MF/
+  music-qa:
+    status: yes
+    source: https://research.nvidia.com/labs/adlr/MF/
+  lyric-transcription:
+    status: yes
+    source: https://research.nvidia.com/labs/adlr/MF/
+  music-captioning:
+    status: yes
+    source: https://research.nvidia.com/labs/adlr/MF/
+specs:
+  parameters:
+    value: 7B
+    source: https://research.nvidia.com/labs/adlr/MF/

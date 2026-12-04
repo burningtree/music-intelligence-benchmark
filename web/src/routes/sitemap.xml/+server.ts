@@ -1,6 +1,7 @@
 // Every public page, for search engines. Built from the API on each request
 // (cached for an hour), so new models and benchmarks appear without a deploy.
 import { siteData } from '#lib/server/site.ts';
+import { seriesHref } from '#lib/api.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -24,6 +25,7 @@ export async function GET({ fetch, url }) {
 			changefreq: f.status === 'active' ? 'daily' : 'monthly',
 			lastmod: updated.get(f.slug)
 		})),
+		...[...new Set(d.catalog.map((e) => e.meta.series).filter((x): x is string => !!x))].map((s) => ({ path: seriesHref(s), priority: 0.6, changefreq: 'weekly' })),
 		...d.catalog.map((e) => ({ path: `/models/${e.id}`, priority: e.benchmarked.length ? 0.7 : 0.5, changefreq: 'weekly' })),
 		...d.vendors.map((v) => ({ path: `/vendors/${v.id}`, priority: 0.5, changefreq: 'weekly' })),
 		...d.judges.filter((j) => j.battles > 0).map((j) => ({ path: `/u/${j.username}`, priority: 0.3, changefreq: 'weekly' }))

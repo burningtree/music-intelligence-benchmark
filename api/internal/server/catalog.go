@@ -156,16 +156,18 @@ type system struct {
 	Released *string `json:"released"`
 	// Its logo file in /logos: its own, else its model's, else its vendor's.
 	Logo *string `json:"logo"`
+	// Its model's family (series), e.g. "Suno v6", when it has one.
+	Series *string `json:"series"`
 }
 
 // systemSelect is followed by a WHERE on s.* (or nothing).
 const systemSelect = `SELECT s.id, s.name, s.provider, s.weights, s.meta, s.model_id, m.name, s.variant,
-	m.meta->>'released', coalesce(s.meta->>'logo', m.meta->>'logo', v.meta->>'logo')
+	m.meta->>'released', coalesce(s.meta->>'logo', m.meta->>'logo', v.meta->>'logo'), m.meta->>'series'
 	FROM systems s LEFT JOIN models m ON m.id = s.model_id LEFT JOIN vendors v ON v.id = m.vendor_id`
 
 func scanSystem(row interface{ Scan(...any) error }) (system, error) {
 	var x system
-	err := row.Scan(&x.ID, &x.Name, &x.Provider, &x.Weights, &x.Meta, &x.Model, &x.ModelName, &x.Variant, &x.Released, &x.Logo)
+	err := row.Scan(&x.ID, &x.Name, &x.Provider, &x.Weights, &x.Meta, &x.Model, &x.ModelName, &x.Variant, &x.Released, &x.Logo, &x.Series)
 	return x, err
 }
 

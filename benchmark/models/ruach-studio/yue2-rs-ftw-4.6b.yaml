@@ -5,29 +5,43 @@ name: YuE2-RS-FTW-4.6B
 series: YuE2
 weights: open
 status: preview
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-12-02"          # ftw.ruachstudio.art: "open weights · 2 December 2026"; weights on Hugging Face
-url: https://ftw.ruachstudio.art/
+capabilities: [ F1 ] # what it does: benchmark family codes
+released: "2026-12-02" # ftw.ruachstudio.art: "open weights · 2 December 2026"; weights on Hugging Face
+url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
 licence: CC BY-NC-SA 4.0
-description: >-
-  An open-weight lyrics-to-song model grown from YuE2-3B: ten new layers in
-  each of its two towers (the one that writes the score and the one that
-  renders the sound) take it from 3.6 to 4.6 billion parameters, trained
-  further on about 7,200 hours of music. Like YuE2 it writes the score, sings
-  it and plays it, for songs up to eight minutes. Released as an early preview
-  (v1); the maker plans updated weights in v2.
+description: A local YuE2 derivative from Ruach Studio. Block expansion adds ten layers in each
+  tower, growing the model from about 3.6B to 4.6B parameters. The maker distributes an
+  early-preview checkpoint in safetensors and multiple GGUF formats.
 links:
   - { label: Model on Hugging Face, url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B }
   - { label: Paper, url: https://ruachstudio.art/paper/FTW-4.6B-PAPER.html }
   - { label: Source on GitHub, url: https://github.com/igrbible/Ruach_Studio }
-access: [weights, source]
+access: [ weights, source ]
 features:
-  custom-lyrics: yes
-  full-song: yes
-  local-inference: yes
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  custom-lyrics:
+    status: yes
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  full-song:
+    status: yes
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  local-inference:
+    status: yes
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
 specs:
-  max-duration: 480
-  parameters: 4.6B
-  architecture: YuE2-3B with ten new layers in each of its two towers, trained further on about 7,200 hours of music.
+  max-duration:
+    value: 480
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  parameters:
+    value: 4.64B
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  architecture:
+    value: Block-expanded YuE2-3B with 38 layers per tower.
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
+  hardware:
+    value: Maker lists 16 GB VRAM or more for reference BF16, and 8–12 GB for Q6_K.
+    source: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
 relations:
   - { type: based-on, model: m-a-p/yue2, note: grown from YuE2-3B }

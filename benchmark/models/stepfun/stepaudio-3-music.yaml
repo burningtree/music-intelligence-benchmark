@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: stepfun/stepaudio-3-music
+vendor: stepfun
+name: StepAudio 3 Music
+status: research
+weights: closed
+capabilities:
+  - F1
+  - F6
+url: https://arxiv.org/abs/2609.16034
+description: Long-form StepFun research with collaborators including ACE. An autoregressive
+  mixture-of-experts planner writes an arrangement in ABC notation before a flow-matching decoder
+  renders audio. The report demonstrates songs, instrumentals, vocal accompaniment and covers.
+links:
+  - label: Technical report
+    url: https://arxiv.org/html/2609.16034v1
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2609.16034
+  full-song:
+    status: yes
+    source: https://arxiv.org/abs/2609.16034
+  instrumental:
+    status: yes
+    source: https://arxiv.org/abs/2609.16034
+  cover:
+    status: yes
+    source: https://arxiv.org/abs/2609.16034
+specs:
+  max-duration:
+    value: 330
+    source: https://arxiv.org/abs/2609.16034
+  sample-rate:
+    value: 48000
+    source: https://arxiv.org/abs/2609.16034
+  architecture:
+    value: ABC arrangement planning, discrete music tokens and a flow-matching diffusion transformer
+      with a VAE decoder.
+    source: https://arxiv.org/abs/2609.16034
+events:
+  - date: 2026-09-11
+    title: Technical report posted
+    url: https://arxiv.org/abs/2609.16034

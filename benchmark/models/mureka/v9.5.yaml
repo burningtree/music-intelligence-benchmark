@@ -3,9 +3,70 @@ id: mureka/v9.5
 vendor: mureka
 name: Mureka V9.5
 weights: closed
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-08-18"          # Kunlun Tech / Mureka launch, all platforms
+capabilities:
+  - F1
+  - F6
+released: "2026-08-18" # Kunlun Tech / Mureka launch, all platforms
 url: https://www.mureka.ai
-description: >-
-  Mureka's V9.5 song model, available in the Mureka web app and API.
-access: [web, api]
+description: Mureka’s 9.5 song model for description-to-song, supplied lyrics, instrumentals and
+  remixing. The API offers automatic duration and a two-to-five-minute target for prompt-to-song or
+  instrumental generation without references.
+access: [ web, api ]
+series: Mureka
+links:
+  - label: Model changes
+    url: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html
+    type: docs
+  - label: API changelog
+    url: https://platform.mureka.ai/docs/en/changelog.html
+    type: docs
+  - label: Remix API and demo
+    url: https://www.mureka.ai/blog_en/mureka-remix-v9-5-is-here.html
+    type: docs
+  - label: Web plans
+    url: https://www.mureka.ai/subscribe
+    type: pricing
+features:
+  text-prompt:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html
+  custom-lyrics:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html
+  full-song:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html
+  instrumental:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html
+  cover:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-remix-v9-5-is-here.html
+  vocal-control:
+    status: yes
+    source: https://www.mureka.ai/blog_en/mureka-remix-v9-5-is-here.html
+  own-length:
+    status: yes
+    source: https://platform.mureka.ai/docs/en/changelog.html
+  duration-control:
+    status: yes
+    source: https://platform.mureka.ai/docs/en/changelog.html
+specs:
+  max-duration:
+    value: 300
+    source: https://platform.mureka.ai/docs/en/changelog.html
+    note: Upper bound of the API target setting for prompt-to-song and instrumental generation. The
+      Remix API separately accepts up to 480 seconds of input.
+relations:
+  - type: succeeds
+    model: mureka/v9
+events:
+  - date: 2026-08-28
+    title: Enhanced API model released
+    url: https://platform.mureka.ai/docs/en/changelog.html
+  - date: 2026-11-12
+    title: Remix API available to all users
+    url: https://www.mureka.ai/blog_en/mureka-remix-v9-5-is-here.html
+  - date: 2026-11-17
+    title: API duration control added for text and instrumental generation
+    url: https://platform.mureka.ai/docs/en/changelog.html

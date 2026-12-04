@@ -3,33 +3,82 @@ id: ace-studio/ace-step-1.5-turbo
 vendor: ace-studio
 name: ACE-Step 1.5 Turbo
 weights: open
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-02-03"          # open weights and code (ACE-Step 1.5); paper arXiv 2602.00744 on 2026-01-31
+capabilities:
+  - F1
+  - F6
+released: "2026-02-03" # open weights and code (ACE-Step 1.5); paper arXiv 2602.00744 on 2026-01-31
 url: https://github.com/ACE-Music/ACE-Step-1.5
 licence: Apache-2.0
-description: >-
-  An open-weight music foundation model built from two parts: a language model
-  that plans the song (it can write the caption and lyrics from a short
-  description and lays out the structure) and a diffusion transformer that
-  renders the audio. Turbo is the distilled diffusion transformer that needs
-  only 8 steps. It sings in 50+ languages, makes songs from 10 seconds to 10
-  minutes and chooses their length itself. Its variants pair the turbo
-  renderer with planners of different sizes (0.6B, 1.7B, 4B).
+description: The distilled 2B diffusion transformer checkpoint in the original ACE-Step 1.5 release.
+  It renders in eight steps and can use a separate 0.6B, 1.7B or 4B planner to draft lyrics, tags
+  and song metadata.
 links:
-  - { label: Model on Hugging Face, url: https://huggingface.co/ACE-Step }
-access: [weights, source]
-features:                    # from the ACE-Step 1.5 README and paper
-  text-prompt: yes
-  lyrics-writing: yes        # its language model writes the caption and lyrics from a short description
-  custom-lyrics: yes
-  instrumental: yes          # lyrics "[Instrumental]"
-  full-song: yes
-  own-length: yes
-  local-inference: yes
+  - label: Inference repository
+    url: https://github.com/ACE-Music/ACE-Step-1.5
+    type: repo
+  - label: Technical report
+    url: https://arxiv.org/abs/2602.00744
+    type: paper
+access: [ weights, source ]
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  custom-lyrics:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  lyrics-writing:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  full-song:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  instrumental:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  structure-control:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  tempo-control:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  key-control:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  duration-control:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  seed-control:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  local-inference:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  reference-audio:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  own-length:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  cover:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  inpaint:
+    status: yes
+    source: https://github.com/ACE-Music/ACE-Step-1.5
 specs:
-  max-duration: 600
-  languages: 50+ languages
-  parameters: 0.6B, 1.7B or 4B planner with the turbo diffusion transformer
-  architecture: A language model plans the song; a distilled diffusion transformer renders it in 8 steps.
+  max-duration:
+    value: 600
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  languages:
+    value: 50+ languages
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  parameters:
+    value: 2B diffusion transformer; optional 0.6B, 1.7B or 4B language-model planner
+    source: https://github.com/ACE-Music/ACE-Step-1.5
+  architecture:
+    value: Language-model planning with an eight-step distilled diffusion transformer decoder.
+    source: https://github.com/ACE-Music/ACE-Step-1.5
 events:
   - { date: "2026-01-31", title: ACE-Step 1.5 paper, url: https://arxiv.org/abs/2602.00744 }
+series: ACE-Step 1.5

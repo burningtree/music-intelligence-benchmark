@@ -4,21 +4,80 @@ vendor: suno
 name: Suno v6
 series: Suno v6
 weights: closed
-capabilities: [F1]          # what it does: benchmark family codes
-released: "2026-09-09"          # Suno blog: Introducing v6
+capabilities:
+  - F1
+  - F6
+released: "2026-09-09" # Suno blog: Introducing v6
 url: https://suno.com
 description: >-
-  Suno's v6 song model. From a short description it writes the lyrics,
-  chooses the style and sings the whole song (simple mode); with lyrics and a
-  style it performs those words (custom mode). Each generation returns two
-  songs, and the model decides their length and ending.
-access: [web, mcp]           # suno.com and Suno's official MCP server (beta)
-features:                    # from Suno's v6 announcement and app; MIB verifies what its experiments use
-  text-prompt: yes
-  lyrics-writing: yes        # simple mode: writes the lyrics from a description
-  custom-lyrics: yes         # custom mode: sings your lyrics in your style
-  full-song: yes
-  own-length: yes            # decides the length and ending itself
-  multiple-takes: yes
+  Suno's v6 song model. From a short description it writes the lyrics, chooses the style and sings
+  the whole song (simple mode); with lyrics and a style it performs those words (custom mode). Each
+  generation returns two songs, and the model decides their length and ending.
+access:
+  - web
+  - mobile
+  - mcp
+features:
+  text-prompt:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  full-song:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  lyrics-writing:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  custom-lyrics:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  own-length:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  structure-control:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  multiple-takes:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  extend:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  inpaint:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  cover:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
 specs:
-  takes-per-request: 2
+  max-duration:
+    value: 480
+    source: https://help.suno.com/en/articles/13924801
+  takes-per-request:
+    value: 2
+    source: https://help.suno.com/en/articles/13924481
+links:
+  - label: Model comparison
+    url: https://help.suno.com/en/articles/13924737
+    type: docs
+  - label: Features and length
+    url: https://help.suno.com/en/articles/13924801
+    type: docs
+  - label: Current pricing
+    url: https://suno.com/pricing
+    type: pricing
+  - label: Output rights
+    url: https://help.suno.com/en/articles/9601665
+    type: terms
+pricing:
+  free: false
+  summary: Available on paid plans.
+  source: https://help.suno.com/en/articles/13924737
+  as_of: 2026-12-04
+rights:
+  commercial: paid-plans
+  note: Suno documents commercial use rights for songs downloaded while subscribed.
+  source: https://help.suno.com/en/articles/9601665
+  as_of: 2026-12-04
+relations:
+  - type: succeeds
+    model: suno/v5.5

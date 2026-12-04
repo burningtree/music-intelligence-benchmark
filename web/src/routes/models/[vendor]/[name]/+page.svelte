@@ -21,6 +21,7 @@
 		api,
 		durationText,
 		featureState,
+		seriesHref,
 		mibEvidence,
 		specClaim,
 		specText,
@@ -278,7 +279,7 @@
 		{#if meta.series}
 			<dt>Model family</dt>
 			<dd>
-				<a href="/catalog?series={encodeURIComponent(meta.series)}">{meta.series}</a>{#if data.siblings.length}<span class="muted"
+				<a href={seriesHref(meta.series)}>{meta.series}</a>{#if data.siblings.length}<span class="muted"
 						>{' · also '}{#each data.siblings as e, i (e.id)}{i ? ', ' : ''}<a href="/models/{e.id}">{e.name}</a>{/each}</span
 					>{/if}
 			</dd>
@@ -588,7 +589,7 @@
 				{/each}
 				{#each data.siblings as e (e.id)}
 					<a class="rel card" href="/models/{e.id}">
-						<span class="rk">Same family</span>
+						<span class="rk">Same family · {meta.series}</span>
 						<span class="rn"><MakerLogo logo={e.logo} name={e.vendorName} size={24} /> {e.name}</span>
 						<span class="muted small">{STATUS_LABEL[e.status]}{e.meta.released ? ` · ${when(e.meta.released)}` : ''}</span>
 					</a>

@@ -7,6 +7,23 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.44 · 4 December 2026
+
+**Specification**
+- [Catalog profiles](/spec/catalog#model-families): model families, their pages and the *Families* view of leaderboards. A family is shown by its best model's rating. Ratings are never pooled.
+
+**Site**
+- **Model family pages** at `/model-families/{name}`, for example [Suno v6](https://musicintelligence.xyz/model-families/suno-v6). Each one shows:
+  - a summary and key facts;
+  - every model as a card;
+  - a chart of each model's rating with its 95% interval;
+  - the head-to-head matrix within the family, and the family's combined record against other families;
+  - the capability and spec matrix, with an *only differences* switch;
+  - a combined history, relations, and competing families.
+
+  Model pages, the homepage's leading families and the catalog link to them, and they are in the sitemap and `llms.txt`.
+- Leaderboards have a compact **Models / Families** switch. *Families* shows one row per family, by its best model. The choice applies to every table on the page and is remembered in your browser.
+
 ## v0.43 · 4 December 2026
 
 **Specification**

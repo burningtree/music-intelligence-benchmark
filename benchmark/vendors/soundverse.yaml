@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: soundverse
+name: Soundverse
+url: https://www.soundverse.ai/

@@ -3,14 +3,28 @@ id: spotify/basic-pitch
 vendor: spotify
 name: Basic Pitch
 weights: open
-capabilities: [F8]
+capabilities: [ F8 ]
 kind: library
 url: https://github.com/spotify/basic-pitch
 licence: Apache-2.0
 description: >-
-  A lightweight model that transcribes a recording of one instrument or voice,
-  chords included, into MIDI notes with pitch bends.
-access: [weights, source]
+  A lightweight model that transcribes a recording of one instrument or voice, chords included, into
+  MIDI notes with pitch bends.
+access: [ weights, source ]
 features:
-  midi-export: yes
-  local-inference: yes
+  music-transcription:
+    status: yes
+    source: https://github.com/spotify/basic-pitch
+  symbolic-midi-output:
+    status: yes
+    source: https://github.com/spotify/basic-pitch
+  local-inference:
+    status: yes
+    source: https://github.com/spotify/basic-pitch
+links:
+  - label: Inference repository and downloads
+    url: https://github.com/spotify/basic-pitch
+    type: repo
+  - label: Technical paper
+    url: https://arxiv.org/abs/2203.09893
+    type: paper

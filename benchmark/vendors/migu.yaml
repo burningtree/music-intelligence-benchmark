@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: migu
+name: Migu
+url: https://www.migu.cn/

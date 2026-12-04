@@ -3,10 +3,33 @@ id: lalal/lalal-ai
 vendor: lalal
 name: LALAL.AI
 weights: closed
-capabilities: [F5]
+capabilities: [ F5 ]
 kind: app
 url: https://www.lalal.ai
 description: >-
-  A web and desktop service that splits songs into stems such as vocals,
-  drums, bass and other instruments.
-access: [web, desktop]
+  A web and desktop service that splits songs into stems such as vocals, drums, bass and other
+  instruments.
+access:
+  - web
+  - desktop
+  - mobile
+  - api
+links:
+  - label: Stem separation API
+    url: https://www.lalal.ai/api/
+    type: docs
+  - label: Plans
+    url: https://www.lalal.ai/pricing/
+    type: pricing
+features:
+  source-separation:
+    status: yes
+    source: https://www.lalal.ai/
+  lossless:
+    status: yes
+    source: https://www.lalal.ai/
+pricing:
+  free: true
+  summary: Free stem previews are available. Download permissions depend on the plan.
+  source: https://www.lalal.ai/pricing/
+  as_of: 2026-12-04

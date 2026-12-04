@@ -5,7 +5,7 @@
 	// The choice lives in the address, so a view can be shared.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { AREA_LABEL, STATUS_LABEL, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
+	import { AREA_LABEL, STATUS_LABEL, seriesHref, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
@@ -173,6 +173,7 @@
 	<div class="filters" aria-label="Filters">
 		{#if series}
 			<button class="chip on fam" onclick={() => set('series', null)} aria-label="Stop showing only the {series} family">{series} family <span aria-hidden="true">×</span></button>
+			<a class="link" href={seriesHref(series)}>About the {series} family →</a>
 		{/if}
 		<ToggleGroup.Root class="group" aria-label="Kind" deselectable value={kind ? [kind] : []} onValueChange={(d) => set('kind', d.value[0] ?? null)}>
 			{#each Object.entries(KINDS) as [k, label] (k)}
