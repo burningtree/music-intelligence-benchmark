@@ -40,6 +40,8 @@ type Server struct {
 	wa  *webauthn.WebAuthn
 	log *slog.Logger
 	bg  sync.WaitGroup // background jobs, waited for on Close
+	// routes: the API's handlers without middleware, for MCP tools to call as the judge.
+	routes http.Handler
 }
 
 func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
@@ -135,6 +137,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/users/{id}/keys", s.requireAdmin(s.adminCreateKey))
 	mux.HandleFunc("DELETE /api/admin/keys/{id}", s.requireAdmin(s.adminRevokeKey))
 
+	// AI judges through MCP (mcp.go); the key comes in the header or the path.
+	mux.HandleFunc("/api/mcp", s.mcp)
+	mux.HandleFunc("/api/mcp/{key}", s.mcp)
+
+	s.routes = mux
+
 	return s.logRequests(s.checkOrigin(mux))
 }
 
@@ -145,7 +153,8 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) checkOrigin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			if o := r.Header.Get("Origin"); o != "" && !slices.Contains(s.cfg.Origins, o) {
+			// MCP never uses the session cookie (only a key), so there is nothing to forge.
+			if o := r.Header.Get("Origin"); o != "" && !slices.Contains(s.cfg.Origins, o) && !isMCP(r.URL.Path) {
 				writeErr(w, http.StatusForbidden, "bad_origin", "Request origin is not allowed.")
 				return
 			}
@@ -167,12 +176,18 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		sw := &statusWriter{ResponseWriter: w, status: 200}
 		next.ServeHTTP(sw, r)
 		if !strings.HasPrefix(r.URL.Path, "/api/media/") || sw.status >= 400 {
-			s.log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "ms", time.Since(start).Milliseconds())
+			path := r.URL.Path
+			if isMCP(path) {
+				path = "/api/mcp" // the path may hold a judge's key
+			}
+			s.log.Info("http", "method", r.Method, "path", path, "status", sw.status, "ms", time.Since(start).Milliseconds())
 		}
 	})
 }
 
 // ── helpers ───────────────────────────────────────────────────
+
+func isMCP(path string) bool { return path == "/api/mcp" || strings.HasPrefix(path, "/api/mcp/") }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")

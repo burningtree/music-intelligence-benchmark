@@ -15,7 +15,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { AUDIO_EXT, generationDir, importOutputs, type ManifestEntry, plan, readManifest, slug, writeManifest } from './audio.ts';
+import { AUDIO_EXT, findFile, generationDir, importOutputs, type ManifestEntry, plan, readManifest, slug, writeManifest } from './audio.ts';
 import { type Benchmark, type Brief, type Data, load, releaseBriefs, sha256 } from './declarations.ts';
 import { fail, rel, repoRoot } from './env.ts';
 import { FileOAuthProvider, logout, waitForCode } from './oauth.ts';
@@ -678,7 +678,7 @@ function keepManual(found: unknown, record: Record<string, any>, save: () => voi
 			settings: Object.fromEntries(Object.entries(cfg.arguments ?? {}).filter(([, v]) => !(typeof v === 'string' && v.includes('{{')))),
 			notes: `"${p.title}" ${p.url}${songs.length > 1 ? ` (song ${pending.indexOf(p) + 1} of ${songs.length} from one call)` : ''}`
 		});
-		console.log(`  ✓ t${p.take} "${p.title}" ${p.url}\n    save it as generation/${experiment}/${o.file.replace(/\.[a-z0-9]+$/i, '')}.mp3 (or .wav)`);
+		console.log(`  ✓ t${p.take} "${p.title}" ${p.url}\n    save it as generation/${experiment}/${o.file.replace(/\.[a-z0-9]+$/i, '')}.mp3 (or .wav; mib import keeps WAVs as FLAC)`);
 	}
 	writeManifest(manifest);
 	return pending.filter((p) => p.take !== null).map((p) => p.take as number);
@@ -1169,5 +1169,5 @@ export function missingBriefs(experiment: string, model: string): string[] {
 	const system = systemId(model);
 	plan(experiment, true);
 	const m = readManifest(experiment);
-	return [...new Set(m.outputs.filter((o) => o.system === system && !taken(o) && !existsSync(join(generationDir(experiment), o.file))).map((o) => o.brief))];
+	return [...new Set(m.outputs.filter((o) => o.system === system && !taken(o) && !findFile(generationDir(experiment), o.file)).map((o) => o.brief))];
 }

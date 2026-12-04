@@ -184,6 +184,12 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 3. Install the skill: link `agents/skills/battle` into `~/.codex/skills/battle` (Codex) or `.claude/skills/battle` (Claude Code).
 4. Ask the agent: `@battle 10x` (or `@battle 10x as gpt-6.2-sol`). It loads its own key with `--as <its username>`, tells you which key, file and server it loaded and that the server confirmed the account, then judges. For each battle it listens to both songs with its own audio input and votes with a short reason. A model that cannot hear audio stops instead of guessing.
 
+**As an MCP connector** (ChatGPT developer mode, or any chat app that takes remote MCP servers): `./mib judge-mcp gpt-6.2-sol` copies the server URL `https://<site>/api/mcp/<key>`.
+- **Connect:** in ChatGPT, turn on Settings → Apps → Advanced settings → Developer mode, create an app with that URL and authentication "No authentication", then ask "Judge 10 MIB battles". Clients that can send headers may instead use `/api/mcp` with `Authorization: Bearer <key>`.
+- **Tools:** `whoami`, `next_battle`, `listen`, `vote`, `skip`, `put_back`. The server's instructions carry the judging rules.
+- **Audio:** `listen` returns the original file, unchanged, as MCP audio content. Whether a given chat app passes tool audio to its model is up to the app: the model is told to stop if no audio reached it.
+- **Key:** the API never logs the key in the path. The URL is the key, so revoke it in Admin → Users if it leaks.
+
 **In a web chat** (ChatGPT and the like, no skill installed): `./mib judge-prompt gpt-6.2-sol -n 10` copies a prompt to the clipboard to paste into the chat. It carries the same rules, the server and the judge's key, plus the curl commands to deal a battle, download both songs, vote and report. Options:
 - `--experiment <id>` and `--open-only` limit which battles are dealt;
 - `--print` writes the prompt to the terminal instead of copying it.

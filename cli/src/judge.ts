@@ -1,3 +1,4 @@
+// mib judge-mcp: the MCP address for a chat app's connector (see api mcp.go).
 // mib judge-prompt: a prompt to paste into a web chat (ChatGPT and the like)
 // that makes it an AI judge, voting through the API with curl. The same rules
 // as the battle skill (agents/skills/battle), self-contained: the chat sees
@@ -31,20 +32,18 @@ function readAgents(): { file: string | null; settings: Record<string, string>; 
 
 const isLocal = (url: string) => /^https?:\/\/(localhost|127\.|\[::1\]|[^/]*\.localhost)/.test(url);
 
-export async function judgePrompt(
-	username: string | undefined,
-	o: { count?: string; experiment?: string; url?: string; openOnly?: boolean; print?: boolean }
-) {
+/** The judge's key, checked on the public server (or --url), for a chat that runs elsewhere. */
+async function judgeKey(username: string | undefined, urlOption?: string) {
 	const { file, settings, judges } = readAgents();
 	const judge = username ? norm(username) : Object.keys(judges).length === 1 ? Object.keys(judges)[0] : undefined;
-	if (!judge) fail(`Say which AI judge: mib judge-prompt <username>${Object.keys(judges).length ? ` (in agents.env: ${Object.keys(judges).join(', ')})` : ''}`);
+	if (!judge) fail(`Say which AI judge: give its username${Object.keys(judges).length ? ` (in agents.env: ${Object.keys(judges).join(', ')})` : ''}`);
 	const key = process.env.MIB_API_KEY || judges[judge];
 	if (!key) fail(`No key for '${judge}' in ${file ?? 'agents.env (not found)'}. Add a line '${judge}=<key>' (keys come from Admin > Users), or set MIB_API_KEY.`);
 
 	// A web chat can only reach a public server: a localhost MIB_API_URL is for
 	// agents on this machine, so the prompt then points at the real site.
 	const fromFile = process.env.MIB_API_URL || settings.MIB_API_URL;
-	const url = (o.url || (fromFile && !isLocal(fromFile) ? fromFile : remoteUrl())).replace(/\/+$/, '');
+	const url = (urlOption || (fromFile && !isLocal(fromFile) ? fromFile : remoteUrl())).replace(/\/+$/, '');
 	if (isLocal(url)) fail(`${url} is only reachable from this machine; a web chat needs a public server (--url).`);
 
 	// Check the key on that server before handing it to anyone.
@@ -56,15 +55,44 @@ export async function judgePrompt(
 	if (me.kind !== 'service') fail(`@${me.username} is not an AI judge account (it is a ${me.kind}); use a key from Admin > Users.`);
 	if (norm(me.username) !== judge) fail(`The key under '${judge}' belongs to @${me.username}: fix agents.env.`);
 
+	return { url, key, me };
+}
+
+/** Put text on the clipboard (macOS), or print it when that fails or --print asks. */
+function hand(text: string, print: boolean | undefined, note: string) {
+	if (!print && spawnSync('pbcopy', { input: text }).status === 0) return void console.log(note);
+	process.stdout.write(text.endsWith('\n') ? text : text + '\n');
+}
+
+const keyWarning = `It contains the judge's API key: paste it only into a chat you trust, and revoke the key in Admin > Users if it leaks.`;
+
+export async function judgePrompt(
+	username: string | undefined,
+	o: { count?: string; experiment?: string; url?: string; openOnly?: boolean; print?: boolean }
+) {
+	const { url, key, me } = await judgeKey(username, o.url);
 	const count = Math.max(1, Number(o.count ?? 1) || 1);
 	const text = prompt({ url, key, judge: me.username, count, experiment: o.experiment, openOnly: !!o.openOnly });
 
-	if (o.print) return void process.stdout.write(text);
-	const copy = spawnSync('pbcopy', { input: text });
-	if (copy.status !== 0) return void process.stdout.write(text);
-	console.log(
-		`Copied the prompt for @${me.username} (${me.votes} votes so far) to the clipboard: ${count} battle${count === 1 ? '' : 's'} on ${url}.\n` +
-			`It contains the judge's API key: paste it only into a chat you trust, and revoke the key in Admin > Users if it leaks.`
+	hand(text, o.print, `Copied the prompt for @${me.username} (${me.votes} votes so far) to the clipboard: ${count} battle${count === 1 ? '' : 's'} on ${url}.\n${keyWarning}`);
+}
+
+/** The MCP server address for a chat app's connector settings, with the key in it. */
+export async function judgeMcp(username: string | undefined, o: { url?: string; print?: boolean }) {
+	const { url, key, me } = await judgeKey(username, o.url);
+	const res = await fetch(`${url}/api/mcp/${key}`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+	}).catch(() => null);
+	if (!res?.ok) fail(`${url} has no MCP endpoint yet (HTTP ${res?.status ?? 'error'}): deploy first.`);
+	hand(
+		`${url}/api/mcp/${key}`,
+		o.print,
+		`Copied the MCP server URL for @${me.username} (${me.votes} votes so far) to the clipboard.\n` +
+			`ChatGPT: Settings > Apps > Advanced settings > Developer mode on, then Create app: paste it as the MCP server URL, authentication "No authentication".\n` +
+			`Other clients may instead take ${url}/api/mcp with the header "Authorization: Bearer <key>".\n` +
+			`Then ask the chat: "Judge 10 MIB battles".\n${keyWarning.replace('paste it', 'add it')}`
 	);
 }
 

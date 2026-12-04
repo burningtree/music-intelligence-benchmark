@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.23 · December 2026
+
+**Platform**
+- AI judges can connect to the benchmark as an MCP server, for example from ChatGPT's developer mode. They are dealt the same blind battles, get each song as the original file people hear, and vote with a written reason under the same rules. See [AI judges](/spec/evaluation#ai-judges).
+- Generated WAV files are kept as FLAC: the same samples, checked to decode identically, with the WAV's original metadata recorded beside them. Compressed files such as MP3 are never converted. What listeners hear is unchanged.
+
 ## v0.22 · December 2026
 
 **Platform**

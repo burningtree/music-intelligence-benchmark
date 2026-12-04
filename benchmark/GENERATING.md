@@ -420,7 +420,11 @@ account and credits). It uses that account's Flow credits.
 For every other system and each brief, generate `outputs_per_brief` takes **with the
 same settings for every brief**, and save them under the listed file name.
 WAV, FLAC, MP3, M4A or OGG are all fine; only the name before the extension
-matters.
+matters. `mib import` keeps a WAV as FLAC: it converts it losslessly (checking
+that both decode to the same samples), copies its tags, records the WAV's full
+metadata, size and sha256 in `<stem>.source.json`, then removes the WAV.
+`mib flac` does the same for every WAV under `generation/`. Compressed files
+(MP3, M4A, OGG) are never converted.
 
 Rules that keep the benchmark fair:
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 // mib: the Music Intelligence Benchmark command line.
 import { parseArgs } from 'node:util';
-import { importOutputs, plan } from './audio.ts';
+import { flacAll, importOutputs, plan } from './audio.ts';
 import { release, sync, validate } from './catalog.ts';
 import { CliError, closeDb, db, fail, repoRoot } from './env.ts';
 import { callTool, experimentsFor, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
 import { server } from './server.ts';
 import { web } from './web.ts';
-import { judgePrompt } from './judge.ts';
+import { judgeMcp, judgePrompt } from './judge.ts';
 import { deploy, remote } from './remote.ts';
 import { randomBytes, createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -37,12 +37,19 @@ Generation
                                    call one tool and print the raw result
   systems login <system>           sign in to a system's MCP server (OAuth, opens the browser)
   systems logout <system>          forget the stored sign-in
-  import <experiment>              import generated audio
+  import <experiment>              import generated audio (a WAV becomes FLAC first)
+  flac [experiment]                every WAV under generation/ to FLAC: checked lossless (same
+                                   decoded samples), tags copied, the WAV's full metadata kept in
+                                   <stem>.source.json, then the WAV removed
 
 Results
   ratings [experiment]             recompute leaderboards now (the API does this after votes)
 
 AI judges
+  judge-mcp [username] [--url <site>] [--print]
+                                   copy the MCP server URL (with the judge's key) to add as a
+                                   connector in ChatGPT developer mode or another chat app; the
+                                   chat then deals, listens to the original files and votes
   judge-prompt [username] [-n <count>] [--experiment <id>] [--open-only] [--url <site>] [--print]
                                    copy a prompt for a web chat (ChatGPT…) that judges battles as
                                    that AI judge with curl: deal, download, listen, vote. The key
@@ -146,6 +153,10 @@ async function main(argv: string[]) {
 			return web(o.login);
 		case 'judge-prompt':
 			return judgePrompt(rest[0], { count: o.count, experiment: o.experiment, url: o.url, openOnly: o['open-only'], print: o.print });
+		case 'flac':
+			return flacAll(rest[0]);
+		case 'judge-mcp':
+			return judgeMcp(rest[0], { url: o.url, print: o.print });
 		default:
 			console.log(HELP);
 	}

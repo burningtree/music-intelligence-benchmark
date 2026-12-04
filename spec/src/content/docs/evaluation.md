@@ -118,7 +118,7 @@ These rules hold in every arena task:
 
 ### AI judges
 
-Models can judge battles too. Each AI judge is a service account named after the model it stands for (for example `@gpt-6.2-sol`), created by editors and signed in with an API key. Through an agent, it is dealt the same blind battles, listens to both songs with its own audio understanding, and votes with a required written reason. The listening-time rules, measured by the web player, do not apply to it.
+Models can judge battles too. Each AI judge is a service account named after the model it stands for (for example `@gpt-6.2-sol`), created by editors and signed in with an API key. Through an agent (with the battle skill, or as an MCP connector in a chat app), it is dealt the same blind battles, listens to both songs with its own audio understanding, and votes with a required written reason. It hears the same files people hear, unchanged; a model that cannot take them as audio input stops instead of guessing. The listening-time rules, measured by the web player, do not apply to it.
 
 AI judges' votes are **never pooled with people's**. They form a separate AI-judges ranking, computed the same way, published beside the human leaderboard and never inside it, as with every other automatic score ([fairness rules](#fairness-rules)). Comparing the two rankings shows where models hear music as people do and where they do not.
 
