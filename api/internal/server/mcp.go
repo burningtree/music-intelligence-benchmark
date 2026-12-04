@@ -295,7 +295,9 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 			"reasons":               b.Protocol.Reasons,
 			"can_mark_unlistenable": b.Protocol.Rules.UnlistenableListenSeconds != nil,
 			"durations_s":           map[string]float64{"a": b.A.DurationS, "b": b.B.DurationS},
-			"next":                  "Call listen with side a, then side b, and listen to both in full before voting.",
+			// The same original files, for clients that can fetch a URL but drop audio content.
+			"audio_urls": map[string]string{"a": s.publicURL() + b.A.URL, "b": s.publicURL() + b.B.URL},
+			"next":       "Call listen with side a, then side b, and listen to both in full before voting.",
 		})
 
 	case "listen":
@@ -328,11 +330,16 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 		if !ok || err != nil || !strings.HasPrefix(mime, "audio/") {
 			return toolErr("This song's file is missing: put_back the battle and deal another.")
 		}
-		return map[string]any{"content": []any{
-			text(fmt.Sprintf("Song %s of battle %s, %.0f s, %s. The original file, as voters hear it: take it as audio input and listen in full. If no audio reached you, stop and tell the user; do not vote.",
-				strings.ToUpper(side), strings.ReplaceAll(bid, "-", ""), dur, mime)),
-			map[string]any{"type": "audio", "data": base64.StdEncoding.EncodeToString(data), "mimeType": mime},
-		}}
+		link := s.publicURL() + mediaURL(audioKey)
+		return map[string]any{
+			"content": []any{
+				text(fmt.Sprintf("Song %s of battle %s, %.0f s, %s. The original file, as voters hear it, is attached as audio and also at %s. Take it as audio input and listen in full. If you cannot hear it, stop and tell the user; do not vote, and do not judge from the file's data, size or metadata.",
+					strings.ToUpper(side), strings.ReplaceAll(bid, "-", ""), dur, mime, link)),
+				map[string]any{"type": "audio", "data": base64.StdEncoding.EncodeToString(data), "mimeType": mime},
+				map[string]any{"type": "resource_link", "uri": link, "name": "song-" + side + filepath.Ext(audioKey), "mimeType": mime},
+			},
+			"structuredContent": map[string]any{"battle_id": strings.ReplaceAll(bid, "-", ""), "side": side, "duration_s": dur, "mime_type": mime, "audio_url": link},
+		}
 
 	case "vote":
 		bid, ok := id()

@@ -151,7 +151,7 @@ func TestMCPJudge(t *testing.T) {
 	for _, side := range []string{"a", "b"} {
 		res, isErr := call("listen", map[string]any{"battle_id": id, "side": side})
 		content, _ := res["content"].([]any)
-		if isErr || len(content) != 2 {
+		if isErr || len(content) != 3 || !strings.HasPrefix(fmt.Sprint(res["structuredContent"].(map[string]any)["audio_url"]), testOrigin+"/api/media/") {
 			t.Fatalf("listen %s: %v", side, res)
 		}
 		audio, _ := content[1].(map[string]any)
