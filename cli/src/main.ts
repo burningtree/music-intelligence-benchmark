@@ -7,6 +7,7 @@ import { CliError, closeDb, db, fail, repoRoot } from './env.ts';
 import { callTool, experimentsFor, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
 import { server } from './server.ts';
 import { web } from './web.ts';
+import { judgePrompt } from './judge.ts';
 import { deploy, remote } from './remote.ts';
 import { randomBytes, createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -41,6 +42,13 @@ Generation
 Results
   ratings [experiment]             recompute leaderboards now (the API does this after votes)
 
+AI judges
+  judge-prompt [username] [-n <count>] [--experiment <id>] [--open-only] [--url <site>] [--print]
+                                   copy a prompt for a web chat (ChatGPT…) that judges battles as
+                                   that AI judge with curl: deal, download, listen, vote. The key
+                                   comes from agents.env (or MIB_API_KEY) and is checked first; the
+                                   server is the public site unless --url. --print writes it out
+
 Admin
   admin [username] [--revoke]      let a user open the admin pages (battle log); no name lists admins
   login-link <username>            a one-time sign-in link (30 min) to add a passkey, e.g. after
@@ -72,6 +80,10 @@ async function main(argv: string[]) {
 			'dry-run': { type: 'boolean' },
 			revoke: { type: 'boolean' },
 			login: { type: 'string' },
+			count: { type: 'string', short: 'n' },
+			url: { type: 'string' },
+			'open-only': { type: 'boolean' },
+			print: { type: 'boolean' },
 			help: { type: 'boolean', short: 'h' }
 		}
 	});
@@ -132,6 +144,8 @@ async function main(argv: string[]) {
 			return deploy();
 		case 'web':
 			return web(o.login);
+		case 'judge-prompt':
+			return judgePrompt(rest[0], { count: o.count, experiment: o.experiment, url: o.url, openOnly: o['open-only'], print: o.print });
 		default:
 			console.log(HELP);
 	}

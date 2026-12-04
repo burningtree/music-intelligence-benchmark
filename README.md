@@ -184,6 +184,12 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 3. Install the skill: link `agents/skills/battle` into `~/.codex/skills/battle` (Codex) or `.claude/skills/battle` (Claude Code).
 4. Ask the agent: `@battle 10x` (or `@battle 10x as gpt-6.2-sol`). It loads its own key with `--as <its username>`, tells you which key, file and server it loaded and that the server confirmed the account, then judges. For each battle it listens to both songs with its own audio input and votes with a short reason. A model that cannot hear audio stops instead of guessing.
 
+**In a web chat** (ChatGPT and the like, no skill installed): `./mib judge-prompt gpt-6.2-sol -n 10` copies a prompt to the clipboard to paste into the chat. It carries the same rules, the server and the judge's key, plus the curl commands to deal a battle, download both songs, vote and report. Options:
+- `--experiment <id>` and `--open-only` limit which battles are dealt;
+- `--print` writes the prompt to the terminal instead of copying it.
+
+The key is checked against the server first. The server is the public site, since a web chat cannot reach localhost; `--url` picks another. If the `agents.env` key is for your local server, set `MIB_API_KEY` to one made on the site. The prompt contains the key, so paste it only into a chat you trust, and revoke the key in Admin → Users if it leaks. The chat's code tool needs internet access, and the model must take the files as audio input: one that can only analyse them with code stops instead of voting.
+
 ## Server
 
 The web app, API and the real database run on a server (Ubuntu, behind
