@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import { FIXED_LENGTH, variantAnchor, type System } from '#lib/api.ts';
 
@@ -22,7 +23,10 @@
 
 <div class="wrap page">
 	<p class="eyebrow">{KIND[meta.kind ?? 'model'] ?? 'Model'} · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>
-	<h1>{m.name}</h1>
+	<div class="titled">
+		<MakerLogo logo={meta.logo ?? data.vendor.meta.logo} name={data.vendor.name} size={52} />
+		<h1>{m.name}</h1>
+	</div>
 	<div class="badges">
 		<WeightsBadge weights={m.weights} />
 		{#if STATUS[status]}<span class="badge">{STATUS[status]}</span>{/if}
@@ -133,6 +137,14 @@
 </div>
 
 <style>
+	.titled {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+	.titled h1 {
+		margin: 0;
+	}
 	.unbenched {
 		margin-top: 28px;
 	}

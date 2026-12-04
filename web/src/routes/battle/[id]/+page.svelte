@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { adminBattleHref } from '#lib/api.ts';
 	import BattleArena from '#lib/components/BattleArena.svelte';
@@ -81,7 +82,7 @@
 						{#snippet footer()}
 							{#if pb.reveal}
 								<div class="reveal" class:win={pb.choice === side}>
-									<strong>{pb.reveal[side].name}</strong>
+									<strong class="who"><MakerLogo logo={pb.reveal[side].logo} name={pb.reveal[side].name} size={22} />{pb.reveal[side].name}</strong>
 									<WeightsBadge weights={pb.reveal[side].weights} />
 								</div>
 							{/if}
@@ -117,6 +118,11 @@
 {/if}
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.page {
 		padding-top: 40px;
 		max-width: 940px;

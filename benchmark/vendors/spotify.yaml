@@ -2,6 +2,7 @@
 id: spotify
 name: Spotify
 url: https://github.com/spotify
+logo: spotify.png
 description: >-
   The music streaming service; its Audio Intelligence Lab publishes open
   source tools such as Basic Pitch.

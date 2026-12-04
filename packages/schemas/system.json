@@ -5,6 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "logo": { "type": "string", "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$", "description": "A logo file in web/static/logos for this system only. Leave it out to use its model's logo, else its vendor's." },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9-]+/[a-z0-9._-]+$"

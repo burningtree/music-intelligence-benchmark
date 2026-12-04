@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { AREA_LABEL, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let { data } = $props();
@@ -62,6 +63,68 @@
 		if (!p) return y;
 		return /^\d+$/.test(p) ? `${MONTHS[+p - 1]} ${y}` : `${p} ${y}`;
 	};
+	// Sorting by a column header; without one, upcoming entries come first.
+	type SortKey = 'name' | 'kind' | 'weights' | 'date' | 'rating';
+	const SORTS: SortKey[] = ['name', 'kind', 'weights', 'date', 'rating'];
+	/** Which way a column sorts when first clicked: names A–Z, newest and best first. */
+	const FIRST: Record<SortKey, 'asc' | 'desc'> = { name: 'asc', kind: 'asc', weights: 'asc', date: 'desc', rating: 'desc' };
+	const sortKey = $derived(SORTS.find((k) => k === q.get('sort')) ?? null);
+	const sortDir = $derived<'asc' | 'desc'>(q.get('dir') === 'asc' || q.get('dir') === 'desc' ? (q.get('dir') as 'asc' | 'desc') : sortKey ? FIRST[sortKey] : 'asc');
+	function sortBy(k: SortKey) {
+		const u = new URL(page.url.href);
+		if (sortKey !== k) {
+			u.searchParams.set('sort', k);
+			u.searchParams.delete('dir');
+		} else if (sortDir === FIRST[k]) u.searchParams.set('dir', FIRST[k] === 'asc' ? 'desc' : 'asc');
+		else {
+			u.searchParams.delete('sort');
+			u.searchParams.delete('dir');
+		}
+		goto(u, { replace: true, reset: false });
+	}
+	const ariaSort = (k: SortKey) => (sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+	/** The rating shown: in the chosen type, else the best across benchmarks. */
+	const ratingOf = (e: CatalogEntry) => {
+		if (type) return e.ratings[type.code] ? { code: type.code, ...e.ratings[type.code] } : null;
+		let best: { code: string; rating: number; rank: number | null; system: string } | null = null;
+		for (const [code, r] of Object.entries(e.ratings)) if (!best || r.rating > best.rating) best = { code, ...r };
+		return best;
+	};
+	const WEIGHT_ORDER: Record<string, number> = { open: 0, closed: 1, announced: 2, pending: 3 };
+	/** A comparable date: the release day, or the end of the expected period. */
+	const when = (e: CatalogEntry): string | null => {
+		if (e.status === 'announced') {
+			const x = e.meta.expected;
+			if (!x) return null;
+			const [y, p] = x.split('-');
+			if (!p) return `${y}-12-31`;
+			if (/^\d+$/.test(p)) return `${y}-${p}-28`;
+			const end = { Q1: '03', Q2: '06', Q3: '09', Q4: '12', H1: '06', H2: '12' }[p] ?? '12';
+			return `${y}-${end}-28`;
+		}
+		return e.meta.released ?? null;
+	};
+	const sortValue = (e: CatalogEntry, k: SortKey): string | number | null =>
+		k === 'name' ? e.name.toLowerCase() : k === 'kind' ? (KINDS[e.kind] ?? e.kind) : k === 'weights' ? (WEIGHT_ORDER[e.weights] ?? 9) : k === 'date' ? when(e) : (ratingOf(e)?.rating ?? null);
+	const sorted = $derived.by(() => {
+		if (!sortKey) return shown;
+		const k = sortKey;
+		const sign = sortDir === 'asc' ? 1 : -1;
+		return [...shown].sort((a, b) => {
+			const x = sortValue(a, k);
+			const y = sortValue(b, k);
+			if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; // empty last, either way
+			return (x < y ? -1 : x > y ? 1 : 0) * sign || a.name.localeCompare(b.name);
+		});
+	});
+	const groups = $derived(
+		sortKey
+			? [{ label: '', rows: sorted }]
+			: [
+					{ label: 'Upcoming', rows: upcoming },
+					{ label: upcoming.length ? 'Out now' : '', rows: rest }
+				]
+	);
 	const year = (d?: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
 </script>
 
@@ -133,19 +196,35 @@
 		<div class="table-wrap">
 			<table class="entries">
 				<thead>
-					<tr><th>Name</th><th class="c-caps">What it does</th><th class="c-kind">Kind</th><th>Weights</th><th>Date</th><th class="c-links"><span class="sr">Links</span></th></tr>
+					<tr>
+						{#snippet head(k: SortKey, label: string, cls = '')}
+							<th class={cls} aria-sort={ariaSort(k)}>
+								<button class="sort" class:on={sortKey === k} onclick={() => sortBy(k)}
+									>{label}<span class="arrow" aria-hidden="true">{sortKey === k ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}</span></button
+								>
+							</th>
+						{/snippet}
+						{@render head('name', 'Name')}
+						<th class="c-caps">What it does</th>
+						{@render head('kind', 'Kind', 'c-kind')}
+						{@render head('weights', 'Weights')}
+						{@render head('date', 'Date')}
+						{@render head('rating', 'Rating', 'num')}
+					</tr>
 				</thead>
-				{#each [{ label: 'Upcoming', rows: upcoming }, { label: upcoming.length ? 'Out now' : '', rows: rest }] as g (g.label)}
+				{#each groups as g (g.label)}
 					{#if g.rows.length}
 						<tbody>
 							{#if g.label}<tr class="group"><th colspan="6" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
 							{#each g.rows as e (e.id)}
 								<tr class:dim={e.status === 'discontinued'}>
 									<td class="name">
+										<span class="mark"><MakerLogo logo={e.logo} name={e.vendorName} size={28} /></span>
 										<a class="nm" href="/models/{e.id}">{e.name}</a>
-										<span class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a></span>
-										{#if e.meta.series}<button class="series" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show the {e.meta.series} family">{e.meta.series} family</button>{/if}
-										{#if e.meta.description}<span class="desc">{e.meta.description}</span>{/if}
+										<span class="sub">
+											<span class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a></span>
+											{#if e.meta.series}<button class="series" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show the {e.meta.series} family">{e.meta.series} family</button>{/if}
+										</span>
 									</td>
 									<td class="c-caps">
 										<span class="caps">
@@ -167,12 +246,15 @@
 											{#if e.status !== 'available'}<span class="note st-{e.status}">{STATUS[e.status] ?? e.status}</span>{/if}
 										{/if}
 									</td>
-									<td class="c-links">
-										{#each e.benchmarked as c (c)}
-											{@const f = byCode.get(c)}
-											{#if f}<a class="bench" href="/benchmarks/{f.slug}" title="Benchmarked in {f.title}">Ranked →</a>{/if}
-										{/each}
-										{#if e.meta.url}<a class="ext" href={e.meta.url} rel="external noopener" target="_blank">Website ↗</a>{/if}
+									<td class="num rating">
+										{#if ratingOf(e)}
+											{@const r = ratingOf(e)!}
+											{@const f = byCode.get(r.code)}
+											<a class="mono" href="/benchmarks/{f?.slug}" title="{f?.title} leaderboard{r.rank ? `, rank ${r.rank}` : ''}">{Math.round(r.rating)}</a>
+											{#if r.rank}<span class="rk mono">#{r.rank}{!type && Object.keys(e.ratings).length > 1 ? ` ${r.code}` : ''}</span>{/if}
+										{:else}
+											<span class="muted">–</span>
+										{/if}
 									</td>
 								</tr>
 							{/each}
@@ -361,19 +443,63 @@
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--muted);
-		padding: 0 12px 10px;
+		padding: 14px 12px 12px;
 		border-bottom: 1px solid var(--line);
 		white-space: nowrap;
 	}
+	thead th.num {
+		text-align: right;
+	}
+	.sort {
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		color: inherit;
+		background: none;
+		border: 0;
+		padding: 0;
+		cursor: pointer;
+		display: inline-flex;
+		gap: 5px;
+		align-items: center;
+	}
+	.sort:hover,
+	.sort.on {
+		color: var(--ink);
+	}
+	.arrow {
+		opacity: 0.4;
+	}
+	.sort.on .arrow {
+		opacity: 1;
+		color: var(--signal);
+	}
+	.rating {
+		white-space: nowrap;
+		text-align: right;
+	}
+	.rating a {
+		font-weight: 600;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.rating a:hover {
+		color: var(--signal);
+	}
+	.rk {
+		display: block;
+		color: var(--muted);
+		font-size: 0.7rem;
+		margin-top: 2px;
+	}
 	.group th {
+		display: table-cell;
 		text-align: left;
-		padding: 22px 12px 8px;
-		font-size: 1.05rem;
+		padding: 10px 12px;
+		font-size: 0.95rem;
 		font-weight: 600;
 		border-bottom: 1px solid var(--line);
-	}
-	tbody:first-of-type .group th {
-		padding-top: 14px;
+		background: color-mix(in srgb, var(--ink) 4%, transparent);
 	}
 	.group .mono {
 		color: var(--muted);
@@ -384,7 +510,7 @@
 	td {
 		padding: 12px;
 		border-bottom: 1px solid var(--line);
-		vertical-align: top;
+		vertical-align: middle;
 	}
 	tbody tr:not(.group):hover td {
 		background: color-mix(in srgb, var(--ink) 3%, transparent);
@@ -394,7 +520,16 @@
 	}
 	.name {
 		min-width: 260px;
-		max-width: 460px;
+		max-width: 480px;
+		position: relative;
+		padding-left: 52px;
+	}
+	.mark {
+		position: absolute;
+		left: 12px;
+		top: 50%;
+		translate: 0 -50%;
+		display: flex;
 	}
 	.nm {
 		font-weight: 600;
@@ -404,16 +539,37 @@
 	.nm:hover {
 		text-decoration: underline;
 	}
+	/* Every row two lines tall: the name, then its maker and family. */
+	.nm,
+	.sub {
+		display: block;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.sub {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 3px;
+		height: 20px;
+	}
 	.by {
-		margin-left: 6px;
 		color: var(--muted);
 		font-size: 0.82rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	tbody tr:not(.group) td {
+		height: 64px;
+		box-sizing: border-box;
 	}
 	.by a {
 		color: inherit;
 	}
 	.series {
-		margin-left: 6px;
+		flex-shrink: 0;
+		line-height: 16px;
 		font: inherit;
 		font-size: 0.72rem;
 		padding: 0 7px;
@@ -428,17 +584,6 @@
 	.series.here {
 		border-style: solid;
 		border-color: var(--signal);
-	}
-	.desc {
-		display: -webkit-box;
-		margin-top: 3px;
-		color: var(--muted);
-		font-size: 0.84rem;
-		line-height: 1.4;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 	td :global(.badge) {
 		font-size: 0.62rem;
@@ -465,7 +610,8 @@
 	}
 	.caps {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		overflow: hidden;
 		gap: 4px;
 	}
 	.cap {
@@ -482,26 +628,6 @@
 	.cap.here {
 		border-color: var(--c);
 		color: var(--ink);
-	}
-	.c-links {
-		white-space: nowrap;
-		text-align: right;
-		font-size: 0.82rem;
-	}
-	.c-links a + a {
-		margin-left: 12px;
-	}
-	.bench {
-		color: var(--signal);
-		text-decoration: none;
-	}
-	.bench:hover,
-	.ext:hover {
-		text-decoration: underline;
-	}
-	.ext {
-		color: var(--muted);
-		text-decoration: none;
 	}
 	.sr {
 		position: absolute;

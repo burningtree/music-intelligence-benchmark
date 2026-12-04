@@ -2,5 +2,6 @@
 id: aiva
 name: AIVA
 url: https://www.aiva.ai
+logo: aiva.png
 description: >-
   Makes AIVA, an AI composition app.

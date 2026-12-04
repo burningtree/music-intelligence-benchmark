@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	let { data } = $props();
 </script>
 
@@ -12,7 +13,7 @@
 	<div class="vendors">
 		{#each data.vendors as v (v.id)}
 			<a class="vendor card" href="/vendors/{v.id}">
-				<h3>{v.name}</h3>
+				<h3><MakerLogo logo={v.meta.logo} name={v.name} size={30} />{v.name}</h3>
 				{#if v.meta.description}<p class="desc">{v.meta.description}</p>{/if}
 				<p class="foot">{v.models} {v.models === 1 ? 'model' : 'models'}</p>
 			</a>
@@ -21,6 +22,11 @@
 </div>
 
 <style>
+	.vendor h3 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
 	.page {
 		padding-top: 40px;
 	}

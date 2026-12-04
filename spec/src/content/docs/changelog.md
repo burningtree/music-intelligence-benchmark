@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.34 · December 2026
+
+**Platform**
+- Logos: every maker's mark now appears wherever its models are named: leaderboards, the progress chart, the Catalog, model and vendor pages, battle results, your battles and your favourite models. A model or system can have a logo of its own; makers without one show their initial.
+- The Catalog table sorts by any column (name, kind, weights, date, rating) and shows each model's rating and rank, in the chosen benchmark or its best one. Descriptions and website links moved to the model pages.
+
 ## v0.33 · December 2026
 
 **Platform**

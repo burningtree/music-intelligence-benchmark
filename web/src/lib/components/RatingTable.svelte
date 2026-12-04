@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LeaderboardRow, System } from '#lib/api.ts';
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import { FIXED_LENGTH, systemHref, systemLabel } from '#lib/api.ts';
 
@@ -40,7 +41,7 @@
 								>{/if}{:else}–{/if}
 					</td>
 					<td>
-						<a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a>
+						<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemLabel(s, r.system)}</a></span>
 						{#if compact && s}<WeightsBadge weights={s.weights} />{/if}
 						{#if s?.meta?.duration === 'requested'}<span class="badge" title={FIXED_LENGTH}>Fixed length</span>{/if}
 					</td>
@@ -63,6 +64,12 @@
 </div>
 
 <style>
+	.sys {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-right: 4px;
+	}
 	.muted {
 		color: var(--muted);
 	}

@@ -128,6 +128,11 @@ func forbidGuest(w http.ResponseWriter, u *user) bool {
 
 // systemName names a system as leaderboards do: the model, then the variant in
 // brackets ("YuE2-3B (Q8_0)"). Needs systems s and models m (left joined).
+// systemLogo is the SQL for a system's logo file: its own, its model's, else its vendor's.
+func systemLogo(sys, model string) string {
+	return `coalesce(` + sys + `.meta->>'logo', ` + model + `.meta->>'logo', (SELECT meta->>'logo' FROM vendors WHERE id = ` + model + `.vendor_id))`
+}
+
 func systemName(sys, model string) string {
 	return `coalesce(` + model + `.name || coalesce(' (' || ` + sys + `.variant || ')', ''), ` + sys + `.name)`
 }
@@ -166,7 +171,8 @@ func (s *Server) myBattles(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, err := s.db.Query(ctx, `SELECT bt.id::text, bt.voted_at, bt.experiment_id, t.title, br.id, br.title,
 			bt.choice, bt.adherence, bt.unlistenable,
-			sa.id, `+systemName("sa", "ma")+`, sa.weights, sb.id, `+systemName("sb", "mb")+`, sb.weights
+			sa.id, `+systemName("sa", "ma")+`, sa.weights, `+systemLogo("sa", "ma")+`,
+			sb.id, `+systemName("sb", "mb")+`, sb.weights, `+systemLogo("sb", "mb")+`
 		FROM battles bt JOIN experiments e ON e.id = bt.experiment_id JOIN tasks t ON t.id = e.task_id
 		JOIN briefs br ON br.id = bt.brief_id
 		JOIN outputs oa ON oa.id = bt.output_a JOIN systems sa ON sa.id = oa.system_id LEFT JOIN models ma ON ma.id = sa.model_id
@@ -183,7 +189,7 @@ func (s *Server) myBattles(w http.ResponseWriter, r *http.Request) {
 		var it historyItem
 		if err := rows.Scan(&it.ID, &it.VotedAt, &it.Experiment, &it.Task, &it.Brief, &it.BriefTitle,
 			&it.Choice, &it.Adherence, &it.Unlistenable,
-			&it.A.ID, &it.A.Name, &it.A.Weights, &it.B.ID, &it.B.Name, &it.B.Weights); err != nil {
+			&it.A.ID, &it.A.Name, &it.A.Weights, &it.A.Logo, &it.B.ID, &it.B.Name, &it.B.Weights, &it.B.Logo); err != nil {
 			s.internal(w, err)
 			return
 		}
@@ -208,6 +214,7 @@ type preference struct {
 	System  string  `json:"system"`
 	Name    string  `json:"name"`
 	Weights string  `json:"weights"`
+	Logo    *string `json:"logo,omitempty"`
 	Battles int     `json:"battles"`
 	Wins    int     `json:"wins"`
 	Ties    int     `json:"ties"`
@@ -238,13 +245,13 @@ func (s *Server) taste(ctx context.Context, userID, family string) ([]tasteBoard
 			SELECT fam, a AS sys, CASE choice WHEN 'a' THEN 'win' WHEN 'b' THEN 'loss' WHEN 'tie' THEN 'tie' ELSE 'bad' END AS r FROM v
 			UNION ALL
 			SELECT fam, b, CASE choice WHEN 'b' THEN 'win' WHEN 'a' THEN 'loss' WHEN 'tie' THEN 'tie' ELSE 'bad' END FROM v)
-		SELECT f.code, f.slug, f.title, s.id, `+systemName("s", "m")+`, s.weights, count(*),
+		SELECT f.code, f.slug, f.title, s.id, `+systemName("s", "m")+`, s.weights, `+systemLogo("s", "m")+`, count(*),
 			count(*) FILTER (WHERE r = 'win'), count(*) FILTER (WHERE r = 'tie'),
 			count(*) FILTER (WHERE r = 'loss'), count(*) FILTER (WHERE r = 'bad')
 		FROM sides JOIN families f ON f.code = sides.fam
 		JOIN systems s ON s.id = sides.sys LEFT JOIN models m ON m.id = s.model_id
 		WHERE $2 = '' OR f.slug = $2 OR lower(f.code) = lower($2)
-		GROUP BY f.code, f.slug, f.title, f.sort, s.id, 5, s.weights
+		GROUP BY f.code, f.slug, f.title, f.sort, s.id, 5, s.weights, 7
 		ORDER BY f.sort`, userID, family)
 	if err != nil {
 		return nil, err
@@ -254,7 +261,7 @@ func (s *Server) taste(ctx context.Context, userID, family string) ([]tasteBoard
 	for rows.Next() {
 		var code, slug, title string
 		var p preference
-		if err := rows.Scan(&code, &slug, &title, &p.System, &p.Name, &p.Weights, &p.Battles, &p.Wins, &p.Ties, &p.Losses, &p.BothBad); err != nil {
+		if err := rows.Scan(&code, &slug, &title, &p.System, &p.Name, &p.Weights, &p.Logo, &p.Battles, &p.Wins, &p.Ties, &p.Losses, &p.BothBad); err != nil {
 			return nil, err
 		}
 		p.Score = (float64(p.Wins) + float64(p.Ties)/2) / float64(p.Battles)

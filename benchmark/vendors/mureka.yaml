@@ -2,5 +2,6 @@
 id: mureka
 name: Mureka
 url: https://www.mureka.ai
+logo: mureka.png
 description: >-
   Makes Mureka, a song generation service available as a web app and API.

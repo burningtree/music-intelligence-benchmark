@@ -232,6 +232,17 @@ type catalogEntry struct {
 	Meta         json.RawMessage `json:"meta"`
 	// Families with a benchmark experiment that includes one of its variants.
 	Benchmarked []string `json:"benchmarked"`
+	// Its logo file in /logos: the model's own, else its vendor's.
+	Logo *string `json:"logo"`
+	// By family code: where its best-rated variant stands on that family's
+	// latest leaderboard.
+	Ratings map[string]catalogRating `json:"ratings"`
+}
+
+type catalogRating struct {
+	Rating float64 `json:"rating"`
+	Rank   *int    `json:"rank"`
+	System string  `json:"system"`
 }
 
 // catalog: GET /api/catalog, every entry and the families to choose by.
@@ -244,7 +255,8 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 			m.meta - 'capabilities' - 'kind' - 'status',
 			coalesce(ARRAY(SELECT DISTINCT t.family_code FROM systems s
 				JOIN experiments e ON s.id = ANY(e.systems) JOIN tasks t ON t.id = e.task_id
-				WHERE s.model_id = m.id ORDER BY 1), '{}')
+				WHERE s.model_id = m.id ORDER BY 1), '{}'),
+			coalesce(m.meta->>'logo', v.meta->>'logo')
 		FROM models m JOIN vendors v ON v.id = m.vendor_id
 		-- Upcoming first, soonest expected first; then newest released.
 		ORDER BY coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END) <> 'announced',
@@ -257,13 +269,48 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 	entries := []catalogEntry{}
 	for rows.Next() {
 		var e catalogEntry
-		if err := rows.Scan(&e.ID, &e.Name, &e.Vendor, &e.VendorName, &e.Weights, &e.Kind, &e.Status, &e.Capabilities, &e.Meta, &e.Benchmarked); err != nil {
+		if err := rows.Scan(&e.ID, &e.Name, &e.Vendor, &e.VendorName, &e.Weights, &e.Kind, &e.Status, &e.Capabilities, &e.Meta, &e.Benchmarked, &e.Logo); err != nil {
 			s.internal(w, err)
 			return
 		}
+		e.Ratings = map[string]catalogRating{}
 		entries = append(entries, e)
 	}
 	if err := rows.Err(); err != nil {
+		s.internal(w, err)
+		return
+	}
+	rows.Close()
+	// Each model's best-rated variant on every family's latest leaderboard.
+	rrows, err := s.db.Query(ctx, `SELECT DISTINCT ON (sy.model_id, l.family_code) sy.model_id, l.family_code,
+			(elem->>'rating')::float8, (elem->>'rank')::int, sy.id
+		FROM (SELECT DISTINCT ON (family_code) * FROM leaderboards
+			WHERE family_code IS NOT NULL AND judges = 'human' ORDER BY family_code, computed_at DESC) l,
+			jsonb_array_elements(l.rows) elem
+		JOIN systems sy ON sy.id = elem->>'system'
+		WHERE sy.model_id IS NOT NULL AND elem->>'rating' IS NOT NULL
+		ORDER BY sy.model_id, l.family_code, (elem->>'rating')::float8 DESC`)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	defer rrows.Close()
+	byID := map[string]*catalogEntry{}
+	for i := range entries {
+		byID[entries[i].ID] = &entries[i]
+	}
+	for rrows.Next() {
+		var model, code string
+		var cr catalogRating
+		if err := rrows.Scan(&model, &code, &cr.Rating, &cr.Rank, &cr.System); err != nil {
+			s.internal(w, err)
+			return
+		}
+		if e := byID[model]; e != nil {
+			e.Ratings[code] = cr
+		}
+	}
+	if err := rrows.Err(); err != nil {
 		s.internal(w, err)
 		return
 	}

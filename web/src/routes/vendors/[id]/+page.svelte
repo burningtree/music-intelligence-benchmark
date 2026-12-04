@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let { data } = $props();
@@ -15,7 +16,10 @@
 
 <div class="wrap page">
 	<p class="eyebrow"><a href="/vendors">Vendors</a></p>
-	<h1>{v.name}</h1>
+	<div class="titled">
+		<MakerLogo logo={meta.logo} name={v.name} size={52} />
+		<h1>{v.name}</h1>
+	</div>
 	{#if meta.description}<p class="lede">{meta.description}</p>{/if}
 	{#if meta.url}<p><a href={meta.url} rel="external noopener">{meta.url}</a></p>{/if}
 
@@ -28,7 +32,7 @@
 				{@const top = best(m.variants.map((s) => s.id))}
 				<a class="model card" href="/models/{m.id}">
 					<div class="mhead">
-						<h3>{m.name}</h3>
+						<h3 class="who"><MakerLogo logo={m.meta.logo ?? meta.logo} name={m.name} size={24} />{m.name}</h3>
 						<WeightsBadge weights={m.weights} />
 					</div>
 					{#if m.meta.description}<p class="desc">{m.meta.description}</p>{/if}
@@ -46,6 +50,19 @@
 </div>
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.titled {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+	.titled h1 {
+		margin: 0;
+	}
 	.page {
 		padding-top: 40px;
 		max-width: 820px;
@@ -71,7 +88,7 @@
 	}
 	.mhead {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		gap: 10px;
 		flex-wrap: wrap;
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { battleHref } from '#lib/api.ts';
 	import Taste from '#lib/components/Taste.svelte';
@@ -46,8 +47,8 @@
 							<tr>
 								<td class="mono nowrap"><a href={battleHref(b.id)}><Ago at={b.votedAt} /></a></td>
 								<td>{b.task} <span class="muted">· {b.briefTitle}</span></td>
-								<td class:win={b.choice === 'a'}>{b.a.name} <WeightsBadge weights={b.a.weights} /></td>
-								<td class:win={b.choice === 'b'}>{b.b.name} <WeightsBadge weights={b.b.weights} /></td>
+								<td class:win={b.choice === 'a'}><span class="who"><MakerLogo logo={b.a.logo} name={b.a.name} size={18} />{b.a.name}</span> <WeightsBadge weights={b.a.weights} /></td>
+								<td class:win={b.choice === 'b'}><span class="who"><MakerLogo logo={b.b.logo} name={b.b.name} size={18} />{b.b.name}</span> <WeightsBadge weights={b.b.weights} /></td>
 								<td><span class="badge">{VERDICT[b.choice] ?? b.choice}</span></td>
 							</tr>
 						{/each}
@@ -63,6 +64,11 @@
 </div>
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.page {
 		padding-top: 40px;
 		max-width: 1000px;

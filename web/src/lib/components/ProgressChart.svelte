@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { systemHref, systemLabel, type LeaderboardRow, type System } from '#lib/api.ts';
 
 	/**
@@ -12,7 +13,7 @@
 	const GROUP_LABEL: Record<Group, string> = { open: 'Open weights', closed: 'Closed' };
 	const DAY = 86_400_000;
 
-	type Point = { id: string; label: string; href: string; group: Group; t: number; date: string; row: LeaderboardRow; rating: number; record: boolean };
+	type Point = { id: string; label: string; logo?: string | null; href: string; group: Group; t: number; date: string; row: LeaderboardRow; rating: number; record: boolean };
 
 	const points = $derived.by(() => {
 		const out: Point[] = [];
@@ -22,6 +23,7 @@
 			out.push({
 				id: row.system,
 				label: systemLabel(s, row.system),
+				logo: s.logo,
 				href: systemHref(s, row.system),
 				group: s.weights === 'open' ? 'open' : 'closed',
 				t: Date.parse(s.released + 'T00:00:00Z'),
@@ -165,7 +167,7 @@
 			</svg>
 			{#if hover}
 				<div class="tip" style:left="{px(hover)}px" style:top="{y(hover.rating)}px" class:flip={px(hover) > width - 220}>
-					<strong>{hover.label}</strong>
+					<strong class="who"><MakerLogo logo={hover.logo} name={hover.label} size={18} />{hover.label}</strong>
 					<span class="row"><span class="sw g-{hover.group}"></span>{GROUP_LABEL[hover.group]}</span>
 					<span class="row mono">Rating {fmt(hover.rating)}{#if hover.row.ci_low != null && hover.row.ci_high != null}&nbsp;({fmt(hover.row.ci_low)}–{fmt(hover.row.ci_high)}){/if}</span>
 					{#if hover.row.rank != null}<span class="row mono">Rank {hover.row.rank}</span>{/if}
@@ -180,6 +182,11 @@
 {/if}
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+	}
 	.chart {
 		--open: #00b894;
 		--closed: #6a4ce2;

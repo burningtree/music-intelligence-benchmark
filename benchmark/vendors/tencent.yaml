@@ -2,6 +2,7 @@
 id: tencent
 name: Tencent
 url: https://github.com/tencent-ailab
+logo: tencent.png
 description: >-
   Tencent AI Lab publishes SongGeneration (LeVo), an open-weight song
   generation model.

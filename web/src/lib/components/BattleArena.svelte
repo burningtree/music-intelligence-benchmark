@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { invalidate, replaceState } from '$app/navigation';
 	import { api, ApiError, battleHref, type Battle, type Reveal, type TasteBoard } from '#lib/api.ts';
@@ -326,7 +327,7 @@
 					{#snippet footer()}
 						{#if reveal}
 							<div class="reveal" class:win={choice === 'a'}>
-								<strong>{reveal.a.name}</strong>
+								<strong class="who"><MakerLogo logo={reveal.a.logo} name={reveal.a.name} size={22} />{reveal.a.name}</strong>
 								<WeightsBadge weights={reveal.a.weights} />
 							</div>
 						{/if}
@@ -354,7 +355,7 @@
 					{#snippet footer()}
 						{#if reveal}
 							<div class="reveal" class:win={choice === 'b'}>
-								<strong>{reveal.b.name}</strong>
+								<strong class="who"><MakerLogo logo={reveal.b.logo} name={reveal.b.name} size={22} />{reveal.b.name}</strong>
 								<WeightsBadge weights={reveal.b.weights} />
 							</div>
 						{/if}
@@ -439,6 +440,11 @@
 </div>
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.taste {
 		margin-top: 16px;
 	}

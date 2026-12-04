@@ -40,6 +40,8 @@ export interface System {
 	variant: string | null;
 	/** The model's release date (YYYY-MM-DD), when known. */
 	released?: string | null;
+	/** Its logo file in /logos: its own, else its model's, else its vendor's. */
+	logo?: string | null;
 }
 
 export interface Vendor {
@@ -205,6 +207,10 @@ export interface CatalogEntry {
 	meta: { description?: string; url?: string; released?: string; expected?: string; series?: string; licence?: string };
 	/** Families where MIB has benchmarked one of its variants. */
 	benchmarked: string[];
+	/** By family code: its best-rated variant on that family's latest leaderboard. */
+	ratings: Record<string, { rating: number; rank: number | null; system: string }>;
+	/** Its logo file in /logos: the model's own, else its vendor's. */
+	logo?: string | null;
 }
 
 /** The judge questionnaire (GET/PUT /me/profile): stable ids, answers private to the judge. */
@@ -335,8 +341,8 @@ export interface Battle {
 }
 
 export interface Reveal {
-	a: { id: string; name: string; weights: Weights };
-	b: { id: string; name: string; weights: Weights };
+	a: { id: string; name: string; weights: Weights; logo?: string | null };
+	b: { id: string; name: string; weights: Weights; logo?: string | null };
 	/** Achievements the vote earned (only in the vote's response). */
 	achievements?: Achievement[];
 }
@@ -597,6 +603,7 @@ export interface Preference {
 	system: string;
 	name: string;
 	weights: Weights;
+	logo?: string | null;
 	battles: number;
 	wins: number;
 	ties: number;

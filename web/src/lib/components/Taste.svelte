@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	// One judge's own rankings, one per benchmark: which systems won their
 	// battles. Only that person's taste: no rating model, no uncertainty.
 	import type { Preference, TasteBoard } from '#lib/api.ts';
@@ -102,7 +103,7 @@
 				<li class:few={p.battles < FEW} class:changed={!!c} class={c?.result} title={tip(p)}>
 					<span class="rank mono">{b.systems.indexOf(p) + 1}</span>
 					<span class="sys">
-						<span class="name">{p.name}</span>
+						<MakerLogo logo={p.logo} name={p.name} size={20} /><span class="name">{p.name}</span>
 						<WeightsBadge weights={p.weights} />
 						{#if c}
 							<span class="delta mono" title="This vote: {c.result}{c.moved ? `, ${Math.abs(c.moved)} place${Math.abs(c.moved) === 1 ? '' : 's'} ${c.moved > 0 ? 'up' : 'down'}` : ''}">

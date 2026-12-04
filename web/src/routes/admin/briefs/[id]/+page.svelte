@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { LANGUAGE_LABEL, genreLabel, systemHref, systemLabel, takeHref } from '#lib/api.ts';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
@@ -74,7 +75,7 @@
 							<tr class:in-group={more}>
 								{#if first}
 									<td class="sys" class:last={!e.takes.slice(i + 1).some((x) => x.system !== t.system)} rowspan={e.takes.filter((x) => x.system === t.system).length}>
-										<a href={systemHref(s, t.system)}>{systemLabel(s, t.system)}</a>
+										<span class="who"><MakerLogo logo={s?.logo} name={s?.provider ?? t.system} size={18} /><a href={systemHref(s, t.system)}>{systemLabel(s, t.system)}</a></span>
 										{#if s}<WeightsBadge weights={s.weights} />{/if}
 									</td>
 								{/if}
@@ -105,6 +106,11 @@
 </div>
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.page {
 		padding-top: 20px;
 		max-width: 1000px;

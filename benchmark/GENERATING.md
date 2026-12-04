@@ -73,6 +73,12 @@ announced entries first, soonest first. Models of one line share a `series`,
 their model family by name (`Suno v6` for v6, v6 mini and v6 wild), which the
 catalog can filter by. A catalog entry needs no system file.
 
+**Logos.** A vendor names its logo file with `logo: suno.png`; the file lives
+in `web/static/logos` (SVG, or a square PNG/WebP of at least 128 px, taken
+from the maker's own website or GitHub organisation). A model or a system can
+give its own `logo` to override the vendor's; without any, the site shows the
+maker's initial.
+
 ## 3. Plan
 
 ```bash

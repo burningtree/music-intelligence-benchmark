@@ -516,20 +516,21 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 }
 
 type revealSide struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Weights string `json:"weights"`
+	ID      string  `json:"id"`
+	Name    string  `json:"name"`
+	Weights string  `json:"weights"`
+	Logo    *string `json:"logo"`
 }
 
 // reveal names the systems behind a battle's two sides.
 func (s *Server) reveal(r *http.Request, id string) (map[string]revealSide, error) {
 	var a, b revealSide
 	// Named as on leaderboards: the model, then the variant label in brackets ("YuE2-3B (Q8_0)").
-	err := s.db.QueryRow(r.Context(), `SELECT sa.id, coalesce(ma.name || coalesce(' (' || sa.variant || ')', ''), sa.name), sa.weights,
-			sb.id, coalesce(mb.name || coalesce(' (' || sb.variant || ')', ''), sb.name), sb.weights FROM battles b
+	err := s.db.QueryRow(r.Context(), `SELECT sa.id, `+systemName("sa", "ma")+`, sa.weights, `+systemLogo("sa", "ma")+`,
+			sb.id, `+systemName("sb", "mb")+`, sb.weights, `+systemLogo("sb", "mb")+` FROM battles b
 		JOIN outputs oa ON oa.id = b.output_a JOIN systems sa ON sa.id = oa.system_id LEFT JOIN models ma ON ma.id = sa.model_id
 		JOIN outputs ob ON ob.id = b.output_b JOIN systems sb ON sb.id = ob.system_id LEFT JOIN models mb ON mb.id = sb.model_id
-		WHERE b.id = $1`, id).Scan(&a.ID, &a.Name, &a.Weights, &b.ID, &b.Name, &b.Weights)
+		WHERE b.id = $1`, id).Scan(&a.ID, &a.Name, &a.Weights, &a.Logo, &b.ID, &b.Name, &b.Weights, &b.Logo)
 	return map[string]revealSide{"a": a, "b": b}, err
 }
 
