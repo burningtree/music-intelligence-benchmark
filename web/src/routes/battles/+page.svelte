@@ -20,7 +20,7 @@
 	<h1>What you voted for</h1>
 
 	{#if !data.history}
-		<div class="notice"><p>No battles yet. <a href="/battle">Start listening</a>: you can try it without an account.</p></div>
+		<div class="notice"><p>No battles yet. <a href="/battle">Start judging</a>: you can try it without an account.</p></div>
 	{:else}
 		<p class="lede">
 			Every battle you voted in, newest first, with the systems named, and the systems you have preferred in each benchmark.
@@ -34,7 +34,7 @@
 
 		<h2>History</h2>
 		{#if data.history.battles.length === 0}
-			<p class="muted">No votes yet. <a href="/battle">Start listening →</a></p>
+			<p class="muted">No votes yet. <a href="/battle">Start judging →</a></p>
 		{:else}
 			<div class="table-wrap">
 				<table>

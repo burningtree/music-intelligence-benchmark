@@ -44,9 +44,9 @@
 <div class="wrap page">
 	<h1>Battle log</h1>
 	<p class="lede">
-		Every battle dealt to a listener, newest first, with the systems named. Listeners never see this: in a battle they get
-		only the brief's own prompt and lyrics. Open battles wait for their listener's vote; after an hour unanswered they are
-		abandoned. Put-back battles (New battle, or changed preferences: the pair may come again), skipped ones (Skip: that pair never comes back to that listener) and abandoned ones count for nothing. Where a service rewrote the request (Suno's expanded style, lyrics a system wrote
+		Every battle dealt to a judge, newest first, with the systems named. Judges never see this: in a battle they get
+		only the brief's own prompt and lyrics. Open battles wait for their judge's vote; after an hour unanswered they are
+		abandoned. Put-back battles (New battle, or changed preferences: the pair may come again), skipped ones (Skip: that pair never comes back to that judge) and abandoned ones count for nothing. Where a service rewrote the request (Suno's expanded style, lyrics a system wrote
 		itself), the details show what it actually used.
 	</p>
 
@@ -95,7 +95,7 @@
 				<thead>
 					<tr>
 						<th>Dealt</th>
-						<th>Listener</th>
+						<th>Judge</th>
 						<th>Brief</th>
 						<th>A</th>
 						<th>B</th>
@@ -115,9 +115,9 @@
 							<td class:win={won(b, 'b')}>{b.b.name} <span class="mono muted">t{b.b.take}</span>{#if changed(b.b)}<span class="dot" title="The service changed the request">●</span>{/if}</td>
 							<td>
 								{#if b.choice}<span class="badge">{CHOICE[b.choice] ?? b.choice}</span>
-								{:else if b.status === 'skipped'}<span class="muted" title="The listener pressed Skip: counts for nothing, and this pair never comes back to them">skipped</span>
+								{:else if b.status === 'skipped'}<span class="muted" title="The judge pressed Skip: counts for nothing, and this pair never comes back to them">skipped</span>
 								{:else if b.status === 'put_back'}<span class="muted" title="New battle or changed preferences: counts for nothing; the pair may come again">put back</span>
-								{:else if b.status === 'open'}<span class="badge badge-signal" title="Dealt {ago(b.createdAt)} ago; its listener gets it again until they vote">open · {ago(b.createdAt)}</span>
+								{:else if b.status === 'open'}<span class="badge badge-signal" title="Dealt {ago(b.createdAt)} ago; its judge gets it again until they vote">open · {ago(b.createdAt)}</span>
 								{:else}<span class="muted" title="Unanswered for over an hour: counts for nothing; the pair may come again">abandoned</span>{/if}
 							</td>
 							<td class="num mono">{secs(b.listenA)} / {secs(b.listenB)}</td>

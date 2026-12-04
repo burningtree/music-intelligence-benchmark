@@ -161,7 +161,7 @@
 		<div class="table-wrap">
 			<table>
 				<thead>
-					<tr><th>Listener</th><th class="num">Votes</th><th>Last vote</th><th class="num">Passkeys</th><th>Joined</th></tr>
+					<tr><th>Judge</th><th class="num">Votes</th><th>Last vote</th><th class="num">Passkeys</th><th>Joined</th></tr>
 				</thead>
 				<tbody>
 					{#each people as u (u.id)}

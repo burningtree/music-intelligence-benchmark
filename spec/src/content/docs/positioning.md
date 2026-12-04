@@ -31,7 +31,7 @@ Most existing work covers **one task** or **one modality**. MIB's contribution i
 2. **Component-level music evaluation.** Vocals, accompaniment, native instrumentals and vocal–instrumental integration are rated as distinct capabilities, not folded into "overall preference".
 3. **Genre-aware human evaluation.** Overlapping genre labels, voluntary listener specialisation, fusion challenges and per-cohort rankings instead of one global taste.
 4. **Creative control as a first-class measure.** Instruction adherence, counterfactual prompts, parameter sweeps and diversity, measured separately from quality.
-5. **Judges as test subjects.** A dedicated benchmark for AI music judges, so automated metrics earn trust before they are used.
+5. **Automated judges as test subjects.** A dedicated benchmark for automated music judges, so automated metrics earn trust before they are used.
 6. **Generalist vs specialist.** The same musical item presented as text, score, audio and audio-plus-tools, to separate knowledge, perception and reasoning.
 7. **Human references and collaboration.** Human musicians as reference strata, and controlled studies of whether AI makes people better creators.
 8. **Practical accessibility.** Cost, hardware, offline use, openness and interoperability reported beside quality, never mixed into it.

@@ -17,7 +17,7 @@
 	let reveal = $state<Reveal | null>(null);
 	let choice = $state<string | null>(null); // a, b, tie or both_bad: picked before submitting
 	let reasons = $state<string[]>([]);
-	/** Why, in the listener's own words; optional, read only by editors. */
+	/** Why, in the judge's own words; optional, read only by editors. */
 	let comment = $state('');
 	let commentOpen = $state(false);
 	let adherence = $state<string | null>(null); // which follows the request more closely
@@ -30,7 +30,7 @@
 	let message = $state<string | null>(null);
 	let sending = $state(false);
 	let votesThisSession = $state(0);
-	/** The listener's own ranking in this battle's benchmark, refreshed after each vote. */
+	/** The judge's own ranking in this battle's benchmark, refreshed after each vote. */
 	let taste = $state<TasteBoard[] | null>(null);
 	/** Without an account, a guest is made on the first visit (votes kept, never rated). */
 	let startingGuest = $state(false);
@@ -56,7 +56,7 @@
 	const ready = $derived(!!unlistenable || (listenA >= need && listenB >= need));
 	const needsAdherence = $derived(!!battle?.protocol.secondary);
 	const canSubmit = $derived(!!choice && (!needsAdherence || !!adherence) && ready && !sending && !reveal);
-	// What still stands between the listener and Submit, in plain words.
+	// What still stands between the judge and Submit, in plain words.
 	const status = $derived.by(() => {
 		if (unlistenable === 'both') return 'Both marked unlistenable: counts as both are bad';
 		if (unlistenable) return `${unlistenable.toUpperCase()} marked unlistenable: ${unlistenable === 'a' ? 'B' : 'A'} wins`;
@@ -140,7 +140,7 @@
 	/**
 	 * Leave this battle unanswered and deal a new one. put-back (New battle,
 	 * changed preferences): the pair may come again later. skip (Skip): the
-	 * listener never gets this pair again. Neither counts as a vote.
+	 * judge never gets this pair again. Neither counts as a vote.
 	 */
 	async function leave(how: 'put-back' | 'skip') {
 		playerA?.pause();

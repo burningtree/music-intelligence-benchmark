@@ -30,7 +30,7 @@ These rules apply to every family, task and leaderboard in the suite.
 2. **Taste is plural.** Musical preference depends on genre, culture and individual listeners. Rankings are differentiated by genre, task and listener cohort, and disagreement is reported, not averaged away.
 3. **Compare exact systems.** A result belongs to a specific version and configuration, tested under declared conditions, whatever its access type.
 4. **Match the method to the claim.** Preferences, objectively correct answers and resource costs are different kinds of evidence (see the [evaluation framework](/spec/evaluation#choosing-the-evidence)).
-5. **Judges are tested too.** Automated evaluators are models under test, not ground truth. No model judges its own outputs.
+5. **Automated judges are tested too.** Automated evaluators are models under test, not ground truth. No model judges its own outputs.
 6. **Show failures.** Refusals, broken outputs and retries are published alongside successful results.
 7. **Open by default.** Methodology, code, datasets, results and permitted audio are published, along with limitations.
 8. **Open weights welcome.** MIB runs open-weight models itself so anyone can reproduce the result; openness is reported, never scored (see [openness](/spec/governance#open-weights)).
@@ -49,5 +49,5 @@ Comparing generalist and specialist systems on controlled musical tasks shows wh
 
 - **Not a generation service.** It does not host or sell music generation.
 - **Not a product directory.** The registry identifies exactly which system was tested, and nothing more.
-- **Not a popularity contest.** Listener votes measure blind preference on controlled tasks, not brand loyalty.
+- **Not a popularity contest.** Judges' votes measure blind preference on controlled tasks, not brand loyalty.
 - **Not a copyright authority.** Similarity screening flags cases for review; it does not decide infringement.

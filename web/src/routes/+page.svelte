@@ -18,7 +18,7 @@
 		</p>
 		<div class="cta">
 			{#if liveExps.length}
-				<a class="btn btn-signal" href="/battle">Start listening →</a>
+				<a class="btn btn-signal" href="/battle">Start judging →</a>
 			{/if}
 			<a class="btn" href="/leaderboards">See leaderboards</a>
 		</div>

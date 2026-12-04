@@ -57,7 +57,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getUser(w http.ResponseWriter, r *http.Request) {
 	u, err := scanUser(s.db.QueryRow(r.Context(), `SELECT `+userCols+` FROM users WHERE lower(username) = lower($1)`, r.PathValue("username")))
 	if isNotFound(err) {
-		writeErr(w, http.StatusNotFound, "not_found", "No such listener.")
+		writeErr(w, http.StatusNotFound, "not_found", "No such judge.")
 		return
 	} else if err != nil {
 		s.internal(w, err)

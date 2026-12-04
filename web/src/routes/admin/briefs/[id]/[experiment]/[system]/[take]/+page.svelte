@@ -67,7 +67,7 @@
 		<span class="badge">{data.experiment.task} · {data.experiment.status}</span>
 		<a class="badge" href={systemHref(data.system, data.systemId)}>Model page</a>
 		{#if o?.unlistenable}
-			<span class="badge flagged" title="Listeners marked this take unlistenable instead of comparing it">⚑ Unlistenable in {o.unlistenable} of {o.votes} votes</span>
+			<span class="badge flagged" title="Judges marked this take unlistenable instead of comparing it">⚑ Unlistenable in {o.unlistenable} of {o.votes} votes</span>
 		{/if}
 	</div>
 
@@ -104,7 +104,7 @@
 
 	{#if data.comments?.length}
 		<h2>Comments <span class="muted small">{data.comments.length}</span></h2>
-		<p class="muted small">Why listeners chose as they did, from votes this take was in.</p>
+		<p class="muted small">Why judges chose as they did, from votes this take was in.</p>
 		<ul class="comments">
 			{#each data.comments as c (c.votedAt + c.user)}
 				<li class="card">

@@ -293,7 +293,7 @@ func (s *Server) userTaste(w http.ResponseWriter, r *http.Request) {
 	var id string
 	err := s.db.QueryRow(r.Context(), `SELECT id::text FROM users WHERE lower(username) = lower($1)`, r.PathValue("username")).Scan(&id)
 	if isNotFound(err) {
-		writeErr(w, http.StatusNotFound, "not_found", "No such listener.")
+		writeErr(w, http.StatusNotFound, "not_found", "No such judge.")
 		return
 	} else if err != nil {
 		s.internal(w, err)

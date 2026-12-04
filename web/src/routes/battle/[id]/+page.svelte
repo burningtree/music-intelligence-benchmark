@@ -13,8 +13,8 @@
 	const VERDICT: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'About the same', both_bad: 'Both are bad' };
 	const STATUS: Record<string, string> = {
 		open: 'Not voted yet',
-		skipped: 'Skipped: the listener passed on this pair',
-		put_back: 'Put back: the listener asked for another battle',
+		skipped: 'Skipped: the judge passed on this pair',
+		put_back: 'Put back: the judge asked for another battle',
 		abandoned: 'Left unanswered'
 	};
 	const when = (s: string) => new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -24,7 +24,7 @@
 <svelte:head><title>Battle {short} · MIB</title></svelte:head>
 
 {#if pb.mine && pb.status === 'open' && bt}
-	<!-- The listener's own open battle: carry on voting. -->
+	<!-- The judge's own open battle: carry on voting. -->
 	<BattleArena initial={bt} />
 {:else}
 	<div class="wrap page">

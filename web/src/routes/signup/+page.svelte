@@ -57,7 +57,7 @@
 
 <div class="auth wrap">
 	<div class="card box">
-		<p class="eyebrow">Join the listening community</p>
+		<p class="eyebrow">Become a judge</p>
 		<h1>{guest ? 'Register to keep your votes' : 'Create your account'}</h1>
 		{#if guest}
 			<p class="keep">

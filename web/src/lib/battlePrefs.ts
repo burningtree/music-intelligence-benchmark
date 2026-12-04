@@ -1,5 +1,5 @@
 /**
- * Listener preferences for which battles are dealt. Kept in this browser only.
+ * Judge preferences for which battles are dealt. Kept in this browser only.
  *
  * To add a control: add its field to BattlePrefs and DEFAULT_PREFS, describe it
  * in PREF_GROUPS (the panel draws it from there) and say in toRequest how it

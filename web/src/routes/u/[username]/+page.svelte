@@ -12,7 +12,7 @@
 	<div class="head">
 		<Avatar username={u.username} url={u.avatarUrl} size={112} />
 		<div>
-			<p class="eyebrow">{u.kind === 'service' ? 'AI judge' : u.kind === 'guest' ? 'Guest listener' : 'Listener'}</p>
+			<p class="eyebrow">{u.kind === 'service' ? 'AI judge' : u.kind === 'guest' ? 'Guest judge' : 'Judge'}</p>
 			<h1>@{u.username}</h1>
 			<p class="mono muted">
 				Joined {new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · {u.votes} vote{u.votes === 1 ? '' : 's'}
@@ -48,7 +48,7 @@
 	<h2>Favourite models</h2>
 	<p class="muted small">
 		From {mine ? 'your' : `@${u.username}'s`} own votes, per benchmark: the share of each system's battles {mine ? 'you' : 'they'} gave
-		it. {u.kind === 'service' ? 'An AI judge' : 'One listener'}'s taste, not a rating.
+		it. {u.kind === 'service' ? 'An AI judge' : 'One judge'}'s taste, not a rating.
 	</p>
 	<Taste boards={data.taste} who={mine ? 'you' : `@${u.username}`} />
 </div>

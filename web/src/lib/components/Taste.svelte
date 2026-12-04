@@ -1,5 +1,5 @@
 <script lang="ts">
-	// One listener's own rankings, one per benchmark: which systems won their
+	// One judge's own rankings, one per benchmark: which systems won their
 	// battles. Only that person's taste: no rating model, no uncertainty.
 	import type { Preference, TasteBoard } from '#lib/api.ts';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';

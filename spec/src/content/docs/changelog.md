@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.27 · December 2026
+
+**Specification**
+- Everyone who votes in battles is now called a **judge**: people, guests and AI judges. Automated evaluators that score outputs are now *automated judges*. "Listener" stays for the listening-test methodology (listener cohorts, trained listeners). See the [glossary](/spec/glossary).
+
+**Platform**
+- The site says *judge* instead of *listener*: "Start judging" on the home page, *Judge* and *Guest judge* on profiles.
+
 ## v0.26 · December 2026
 
 **Platform**

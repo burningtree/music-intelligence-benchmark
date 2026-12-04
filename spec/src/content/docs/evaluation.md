@@ -15,7 +15,7 @@ A preference judgement, an objectively correct answer and the time needed to pro
 
 | Dimension | Question | Evidence |
 | --- | --- | --- |
-| **Perceptual quality** | Is the output musically or practically desirable? | Blind human comparisons; validated perceptual judges |
+| **Perceptual quality** | Is the output musically or practically desirable? | Blind human comparisons; validated automated judges |
 | **Task correctness** | Does it recover the known answer or meet the specified target? | Reference metrics, verified annotations |
 | **Creative control** | Does it follow instructions and respond predictably to changes? | Constraint tests, counterfactual prompts, parameter sweeps |
 | **Preservation** | Does an edit, effect or separation keep what should stay? | Reference signals, musical features, human verification |
@@ -59,7 +59,7 @@ Every published result must be traceable to a **versioned task, system configura
 | --- | --- |
 | **Task & dataset** | Task version, input, reference (if any), expected output and acceptance rules |
 | **System configuration** | Exact version, settings, inference budget, provider, hardware, seed where supported, test date |
-| **Evaluation** | Reference metrics, human protocol or judge configuration, with versions |
+| **Evaluation** | Reference metrics, human protocol or automated-judge configuration, with versions |
 | **Evidence** | Input and output hashes, per-item measurements, failures, retries, evaluator uncertainty |
 | **Publication rights** | What may be published: audio, lyrics, annotations, or metrics only |
 
@@ -124,13 +124,13 @@ AI judges' votes are **never pooled with people's**. They form a separate AI-jud
 
 ### Guests
 
-Anyone can try battles without an account. The first battle makes a **guest** account in that browser (named like `@guest-3f9a1c07e2`), kept by a cookie for up to a year. Guests are dealt the same blind battles under the same listening rules, and see their history and the systems they prefer, but **their votes never enter any leaderboard** or public vote count: one browser is not one listener, and nothing stops a script from starting many guests. Every page tells a guest so.
+Anyone can try battles without an account. The first battle makes a **guest** account in that browser (named like `@guest-3f9a1c07e2`), kept by a cookie for up to a year. Guests are dealt the same blind battles under the same listening rules, and see their history and the systems they prefer, but **their votes never enter any leaderboard** or public vote count: one browser is not one judge, and nothing stops a script from starting many guests. Every page tells a guest so.
 
 A guest who registers keeps the same account, with a username and a passkey added: its history stays, and its votes count from then on, as anyone's would. A guest can also remove its account, with every battle it took part in. Guests who never voted are removed after a week.
 
 ### Your own rankings
 
-Every listener, guest or registered, sees which systems they have preferred so far: per benchmark, the share of each system's battles they gave it (a tie counts half; *both are bad* counts as a loss for both). It is shown after each vote, on the listener's *Battles* page and on their public profile. It describes one person's taste, has no uncertainty attached and is not a rating; it only adds up votes that are already finished, and never says which battle had which system.
+Every judge, guest or registered, sees which systems they have preferred so far: per benchmark, the share of each system's battles they gave it (a tie counts half; *both are bad* counts as a loss for both). It is shown after each vote, on the judge's *Battles* page and on their public profile. It describes one person's taste, has no uncertainty attached and is not a rating; it only adds up votes that are already finished, and never says which battle had which system.
 
 ### Publication gates
 

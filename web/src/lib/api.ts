@@ -187,9 +187,9 @@ export interface AdminBattle {
 	createdAt: string;
 	votedAt: string | null;
 	unlistenable: 'a' | 'b' | 'both' | null;
-	/** Why the listener chose as they did, in their own words. */
+	/** Why the judge chose as they did, in their own words. */
 	comment: string | null;
-	/** open: dealt and still returned to its listener; skipped: Skip pressed, that pair never comes back; put_back: New battle or changed preferences, the pair may come back; abandoned: unanswered for over an hour, may come back. */
+	/** open: dealt and still returned to its judge; skipped: Skip pressed, that pair never comes back; put_back: New battle or changed preferences, the pair may come back; abandoned: unanswered for over an hour, may come back. */
 	status: 'voted' | 'skipped' | 'put_back' | 'open' | 'abandoned';
 	choice: 'a' | 'b' | 'tie' | 'both_bad' | null;
 	adherence: 'a' | 'b' | 'tie' | null;
@@ -432,7 +432,7 @@ export const battleHref = (id: string) => `/battle/${id.replaceAll('-', '')}`;
 export const adminBattleHref = (id: string) => `/admin/battles/${id.replaceAll('-', '')}`;
 
 /** One battle as anyone may see it (GET /battles/{id}). Systems are named
- * (reveal) only to its listener and editors until the experiment closes. */
+ * (reveal) only to its judge and editors until the experiment closes. */
 export interface PublicBattle {
 	id: string;
 	experiment: string;
@@ -449,7 +449,7 @@ export interface PublicBattle {
 	adherence: 'a' | 'b' | 'tie' | null;
 	reasons: string[];
 	unlistenable: 'a' | 'b' | 'both' | null;
-	/** The request and both songs; present for voted battles, and for the listener's own. */
+	/** The request and both songs; present for voted battles, and for the judge's own. */
 	battle: Battle | null;
 	reveal: Reveal | null;
 }
@@ -488,7 +488,7 @@ export const LANGUAGE_LABEL: Record<string, string> = {
 
 export const genreLabel = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('-', ' ');
 
-/** How one system fared in one listener's own votes. */
+/** How one system fared in one judge's own votes. */
 export interface Preference {
 	system: string;
 	name: string;
@@ -502,7 +502,7 @@ export interface Preference {
 	score: number;
 }
 
-/** One listener's own ranking in one benchmark: their taste, not a rating. */
+/** One judge's own ranking in one benchmark: their taste, not a rating. */
 export interface TasteBoard {
 	family: string;
 	slug: string;

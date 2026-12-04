@@ -13,7 +13,7 @@ order: 50
 
 **Bradley–Terry model**: A statistical model that turns pairwise comparisons into ratings with uncertainty. MIB uses tie-aware variants, fitted per task.
 
-**Cannot judge**: An abstention, for example when audio fails to play or the listener lacks the context.
+**Cannot judge**: An abstention, for example when audio fails to play or the judge lacks the context.
 
 **Completion rate**: The share of attempts that produced a usable output. Reported separately from quality.
 
@@ -27,7 +27,9 @@ order: 50
 
 **Intended / observed genre**: Genres the brief asked for vs genres actually detected in the output.
 
-**Judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Judges are validated before use.
+**Judge**: Anyone who votes in battles: a person, a guest, or an *AI judge* (a model voting through its own account, ranked on a separate board).
+
+**Automated judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Automated judges are validated before use.
 
 **Modality gap**: The difference in accuracy between symbolic and audio versions of the same musical question.
 

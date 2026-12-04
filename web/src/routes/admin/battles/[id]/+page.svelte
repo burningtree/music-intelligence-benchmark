@@ -8,7 +8,7 @@
 	const secs = (s: number | null) => (s == null ? '–' : `${Math.round(s)}s`);
 	const STATUS: Record<string, string> = {
 		voted: 'Voted',
-		open: 'Open: waiting for its listener',
+		open: 'Open: waiting for its judge',
 		skipped: 'Skipped: this pair never comes back to them',
 		put_back: 'Put back: the pair may come again',
 		abandoned: 'Abandoned: unanswered for over an hour'
