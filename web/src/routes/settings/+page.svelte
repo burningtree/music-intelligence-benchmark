@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import { api, ApiError, type Me } from '#lib/api.ts';
 	import { addPasskey, passkeyError } from '#lib/passkeys.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -151,6 +152,9 @@
 
 	<section class="card">
 		<h3>Passkeys</h3>
+		{#if page.url.searchParams.has('link')}
+			<p class="notice">You signed in with a one-time link. Add a passkey for this site now: the link works only once.</p>
+		{/if}
 		<p class="muted small">Add a passkey on another device so you can still sign in if you lose this one.</p>
 		<ul class="keys">
 			{#each data.passkeys as k (k.id)}

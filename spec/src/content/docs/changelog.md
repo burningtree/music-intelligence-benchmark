@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
 
+## v0.18 · December 2026
+
+**Platform**
+- The benchmark site and its API run on a server at [musicintelligence.xyz](https://musicintelligence.xyz), from the latest development version. Songs are still generated on our own machines and published to it.
+- Editors can send a listener a one-time sign-in link to add a passkey, for example after the move to the new domain.
+
 ## v0.17 · December 2026
 
 **Platform**

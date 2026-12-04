@@ -316,6 +316,33 @@ func TestPasskeyFlow(t *testing.T) {
 		t.Fatalf("reasons not filtered to the protocol list: %v", reasons)
 	}
 
+	// One-time sign-in link: signs in once, then is spent.
+	linkTok := "test-link-" + username
+	if _, err := srv.db.Exec(ctx, `INSERT INTO login_links (token_hash, user_id, expires_at)
+		SELECT $1, id, now() + interval '5 minutes' FROM users WHERE username = $2`, hashToken(linkTok), username); err != nil {
+		t.Fatal(err)
+	}
+	jar2, _ := cookiejar.New(nil)
+	noRedirect := &http.Client{Jar: jar2, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	res, err = noRedirect.Get(ts.URL + "/api/auth/link/" + linkTok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != 303 || res.Header.Get("Location") != "/settings?link=1" {
+		t.Fatalf("login link: %d %s", res.StatusCode, res.Header.Get("Location"))
+	}
+	linked := &client{t: t, base: ts.URL, http: &http.Client{Jar: jar2}}
+	var lm Me
+	if code := linked.do("GET", "/api/me", nil, &lm); code != 200 || lm.Username != username {
+		t.Fatalf("signed in by link: %d %+v", code, lm)
+	}
+	res, _ = noRedirect.Get(ts.URL + "/api/auth/link/" + linkTok)
+	res.Body.Close()
+	if res.Header.Get("Location") != "/signin?link=expired" {
+		t.Fatalf("a spent link must not sign in again: %s", res.Header.Get("Location"))
+	}
+
 	// AI judges: an editor creates a service account and gets its key once; the
 	// key deals and votes like a session, needs a written reason instead of
 	// listen time, never opens editor pages, and stops working when revoked.

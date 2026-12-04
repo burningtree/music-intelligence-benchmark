@@ -27,6 +27,9 @@
 	<div class="card box">
 		<p class="eyebrow">Welcome back</p>
 		<h1>Sign in</h1>
+		{#if page.url.searchParams.get('link') === 'expired'}
+			<p class="error">That sign-in link has expired or was already used. Ask an editor for a new one.</p>
+		{/if}
 		<p class="muted">Use the passkey you saved when you joined. Your device will ask which account to use.</p>
 		<button class="btn btn-primary submit" onclick={go} disabled={busy}>
 			{busy ? 'Waiting for your passkey…' : 'Sign in with passkey'}

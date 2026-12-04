@@ -88,6 +88,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/login/begin", s.loginBegin)
 	mux.HandleFunc("POST /api/auth/login/finish", s.loginFinish)
 	mux.HandleFunc("POST /api/auth/logout", s.logout)
+	mux.HandleFunc("GET /api/auth/link/{token}", s.loginLink)
 
 	mux.HandleFunc("GET /api/me", s.requireUser(s.me))
 	mux.HandleFunc("PATCH /api/me", s.requireUser(s.updateMe))

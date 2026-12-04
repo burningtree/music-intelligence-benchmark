@@ -1,0 +1,13 @@
+[Unit]
+Description=MIB web app (SvelteKit)
+After=mib-api.service
+
+[Service]
+EnvironmentFile=@APP@/mib.env
+WorkingDirectory=@APP@/repo/web
+ExecStart=/usr/bin/node build/index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

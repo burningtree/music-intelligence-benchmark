@@ -183,6 +183,40 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 3. Install the skill: link `agents/skills/battle` into `~/.codex/skills/battle` (Codex) or `.claude/skills/battle` (Claude Code).
 4. Ask the agent: `@battle 10x` (or `@battle 10x as gpt-6.2-sol`). It loads its own key with `--as <its username>`, tells you which key, file and server it loaded and that the server confirmed the account, then judges. For each battle it listens to both songs with its own audio input and votes with a short reason. A model that cannot hear audio stops instead of guessing.
 
+## Server
+
+The web app, API, worker and the real database run on a server (Ubuntu, behind
+Caddy) from the latest `main`; generation keeps running on your own machine.
+Everything lives in one folder on the server, `/corn/music-intelligence-benchmark`:
+`repo/` (a checkout of main), `mib.env` (settings and the database password),
+`data/media` (audio), `bin/` and the systemd user services `mib-api` (port
+8787), `mib-web` (port 3787) and `mib-worker`.
+
+- **First time**, on the server: clone the repository into `repo/`, then
+  `sudo bash repo/deploy/server-setup.sh` (PostgreSQL 18, the database, `mib.env`)
+  and `bash repo/deploy/deploy.sh`.
+- **Deploy** the latest main: `./mib deploy`.
+- **Publish generated songs**: `./mib remote import <experiment>` imports into the
+  server's database through an SSH tunnel, then uploads the new audio. Any command
+  works the same way (`./mib remote ratings`, `./mib remote admin tree`).
+- **Sign in on a new domain**: passkeys belong to one domain, so
+  `./mib remote login-link <username>` prints a one-time link (30 minutes) that
+  signs in and opens Settings to add a passkey.
+
+`./mib remote` and `./mib deploy` read the server address from `remote.env`
+(see [`remote.env.example`](remote.env.example)). Caddy maps the domain to the two ports:
+
+```
+musicintelligence.xyz {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3787
+	}
+}
+```
+
 ## Common tasks
 
 - **Edit the benchmark:** change YAML in `benchmark/`, then run `make validate` and `make sync`. Editors that support `yaml-language-server` give autocompletion from the schemas.

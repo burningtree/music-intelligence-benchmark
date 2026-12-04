@@ -7,6 +7,8 @@ import { CliError, closeDb, db, fail } from './env.ts';
 import { callTool, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
 import { compute, computeAll, worker } from './ratings.ts';
 import { server } from './server.ts';
+import { deploy, remote } from './remote.ts';
+import { randomBytes, createHash } from 'node:crypto';
 
 const HELP = `mib — Music Intelligence Benchmark tools
 
@@ -39,10 +41,19 @@ Results
 
 Admin
   admin [username] [--revoke]      let a user open the admin pages (battle log); no name lists admins
+  login-link <username>            a one-time sign-in link (30 min) to add a passkey, e.g. after
+                                   moving to a new domain
+
+Server (settings in remote.env)
+  remote <command…>                run a command against the server's database, then upload new
+                                   audio: mib remote import <experiment>, mib remote ratings
+  deploy                           update the server to the latest main and restart it
 
 Systems are named as in benchmark/systems: ace-music/v1 or ace-music__v1.`;
 
 async function main(argv: string[]) {
+	// Everything after "remote" is another mib command, with its own options.
+	if (argv[0] === 'remote') return remote(argv.slice(1));
 	const { values: o, positionals: [cmd, ...rest] } = parseArgs({
 		args: argv,
 		allowPositionals: true,
@@ -95,6 +106,10 @@ async function main(argv: string[]) {
 			return worker();
 		case 'admin':
 			return admin(rest[0], !!o.revoke);
+		case 'login-link':
+			return loginLink(need(rest[0], '<username>'));
+		case 'deploy':
+			return deploy();
 		default:
 			console.log(HELP);
 	}
@@ -122,4 +137,17 @@ async function admin(username: string | undefined, revoke: boolean) {
 	const rows = await sql`UPDATE users SET is_admin = ${!revoke} WHERE lower(username) = lower(${username}) RETURNING username`;
 	if (!rows.length) fail(`no user ${username}`);
 	console.log(`${rows[0].username} ${revoke ? 'is no longer an admin' : 'is an admin: the battle log is at /admin'}`);
+}
+
+/** A one-time sign-in link: passkeys belong to one domain, so this is how an
+ * account reaches a new domain (or a listener who lost every passkey gets back). */
+async function loginLink(username: string) {
+	const token = randomBytes(32).toString('base64url');
+	const hash = createHash('sha256').update(token).digest();
+	const rows = await db()`INSERT INTO login_links (token_hash, user_id, expires_at)
+		SELECT ${hash}, id, now() + interval '30 minutes' FROM users WHERE lower(username) = lower(${username}) AND kind = 'person'
+		RETURNING user_id`;
+	if (!rows.length) fail(`no listener ${username} (AI judges sign in with API keys)`);
+	const base = (process.env.MIB_PUBLIC_URL || 'http://localhost:5173').replace(/\/$/, '');
+	console.log(`One-time sign-in link for ${username}, valid 30 minutes:\n${base}/api/auth/link/${token}`);
 }

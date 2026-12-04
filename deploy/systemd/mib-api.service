@@ -1,0 +1,12 @@
+[Unit]
+Description=MIB API (Go)
+After=network-online.target
+
+[Service]
+EnvironmentFile=@APP@/mib.env
+ExecStart=@APP@/bin/mib-api
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

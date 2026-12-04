@@ -264,6 +264,27 @@ func (s *Server) requireAdmin(h http.HandlerFunc) http.HandlerFunc {
 	})
 }
 
+// loginLink signs in with a one-time link from `mib login-link` and opens
+// Settings, where the listener adds a passkey for this domain.
+func (s *Server) loginLink(w http.ResponseWriter, r *http.Request) {
+	var userID string
+	err := s.db.QueryRow(r.Context(), `UPDATE login_links l SET used_at = now() FROM users u
+		WHERE l.token_hash = $1 AND l.used_at IS NULL AND l.expires_at > now() AND u.id = l.user_id AND u.kind = 'person'
+		RETURNING l.user_id::text`, hashToken(r.PathValue("token"))).Scan(&userID)
+	if isNotFound(err) {
+		http.Redirect(w, r, "/signin?link=expired", http.StatusSeeOther)
+		return
+	} else if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if err := s.startSession(r.Context(), w, userID); err != nil {
+		s.internal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/settings?link=1", http.StatusSeeOther)
+}
+
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if ck, err := r.Cookie(sessionCookie); err == nil {
 		_, _ = s.db.Exec(r.Context(), `DELETE FROM sessions WHERE token_hash = $1`, hashToken(ck.Value))
