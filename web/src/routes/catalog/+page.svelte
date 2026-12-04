@@ -275,7 +275,7 @@
 					yet.{/if}
 			</p>
 			<p class="muted small">
-				Know something that belongs here? <a href="https://github.com/burningtree/music-intelligence-benchmark/issues/new" rel="external">Suggest it on GitHub</a>.
+				Know something that belongs here? <a href="https://github.com/music-intelligence/music-intelligence-benchmark/issues/new" rel="external">Suggest it on GitHub</a>.
 			</p>
 		</div>
 	{/if}

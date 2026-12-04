@@ -5,7 +5,8 @@ import { unified } from '@astrojs/markdown-remark';
 import { remarkCallouts, rehypeTableWrap, rehypeBaseLinks } from './src/lib/remark-callouts.mjs';
 
 // Served from GitHub Pages at https://spec.musicintelligence.xyz/ (custom domain, so no base path).
-// Old https://burningtree.github.io/music-intelligence-benchmark/… links are redirected there by GitHub.
+// Old https://burningtree.github.io/music-intelligence-benchmark/… links (from before the repository moved to the
+// music-intelligence organisation) are redirected there by GitHub.
 const base = '';
 
 export default defineConfig({

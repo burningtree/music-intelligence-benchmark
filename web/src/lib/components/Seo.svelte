@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const SITE_NAME = 'Music Intelligence Benchmark';
-	export const GITHUB_URL = 'https://github.com/burningtree/music-intelligence-benchmark';
+	export const GITHUB_URL = 'https://github.com/music-intelligence/music-intelligence-benchmark';
 	/** Trim a text to a search-snippet length, at a word boundary. */
 	export function snippet(text: string, max = 160): string {
 		const t = text.replace(/\s+/g, ' ').trim();

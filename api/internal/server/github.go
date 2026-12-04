@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	githubRepo  = "burningtree/music-intelligence-benchmark"
+	githubRepo  = "music-intelligence/music-intelligence-benchmark"
 	githubEvery = 15 * time.Minute
 )
 

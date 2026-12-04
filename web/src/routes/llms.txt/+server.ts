@@ -55,7 +55,7 @@ export async function GET({ fetch, url }) {
 		`- [Rankings as JSON](${o}/api/leaderboards): every benchmark's current ranking`,
 		`- [Catalog as JSON](${o}/api/catalog): every catalogued model with its ratings`,
 		`- [MCP server](${o}/api/mcp): for AI judges, with an API key or OAuth; tools to deal a battle, listen and vote`,
-		`- [Source code](https://github.com/burningtree/music-intelligence-benchmark): the web app, API, CLI and specification`,
+		`- [Source code](https://github.com/music-intelligence/music-intelligence-benchmark): the web app, API, CLI and specification`,
 		'',
 		'## Optional',
 		'',

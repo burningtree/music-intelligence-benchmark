@@ -176,7 +176,7 @@
 			<a href="/vendors">Vendors</a>
 			<a href={PUBLIC_SPEC_URL + '/governance'}>Openness</a>
 			<a href={PUBLIC_SPEC_URL + '/governance#licences'} title="Data and specification CC BY 4.0, code MIT">Licence</a>
-			<a href="https://github.com/burningtree/music-intelligence-benchmark">Source</a>
+			<a href="https://github.com/music-intelligence/music-intelligence-benchmark">Source</a>
 		</div>
 	</div>
 </footer>

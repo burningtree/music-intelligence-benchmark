@@ -5,7 +5,12 @@ part: appendix
 order: 51
 ---
 
-The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/burningtree/music-intelligence-benchmark/commits/main).
+The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
+
+## v0.42 · 4 December 2026
+
+**Specification**
+- The source repository moved to the [music-intelligence](https://github.com/music-intelligence) organisation on GitHub: [music-intelligence/music-intelligence-benchmark](https://github.com/music-intelligence/music-intelligence-benchmark). Every link points there; old links are redirected by GitHub.
 
 ## v0.41 · 4 December 2026
 
@@ -194,7 +199,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 
 **Platform**
 - The specification moved to [spec.musicintelligence.xyz](https://spec.musicintelligence.xyz). Old links to burningtree.github.io are redirected.
-- The header of the specification and of the benchmark site links to the [source code on GitHub](https://github.com/burningtree/music-intelligence-benchmark).
+- The header of the specification and of the benchmark site links to the [source code on GitHub](https://github.com/music-intelligence/music-intelligence-benchmark).
 
 ## v0.16 · 4 December 2026
 

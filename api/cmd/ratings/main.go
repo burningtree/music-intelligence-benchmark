@@ -10,7 +10,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/burningtree/music-intelligence-benchmark/api/internal/ratings"
+	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

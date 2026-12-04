@@ -118,7 +118,7 @@
 					<a class="btn btn-signal" href="/battle">{judge ? 'Continue judging' : 'Start judging'} →</a>
 				{/if}
 				<a class="btn" href="/benchmarks">See the rankings</a>
-				<GithubStars large url={data.github?.url ?? 'https://github.com/burningtree/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
+				<GithubStars large url={data.github?.url ?? 'https://github.com/music-intelligence/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
 			</div>
 			<p class="trust">
 				<span>Free</span><span>Try it without an account</span><span>Open data, CC BY 4.0</span>
