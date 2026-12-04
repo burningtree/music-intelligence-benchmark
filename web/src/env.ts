@@ -8,6 +8,6 @@ export const variables = defineEnvVars({
 	PUBLIC_SPEC_URL: {
 		public: true,
 		description: 'Base URL of the specification site (without trailing slash).',
-		schema: (v) => v || 'https://burningtree.github.io/music-intelligence-benchmark/spec'
+		schema: (v) => v || 'https://spec.musicintelligence.xyz/spec'
 	}
 });

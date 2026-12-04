@@ -4,11 +4,12 @@ import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import { remarkCallouts, rehypeTableWrap, rehypeBaseLinks } from './src/lib/remark-callouts.mjs';
 
-// Served from GitHub Pages at https://burningtree.github.io/music-intelligence-benchmark/
-const base = '/music-intelligence-benchmark';
+// Served from GitHub Pages at https://spec.musicintelligence.xyz/ (custom domain, so no base path).
+// Old https://burningtree.github.io/music-intelligence-benchmark/… links are redirected there by GitHub.
+const base = '';
 
 export default defineConfig({
-  site: 'https://burningtree.github.io',
+  site: 'https://spec.musicintelligence.xyz',
   base,
   integrations: [mdx()],
   // Methodology pages merged in v0.11: keep the old addresses working.

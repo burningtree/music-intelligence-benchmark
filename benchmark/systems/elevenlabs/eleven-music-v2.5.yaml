@@ -23,7 +23,7 @@ generate:
   server:
     url: https://api.elevenlabs.io/v1/mcp
     auth: oauth
-    client_metadata_url: https://burningtree.github.io/music-intelligence-benchmark/oauth/mib-cli.json   # ElevenLabs has no dynamic registration
+    client_metadata_url: https://spec.musicintelligence.xyz/oauth/mib-cli.json   # ElevenLabs has no dynamic registration
   model_version: eleven_music_v2_5
   tool: creative_add_flow_node
   arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: custom, lyrics: "{{lyrics}}" } }

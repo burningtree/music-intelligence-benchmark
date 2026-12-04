@@ -1,5 +1,5 @@
 {
-  "client_id": "https://burningtree.github.io/music-intelligence-benchmark/oauth/mib-cli.json",
+  "client_id": "https://spec.musicintelligence.xyz/oauth/mib-cli.json",
   "client_name": "mib (Music Intelligence Benchmark CLI)",
   "client_uri": "https://github.com/burningtree/music-intelligence-benchmark",
   "redirect_uris": ["http://127.0.0.1:33418/callback"],

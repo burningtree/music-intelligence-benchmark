@@ -202,6 +202,11 @@ svg {
   background: var(--surface-2);
   color: var(--ink);
 }
+.top-nav a.gh {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+}
 .top-nav a[aria-current='page'] {
   color: var(--ink);
   background: var(--surface-2);
