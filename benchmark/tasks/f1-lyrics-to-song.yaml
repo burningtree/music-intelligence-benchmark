@@ -10,7 +10,7 @@ title: Lyrics-to-song
 capability: generate_song
 protocol: ab-battle
 inputs:
-  brief: lyrics@v1
+  brief: lyrics@v2           # v1's ten basic songs plus fifteen harder ones (moved from v1 in December 2026)
   supplied: [prompt, lyrics]   # the only brief fields models receive and voters see as the request
 output:
   max_duration_s: 300

@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=../../packages/schemas/experiment.json
-# Lyrics-to-song on the ten basic songs (lyrics@v1): every system sings the same
-# supplied lyrics in the style the prompt describes, so YuE2, ACE-Step and Suno
-# can be compared directly. Every system runs under the same conditions: the same
+# Lyrics-to-song on the lyrics briefs (task f1-lyrics-to-song): every system sings
+# the same supplied lyrics in the style the prompt describes, so YuE2, ACE-Step and
+# Suno can be compared directly. It began on lyrics@v1 (ten basic songs); the task
+# moved to lyrics@v2 while it was active, adding fifteen harder briefs, so votes
+# cast before that cover only the first ten. Read results by difficulty as well. Every system runs under the same conditions: the same
 # supplied prompt and lyrics, the same number of kept takes, and its declared
 # output policy (every take is kept).
 # Status moves draft → active → closed. Open voting once at least two systems
