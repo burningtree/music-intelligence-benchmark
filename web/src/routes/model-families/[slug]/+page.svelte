@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FamilyChip from '#lib/components/FamilyChip.svelte';
 	// A model family's page: its models side by side (status, ratings with
 	// intervals, what each can do), how they did against each other and
 	// against everyone else, their shared history, and the families they
@@ -261,7 +262,7 @@
 		<dd>{#each makers as v, i (v.id)}{i ? ', ' : ''}<a href="/vendors/{v.id}">{v.name}</a>{/each}</dd>
 		{#if does.length}
 			<dt>What it does</dt>
-			<dd>{#each does as f, i (f!.code)}{i ? ', ' : ''}<a href="/catalog?type={f!.slug}">{f!.title}</a>{/each}</dd>
+			<dd class="chips">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd>
 		{/if}
 		{#if released.length}
 			<dt>Released</dt>
@@ -977,5 +978,10 @@
 		.h2h li {
 			grid-template-columns: minmax(0, 1fr) 70px 52px;
 		}
+	}
+	dd.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
 	}
 </style>

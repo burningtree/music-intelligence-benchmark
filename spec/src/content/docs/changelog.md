@@ -12,7 +12,7 @@ The specification is versioned as **v0.N** while it is a draft. Every published 
 **Site**
 - The [catalog](https://musicintelligence.xyz/catalog) table fits the page again. *What it does* shows the capabilities that fit at full width, and a **+N** chip lists the rest on hover. Long names and makers are shortened with an ellipsis. On narrower screens the *Kind* and *What it does* columns step aside, since the filters above the table cover both. Rows stay one height.
 - Fixed model pages that failed to open from a link when a model's website was also listed among its links, for example ACE Music v1 Flash.
-- On model pages, *What it does* shows each family as a chip in its area's colour with its code (F1, F5…), as in the catalog.
+- On model and model family pages, *What it does* shows each family as a chip in its area's colour with its code (F1, F5…), as in the catalog.
 
 **Catalog**
 - 91 entries. New: ACE-Step 1.5 XL (ACE Music), Lyria 3 Clip, HeartTranscriptor-oss, MuLaCover, MERT v2 30s, AudioGen, Mureka Co and the Retrieval-based Voice Conversion WebUI.
