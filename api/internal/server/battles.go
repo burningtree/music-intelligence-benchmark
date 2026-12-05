@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -207,16 +208,25 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 2. A random experiment first; if this listener has heard all of it, the next.
+	// First only briefs they have not had lately, in any category; failing that,
+	// a recent one, the latest least likely.
+	recent, err := s.recentBriefs(ctx, u.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
 	rand.Shuffle(len(exps), func(i, j int) { exps[i], exps[j] = exps[j], exps[i] })
-	for _, exp := range exps {
-		id, err := s.deal(r, u.ID, exp, openOnly)
-		if err != nil {
-			s.internal(w, err)
-			return
-		}
-		if id != "" {
-			s.sendBattle(w, r, id, http.StatusCreated)
-			return
+	for _, fresh := range []bool{true, false} {
+		for _, exp := range exps {
+			id, err := s.deal(r, u.ID, exp, openOnly, recent, fresh)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+			if id != "" {
+				s.sendBattle(w, r, id, http.StatusCreated)
+				return
+			}
 		}
 	}
 	if openOnly || len(body.Tasks) > 0 {
@@ -248,7 +258,35 @@ func (s *Server) sendBattle(w http.ResponseWriter, r *http.Request, id string, s
 // deal creates a new battle for the listener in one experiment and returns its
 // id, or "" when there is no pair left that this listener has not been dealt.
 // openOnly limits it to pairs of open-weight systems.
-func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool) (string, error) {
+// recentBattles is how many of a listener's latest battles count as recent:
+// their briefs are not dealt again while another brief is available.
+const recentBattles = 6
+
+// recentBriefs maps the briefs of the listener's latest battles (any experiment,
+// answered or not) to how recent they are: 1 is the latest.
+func (s *Server) recentBriefs(ctx context.Context, userID string) (map[string]int, error) {
+	rows, err := s.db.Query(ctx, `SELECT brief_id FROM battles WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`, userID, recentBattles)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for n := 1; rows.Next(); n++ {
+		var b string
+		if err := rows.Scan(&b); err != nil {
+			return nil, err
+		}
+		if _, ok := out[b]; !ok {
+			out[b] = n
+		}
+	}
+	return out, rows.Err()
+}
+
+// deal makes a new battle for the listener in one experiment, or returns "" when
+// there is nothing left to deal. With fresh, briefs in recent are left out; without
+// it they are allowed, the more recent the less likely.
+func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool, recent map[string]int, fresh bool) (string, error) {
 	ctx := r.Context()
 	// Candidate outputs, grouped by brief. Only systems the experiment lists:
 	// outputs of a system that was taken out (kept for the record) are never offered.
@@ -322,6 +360,12 @@ func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool)
 					continue
 				}
 				wgt := 1 / float64(1+pairVotes[sysPair(cs[i].system, cs[j].system)])
+				if n, ok := recent[cs[i].brief]; ok {
+					if fresh {
+						continue
+					}
+					wgt *= float64(n) / float64(recentBattles+1) // the latest brief least likely
+				}
 				opts = append(opts, option{cs[i], cs[j], wgt})
 				total += wgt
 			}

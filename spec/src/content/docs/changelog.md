@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.50 · 5 December 2026
+
+**Battles**
+- New battles avoid the briefs of your last six battles, in any category, so the same request rarely comes twice in a row. When no other brief is left to hear, a recent one can still come up, the latest least likely. Which systems are paired works as before: pairs with fewer votes are favoured.
+
 ## v0.49 · 5 December 2026
 
 **Battles**
