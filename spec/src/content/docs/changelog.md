@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.53 · 5 December 2026
+
+**Battles**
+- New songs come up much sooner. Each category's share of battles now follows how many of its songs you haven't heard yet, instead of an equal third each. Before, the 71 instrumental and text-to-song songs took two thirds of all battles, and the 440 lyrics-to-song songs only one third. Within a category, pairs with songs that have few or no votes are favoured, as well as pairs of systems with few votes between them. About four in five battles now include a song nobody has voted on yet, up from about one in four.
+
 ## v0.52 · 5 December 2026
 
 **Battles**

@@ -97,7 +97,7 @@ Studies are designed around the **smallest practically meaningful difference**, 
 | Component | Rule |
 | --- | --- |
 | **Sampling** | Stratify by task, prompt genre and listener cohort. Randomise A/B positions. Sample outputs under the declared policy. |
-| **Coverage** | Keep the comparison graph connected with shared anchor configurations. Allocate new battles to under-covered pairs and strata, never based on predicted winners. |
+| **Coverage** | Keep the comparison graph connected with shared anchor configurations. Allocate new battles to under-covered pairs and strata, and to outputs with few votes so new ones are heard soon after they arrive, never based on predicted winners. When battles mix tasks, each task's share follows how many of its outputs the judge has not heard yet, not an equal split. |
 | **Model** | Fit a tie-aware Bradley–Terry model or a suitable hierarchical paired model, **separately for each task**. |
 | **Dependence** | Account for repeated listeners, prompts and outputs (clustered bootstrap or mixed effects). |
 | **Uncertainty** | Publish 95% intervals plus counts of listeners, prompts, outputs, valid votes and failures. Statistically tied ranks are shown as tied. |

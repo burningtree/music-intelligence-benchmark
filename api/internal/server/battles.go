@@ -207,27 +207,48 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2. A random experiment first; if this listener has heard all of it, the next.
-	// First only briefs they have not had lately, in any category; failing that,
-	// a recent one, the latest least likely.
+	// 2. A new battle from every category allowed, mixed. A category's chance
+	// follows how many of its songs this listener has not heard yet, so a big
+	// category, or one with new songs, comes up as often as its size calls for.
+	// First only briefs they have not had lately; failing that, a recent one,
+	// the latest least likely.
 	recent, err := s.recentBriefs(ctx, u.ID)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	rand.Shuffle(len(exps), func(i, j int) { exps[i], exps[j] = exps[j], exps[i] })
 	for _, fresh := range []bool{true, false} {
+		var pools []dealPool
+		var total float64
 		for _, exp := range exps {
-			id, err := s.deal(r, u.ID, exp, openOnly, recent, fresh)
+			p, err := s.dealOptions(ctx, u.ID, exp, openOnly, recent, fresh)
 			if err != nil {
 				s.internal(w, err)
 				return
 			}
-			if id != "" {
-				s.sendBattle(w, r, id, http.StatusCreated)
-				return
+			if len(p.opts) > 0 {
+				pools = append(pools, p)
+				total += p.weight
 			}
 		}
+		if len(pools) == 0 {
+			continue
+		}
+		pick := rand.Float64() * total
+		chosen := pools[len(pools)-1]
+		for _, p := range pools {
+			if pick -= p.weight; pick <= 0 {
+				chosen = p
+				break
+			}
+		}
+		id, err := s.insertBattle(ctx, u.ID, chosen.experiment, pickOption(chosen.opts))
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		s.sendBattle(w, r, id, http.StatusCreated)
+		return
 	}
 	if openOnly || len(body.Tasks) > 0 {
 		writeErr(w, http.StatusNotFound, "exhausted", "You have heard every pair your battle preferences allow for now. Thank you! Change them for more.")
@@ -255,9 +276,6 @@ func (s *Server) sendBattle(w http.ResponseWriter, r *http.Request, id string, s
 	writeJSON(w, status, resp)
 }
 
-// deal creates a new battle for the listener in one experiment and returns its
-// id, or "" when there is no pair left that this listener has not been dealt.
-// openOnly limits it to pairs of open-weight systems.
 // recentBattles is how many of a listener's latest battles count as recent:
 // their briefs are not dealt again while another brief is available.
 const recentBattles = 6
@@ -283,11 +301,28 @@ func (s *Server) recentBriefs(ctx context.Context, userID string) (map[string]in
 	return out, rows.Err()
 }
 
-// deal makes a new battle for the listener in one experiment, or returns "" when
-// there is nothing left to deal. With fresh, briefs in recent are left out; without
-// it they are allowed, the more recent the less likely.
-func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool, recent map[string]int, fresh bool) (string, error) {
-	ctx := r.Context()
+// dealOption is a pair of songs (outputs of one brief) that could be dealt, and its weight.
+type dealOption struct {
+	a, b   candidate
+	weight float64
+}
+
+// dealPool is one experiment's options for the listener. weight is the
+// experiment's chance against the others: 1 + the songs in it the listener has
+// not heard yet.
+type dealPool struct {
+	experiment string
+	opts       []dealOption
+	weight     float64
+}
+
+// dealOptions lists every pair of songs one experiment could deal the listener
+// now. With fresh, briefs in recent are left out; without it they are allowed,
+// the more recent the less likely. A pair's weight favours system pairs with
+// fewer votes, so comparisons stay connected, and songs with fewer votes, so new
+// songs are heard soon after they arrive.
+func (s *Server) dealOptions(ctx context.Context, userID, experiment string, openOnly bool, recent map[string]int, fresh bool) (dealPool, error) {
+	pool := dealPool{experiment: experiment}
 	// Candidate outputs, grouped by brief. Only systems the experiment lists:
 	// outputs of a system that was taken out (kept for the record) are never offered.
 	rows, err := s.db.Query(ctx, `SELECT o.id::text, o.system_id, o.brief_id FROM outputs o
@@ -295,64 +330,68 @@ func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool,
 		JOIN systems s ON s.id = o.system_id
 		WHERE o.experiment_id = $1 AND o.system_id = ANY(e.systems) AND (NOT $2 OR s.weights = 'open')`, experiment, openOnly)
 	if err != nil {
-		return "", err
+		return pool, err
 	}
 	byBrief := map[string][]candidate{}
 	for rows.Next() {
 		var c candidate
 		if err := rows.Scan(&c.id, &c.system, &c.brief); err != nil {
 			rows.Close()
-			return "", err
+			return pool, err
 		}
 		byBrief[c.brief] = append(byBrief[c.brief], c)
 	}
 	rows.Close()
 
-	// Votes per system pair, and output pairs this listener was already dealt
-	// (voted, skipped, or open right now: none is dealt to them again; put-back
-	// and abandoned ones may be).
+	// Votes per system pair and per song, from everyone.
 	pairVotes := map[[2]string]int{}
-	rows, err = s.db.Query(ctx, `SELECT oa.system_id, ob.system_id, count(*) FROM battles b
+	songVotes := map[string]int{}
+	rows, err = s.db.Query(ctx, `SELECT b.output_a::text, b.output_b::text, oa.system_id, ob.system_id FROM battles b
 		JOIN outputs oa ON oa.id = b.output_a JOIN outputs ob ON ob.id = b.output_b
-		WHERE b.experiment_id = $1 AND b.voted_at IS NOT NULL GROUP BY 1, 2`, experiment)
+		WHERE b.experiment_id = $1 AND b.voted_at IS NOT NULL`, experiment)
 	if err != nil {
-		return "", err
+		return pool, err
 	}
 	for rows.Next() {
-		var a, b string
-		var n int
-		if err := rows.Scan(&a, &b, &n); err != nil {
+		var oa, ob, a, b string
+		if err := rows.Scan(&oa, &ob, &a, &b); err != nil {
 			rows.Close()
-			return "", err
+			return pool, err
 		}
-		pairVotes[sysPair(a, b)] += n
-	}
-	rows.Close()
-	seen := map[[2]string]bool{}
-	rows, err = s.db.Query(ctx, `SELECT output_a::text, output_b::text FROM battles WHERE user_id = $1 AND experiment_id = $2
-		AND (voted_at IS NOT NULL OR skipped_at IS NOT NULL OR (put_back_at IS NULL AND created_at > $3))`,
-		userID, experiment, time.Now().Add(-pendingBattleTTL))
-	if err != nil {
-		return "", err
-	}
-	for rows.Next() {
-		var a, b string
-		if err := rows.Scan(&a, &b); err != nil {
-			rows.Close()
-			return "", err
-		}
-		seen[sysPair(a, b)] = true
+		pairVotes[sysPair(a, b)]++
+		songVotes[oa]++
+		songVotes[ob]++
 	}
 	rows.Close()
 
-	// Weighted sampling over all eligible output pairs: pairs of systems with
-	// fewer votes are favoured, so comparisons stay connected.
-	type option struct {
-		a, b   candidate
-		weight float64
+	// Output pairs this listener was already dealt (voted, skipped, or open right
+	// now: none is dealt to them again; put-back and abandoned ones may be), and
+	// the songs they have heard (in a battle they voted on).
+	seen := map[[2]string]bool{}
+	heard := map[string]bool{}
+	rows, err = s.db.Query(ctx, `SELECT output_a::text, output_b::text, voted_at IS NOT NULL FROM battles WHERE user_id = $1 AND experiment_id = $2
+		AND (voted_at IS NOT NULL OR skipped_at IS NOT NULL OR (put_back_at IS NULL AND created_at > $3))`,
+		userID, experiment, time.Now().Add(-pendingBattleTTL))
+	if err != nil {
+		return pool, err
 	}
-	var opts []option
-	var total float64
+	for rows.Next() {
+		var a, b string
+		var voted bool
+		if err := rows.Scan(&a, &b, &voted); err != nil {
+			rows.Close()
+			return pool, err
+		}
+		seen[sysPair(a, b)] = true
+		if voted {
+			heard[a], heard[b] = true, true
+		}
+	}
+	rows.Close()
+
+	// A song with no votes yet counts fully; one with many hardly adds to its pair.
+	novelty := func(id string) float64 { return 1 / float64(1+songVotes[id]) }
+	unheard := map[string]bool{}
 	for _, cs := range byBrief {
 		for i := range cs {
 			for j := i + 1; j < len(cs); j++ {
@@ -360,34 +399,49 @@ func (s *Server) deal(r *http.Request, userID, experiment string, openOnly bool,
 					continue
 				}
 				wgt := 1 / float64(1+pairVotes[sysPair(cs[i].system, cs[j].system)])
+				wgt *= 0.2 + (novelty(cs[i].id)+novelty(cs[j].id))/2
 				if n, ok := recent[cs[i].brief]; ok {
 					if fresh {
 						continue
 					}
 					wgt *= float64(n) / float64(recentBattles+1) // the latest brief least likely
 				}
-				opts = append(opts, option{cs[i], cs[j], wgt})
-				total += wgt
+				pool.opts = append(pool.opts, dealOption{cs[i], cs[j], wgt})
+				for _, c := range []candidate{cs[i], cs[j]} {
+					if !heard[c.id] {
+						unheard[c.id] = true
+					}
+				}
 			}
 		}
 	}
-	if len(opts) == 0 {
-		return "", nil
+	pool.weight = 1 + float64(len(unheard))
+	return pool, nil
+}
+
+// pickOption draws one option, in proportion to its weight.
+func pickOption(opts []dealOption) dealOption {
+	var total float64
+	for _, o := range opts {
+		total += o.weight
 	}
 	pick := rand.Float64() * total
-	chosen := opts[len(opts)-1]
 	for _, o := range opts {
 		if pick -= o.weight; pick <= 0 {
-			chosen = o
-			break
+			return o
 		}
 	}
-	a, b := chosen.a, chosen.b
-	if rand.IntN(2) == 0 { // randomise presentation order
+	return opts[len(opts)-1]
+}
+
+// insertBattle deals the chosen pair to the listener, A and B in random order.
+func (s *Server) insertBattle(ctx context.Context, userID, experiment string, o dealOption) (string, error) {
+	a, b := o.a, o.b
+	if rand.IntN(2) == 0 {
 		a, b = b, a
 	}
 	var id string
-	err = s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b)
+	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b)
 		VALUES ($1, $2, $3, $4, $5) RETURNING id::text`, experiment, userID, a.brief, a.id, b.id).Scan(&id)
 	return id, err
 }

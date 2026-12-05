@@ -118,7 +118,7 @@
 		taste = null;
 		clearBattleState();
 		try {
-			// No experiment chosen: the server picks a random active one.
+			// No experiment chosen: the server mixes every active one, by how much of each the judge hasn't heard.
 			await loadCategories();
 			battle = await api<Battle>('/battles', { method: 'POST', json: toRequest(prefs, categories) });
 			// Each battle has its own address, so it can be reloaded, shared or looked up.
