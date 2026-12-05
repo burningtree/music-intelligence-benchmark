@@ -6,7 +6,7 @@
 # length are told nothing, and the leaderboard notes the difference.
 id: 2026-12-f1-native-instrumental
 task: f1-native-instrumental
-status: draft              # until at least two systems have outputs
+status: active             # mixed into battles with the other F1 categories
 systems:
   - stability/stable-audio-3-medium     # local, official MLX port: told 180 s
   - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: prompt + its instrumental switch, own length

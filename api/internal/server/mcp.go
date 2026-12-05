@@ -78,6 +78,8 @@ var mcpTools = []mcpTool{
 		InputSchema: obj(map[string]any{
 			"experiment": str("Optional: only battles from this experiment."),
 			"open_only":  map[string]any{"type": "boolean", "description": "Optional: only pairs of open-weight systems."},
+			"tasks": map[string]any{"type": "array", "items": map[string]any{"type": "string"},
+				"description": "Optional: only these categories, by task id (f1-text-to-song, f1-lyrics-to-song, f1-native-instrumental). Left out, every category collecting votes is mixed together."},
 		}),
 		Annotations: map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}},
 	{Name: "listen", Title: "Listen to a song",
@@ -276,6 +278,9 @@ func (s *Server) mcpTool(r *http.Request, key, judge, name string, args map[stri
 		}
 		if open, _ := args["open_only"].(bool); open {
 			req["weights"] = "open"
+		}
+		if ts, ok := args["tasks"].([]any); ok && len(ts) > 0 {
+			req["tasks"] = ts
 		}
 		body, status := s.mcpCall(r, key, "POST", "/api/battles", req)
 		if status == http.StatusNotFound {

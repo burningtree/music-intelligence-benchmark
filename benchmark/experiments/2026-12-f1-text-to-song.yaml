@@ -6,7 +6,7 @@
 # where another model writes the lyrics first would be a separate, assisted entry.
 id: 2026-12-f1-text-to-song
 task: f1-text-to-song
-status: draft              # until at least two systems have outputs
+status: active             # mixed into battles with the other F1 categories
 systems:
   - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: description-only mode (its LM writes the lyrics)
   - suno/v6                # official MCP, simple mode: Suno writes the lyrics; audio saved by hand

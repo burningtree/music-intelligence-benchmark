@@ -127,8 +127,9 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	u := userFrom(r)
 	var body struct {
-		Experiment string `json:"experiment"` // optional: empty picks a random active experiment
-		Weights    string `json:"weights"`    // optional: "open" deals only pairs of open-weight systems
+		Experiment string   `json:"experiment"` // optional: empty picks a random active experiment
+		Weights    string   `json:"weights"`    // optional: "open" deals only pairs of open-weight systems
+		Tasks      []string `json:"tasks"`      // optional: only active experiments of these tasks (categories); empty is every one
 	}
 	_ = readJSON(r, &body)
 	if need, err := s.needsRules(r, u); err != nil {
@@ -161,7 +162,8 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 		}
 		exps = []string{body.Experiment}
 	} else {
-		rows, err := s.db.Query(ctx, `SELECT id FROM experiments WHERE status = 'active'`)
+		rows, err := s.db.Query(ctx, `SELECT id FROM experiments WHERE status = 'active'
+			AND (coalesce(cardinality($1::text[]), 0) = 0 OR task_id = ANY($1))`, body.Tasks)
 		if err != nil {
 			s.internal(w, err)
 			return
@@ -176,7 +178,10 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 			exps = append(exps, id)
 		}
 		rows.Close()
-		if len(exps) == 0 {
+		if len(exps) == 0 && len(body.Tasks) > 0 {
+			writeErr(w, http.StatusNotFound, "none_active", "None of the categories you chose is collecting votes right now. Change your battle preferences for more.")
+			return
+		} else if len(exps) == 0 {
 			writeErr(w, http.StatusNotFound, "none_active", "No experiment is collecting votes right now.")
 			return
 		}
@@ -214,8 +219,8 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if openOnly {
-		writeErr(w, http.StatusNotFound, "exhausted", "You have heard every open-weight pair there is for now. Thank you! Change your battle preferences for more.")
+	if openOnly || len(body.Tasks) > 0 {
+		writeErr(w, http.StatusNotFound, "exhausted", "You have heard every pair your battle preferences allow for now. Thank you! Change them for more.")
 		return
 	}
 	writeErr(w, http.StatusNotFound, "exhausted", "You have heard every pair there is for now. Thank you!")

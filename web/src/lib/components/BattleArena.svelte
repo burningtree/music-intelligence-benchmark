@@ -2,7 +2,7 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { invalidate, replaceState } from '$app/navigation';
-	import { api, ApiError, battleHref, type Battle, type Reveal, type TasteBoard } from '#lib/api.ts';
+	import { api, ApiError, battleHref, type Battle, type Experiment, type Reveal, type TasteBoard } from '#lib/api.ts';
 	import Taste from '#lib/components/Taste.svelte';
 	import { announce } from '#lib/achievements.svelte.ts';
 	import GuestNotice from '#lib/components/GuestNotice.svelte';
@@ -12,7 +12,7 @@
 	import { Toggle } from '@ark-ui/svelte/toggle';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
-	import { DEFAULT_PREFS, isDefault, loadPrefs, savePrefs, toRequest, type BattlePrefs } from '#lib/battlePrefs.ts';
+	import { DEFAULT_PREFS, isDefault, loadPrefs, savePrefs, toRequest, type BattlePrefs, type Category } from '#lib/battlePrefs.ts';
 
 	/** A battle to resume (opened at /battle/<id>); without one, the next is dealt. */
 	let { initial = null }: { initial?: Battle | null } = $props();
@@ -47,6 +47,19 @@
 	/** Which battles to deal (see #lib/battlePrefs.ts). Read in the browser before the first battle. */
 	let prefs = $state<BattlePrefs>({ ...DEFAULT_PREFS });
 	let prefsRead = false;
+	/** The categories collecting votes (one per task with an active experiment), mixed unless the judge narrows them. */
+	let categories = $state<Category[]>([]);
+	let categoriesLoaded: Promise<void> | null = null;
+	function loadCategories() {
+		categoriesLoaded ??= api<{ experiment: Experiment }[]>('/experiments')
+			.then((list) => {
+				const seen = new Map<string, string>();
+				for (const { experiment: e } of list) if (e.status === 'active' && !seen.has(e.taskId)) seen.set(e.taskId, e.task);
+				categories = [...seen].map(([id, title]) => ({ id, title }));
+			})
+			.catch(() => {});
+		return categoriesLoaded;
+	}
 	/** New preferences deal a new battle that follows them, like New battle: an unanswered one is put back, not skipped. */
 	function setPrefs(next_: BattlePrefs) {
 		if (loading || sending) return;
@@ -90,7 +103,8 @@
 		lyricsOpen = false;
 		try {
 			// No experiment chosen: the server picks a random active one.
-			battle = await api<Battle>('/battles', { method: 'POST', json: toRequest(prefs) });
+			await loadCategories();
+			battle = await api<Battle>('/battles', { method: 'POST', json: toRequest(prefs, categories) });
 			// Each battle has its own address, so it can be reloaded, shared or looked up.
 			replaceState(battleHref(battle.id), {});
 		} catch (e) {
@@ -247,7 +261,7 @@
 	{:else}
 	<GuestNotice />
 	{#if page.data.me}
-		<BattlePrefsPanel {prefs} disabled={loading || sending} onchange={setPrefs} />
+		<BattlePrefsPanel {prefs} {categories} disabled={loading || sending} onchange={setPrefs} />
 	{/if}
 
 	<div class="top">
@@ -276,7 +290,7 @@
 		<div class="notice"><p>{message}</p></div>
 		<div class="retry">
 			<button class="btn" onclick={next}>Try again</button>
-			{#if !isDefault(prefs)}<button class="btn" onclick={() => setPrefs({ ...DEFAULT_PREFS })}>Reset preferences</button>{/if}
+			{#if !isDefault(prefs, categories)}<button class="btn" onclick={() => setPrefs({ ...DEFAULT_PREFS })}>Reset preferences</button>{/if}
 		</div>
 	{:else if battle}
 		<div class="brief card">

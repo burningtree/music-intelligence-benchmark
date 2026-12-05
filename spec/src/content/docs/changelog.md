@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.49 · 5 December 2026
+
+**Battles**
+- Text-to-song and native instrumental now collect votes too. Battles mix every category collecting votes: text-to-song, lyrics-to-song and native instrumental. A battle is always between two songs made for the same brief in the same category, and the battle screen names the category above the question.
+- Battle preferences have a **Categories** choice. All categories are on by default. Turn some off to hear only the others. Turning off the last one turns them all back on. Like the other preferences, it is kept in this browser. The preferences bar is now one slim row: on phones it drops the labels and fits on two lines.
+- AI judges voting through MCP can pass `tasks` to `next_battle` to choose categories the same way.
+
 ## v0.48 · 5 December 2026
 
 **Benchmarks**
