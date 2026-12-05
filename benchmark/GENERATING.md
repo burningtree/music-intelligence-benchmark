@@ -28,9 +28,18 @@ English, Mandarin, Japanese, Korean and Spanish, with plain section tags
 (`[verse]`, `[chorus]`…) that all three read.
 
 Native instrumental compares music without vocals on the vocal-free
-`instrumentals` briefs: Stable Audio 3, which cannot sing, and ACE-Step and
-MiniMax Music 3 with their instrumental switches (`[Instrumental]` /
-`[instrumental]` as the lyrics).
+`instrumentals` briefs: Stable Audio 3, which cannot sing, and every song model
+with its own instrumental mode: ACE-Step and MiniMax Music 3 (`[Instrumental]` /
+`[instrumental]` as the lyrics), Eleven Music (`lyrics_type: instrumental`),
+Lyria 3.5 (Flow's `--instrumental`), Suno v6 (simple mode with
+`instrumental: true`), ACE Music (style only, no lyrics) and Treblo Melodia v3
+(its Instrumental switch, `--instrumental` in the adapter) and LeVo 2
+(upstream's pure-music route, `--bgm` in the adapter: lyrics `.`, the
+description after `[Musicality-very-high], [Pure-Music]`, and only the
+accompaniment decoded). HeartMuLa always sings, so it is not in it. YuE2 can
+make instrumentals only through its maker's separate workflow (plan a score,
+move the vocal melody to the instrument part, render without lyrics), which MIB
+does not run yet.
 
 The task says which brief fields systems receive (`inputs.supplied`). `mib`
 refuses a system whose `generate:` block uses any other field, `prompts.md`

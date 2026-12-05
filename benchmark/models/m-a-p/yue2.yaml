@@ -24,6 +24,10 @@ links:
     type: repo
 access: [ weights, source ]
 features:
+  instrumental:
+    status: yes
+    source: https://github.com/multimodal-art-projection/YuE
+    note: "Through the maker's instrumental workflow (yue2-music skill, since 25 September 2026): YuE2 plans a score, its vocal melody moves to the instrument part, and the song is rendered without lyrics."
   text-prompt:
     status: yes
     source: https://huggingface.co/m-a-p/YuE2-3B

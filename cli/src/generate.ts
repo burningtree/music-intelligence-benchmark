@@ -67,7 +67,7 @@ interface GenerateConfig {
 	then?: { tool: string; arguments?: Record<string, unknown> }[];
 	/** http: the request that starts a generation. Object values of `form` are sent as JSON text. */
 	submit?: { method?: string; path: string; json?: unknown; form?: Record<string, unknown> };
-	/** Per task: replaces tool/arguments/submit/run/model_version when generating for that task. */
+	/** Per task: replaces tool/arguments/submit/model_version when generating for that task; run is merged key by key. */
 	by_task?: Record<string, Partial<Pick<GenerateConfig, 'tool' | 'arguments' | 'then' | 'submit' | 'run' | 'model_version'>>>;
 	poll?: {
 		tool?: string;
@@ -232,7 +232,9 @@ function placeholders(template: unknown): string[] {
 /** The settings for one task: the system's block with that task's overrides. */
 function forTask(cfg: GenerateConfig, task: string): GenerateConfig {
 	const { by_task, ...base } = cfg;
-	return { ...base, ...(by_task?.[task] ?? {}) };
+	const over = by_task?.[task] ?? {};
+	// A task's run keeps the system's other run settings (cwd, info for the record) unless it sets them.
+	return { ...base, ...over, ...(over.run && base.run ? { run: { ...base.run, ...over.run } } : {}) };
 }
 
 /** A fresh seed per call, recorded with the request so the take can be rerun. */

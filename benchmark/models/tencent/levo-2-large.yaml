@@ -24,6 +24,10 @@ links:
     url: https://github.com/levo-demo/LeVo/blob/main/LICENSE
     type: terms
 features:
+  instrumental:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+    note: "--bgm generates pure music."
   text-prompt:
     status: yes
     source: https://github.com/levo-demo/LeVo

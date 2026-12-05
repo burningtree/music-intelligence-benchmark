@@ -15,6 +15,10 @@ access:
   - api
   - mcp
 features:
+  instrumental:
+    status: yes
+    source: https://acemusic.ai/help/articles/why-can-an-instrumental-still-contain-vocals/
+    note: "Custom mode with no lyrics and the instrumental described in Style."
   text-prompt:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/

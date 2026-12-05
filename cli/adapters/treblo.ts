@@ -120,7 +120,7 @@ async function rejectGate(page: Page) {
 	if (await notice.isVisible()) throw new Error((await notice.innerText()).trim().slice(0, 250));
 }
 
-async function composer(page: Page, prompt: string, lyrics: string | undefined) {
+async function composer(page: Page, prompt: string, lyrics: string | undefined, instrumental = false) {
 	await rejectBlock(page, await page.goto(createUrl, { waitUntil: 'domcontentloaded' }));
 	const model = page.getByRole('button', { name: 'Model', exact: true }).filter({ visible: true });
 	await model.or(page.getByRole('heading', { name: 'Welcome back' })).first().waitFor();
@@ -137,7 +137,15 @@ async function composer(page: Page, prompt: string, lyrics: string | undefined) 
 	const words = page.getByRole('textbox', { name: 'Write your lyrics. Type / for sections.' }).filter({ visible: true });
 	const removeLyrics = page.getByRole('button', { name: 'Remove custom lyrics', exact: true }).filter({ visible: true });
 	const turnOffInstrumental = page.getByRole('button', { name: 'Turn off instrumental', exact: true });
-	if (await turnOffInstrumental.isVisible()) await turnOffInstrumental.click();
+	if (instrumental) {
+		// Treblo's own instrumental switch, next to Custom Lyrics under More options.
+		if (await removeLyrics.isVisible()) await removeLyrics.click();
+		if (!(await turnOffInstrumental.isVisible())) {
+			await options.click();
+			await page.getByRole('menuitemcheckbox', { name: /instrumental/i }).filter({ visible: true }).first().press('Enter');
+		}
+		if (!(await turnOffInstrumental.isVisible())) throw new Error('Treblo instrumental mode could not be verified.');
+	} else if (await turnOffInstrumental.isVisible()) await turnOffInstrumental.click();
 	if (lyrics) {
 		if (!(await words.isVisible())) {
 			await options.click();
@@ -212,9 +220,9 @@ async function downloadTrack(page: Page, action: Locator, file: string, exportAu
 	return { file: basename(file), metadata: { url: page.url(), title, model: 'v3', format: 'wav' } };
 }
 
-async function generate(page: Page, prompt: string, lyrics: string | undefined, output: string, exportAudio = exportInDedicatedChrome) {
+async function generate(page: Page, prompt: string, lyrics: string | undefined, output: string, exportAudio = exportInDedicatedChrome, instrumental = false) {
 	const journal = output + '.state';
-	const request = createHash('sha256').update(JSON.stringify({ prompt, lyrics })).digest('hex');
+	const request = createHash('sha256').update(JSON.stringify(instrumental ? { prompt, lyrics, instrumental } : { prompt, lyrics })).digest('hex');
 	let state: Submission;
 	if (existsSync(journal)) {
 		state = JSON.parse(readFileSync(journal, 'utf8'));
@@ -236,7 +244,7 @@ async function generate(page: Page, prompt: string, lyrics: string | undefined, 
 	} else {
 		if (process.env.MIB_TREBLO_RESUME_PROJECT)
 			throw new Error('No pending Treblo submission exists for this brief and take.');
-		const submit = await composer(page, prompt, lyrics);
+		const submit = await composer(page, prompt, lyrics, instrumental);
 		await submit.click({ trial: true });
 		await rejectGate(page);
 		state = { request, workspace: createUrl };
@@ -254,11 +262,12 @@ async function generate(page: Page, prompt: string, lyrics: string | undefined, 
 async function main() {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
-		options: { prompt: { type: 'string' }, lyrics: { type: 'string' }, output: { type: 'string' } },
+		options: { prompt: { type: 'string' }, lyrics: { type: 'string' }, output: { type: 'string' }, instrumental: { type: 'boolean' } },
 	});
 	const [action] = positionals;
 	if (action !== 'login' && (action !== 'generate' || !values.prompt?.trim() || !values.output))
-		throw new Error('Usage: treblo.ts login | generate --prompt TEXT [--lyrics TEXT] --output PATH');
+		throw new Error('Usage: treblo.ts login | generate --prompt TEXT [--lyrics TEXT | --instrumental] --output PATH');
+	if (values.instrumental && values.lyrics !== undefined) throw new Error('An instrumental takes no lyrics.');
 	if (action === 'generate' && values.lyrics !== undefined && !values.lyrics.trim()) throw new Error('The provided lyrics are empty.');
 
 	if (process.env.MIB_TREBLO_CHROME === 'existing') {
@@ -280,7 +289,7 @@ async function main() {
 				}
 				const session = await browser.newBrowserCDPSession();
 				try {
-					await generate(page, values.prompt!, values.lyrics, values.output!, (tab, wav, file) => exportInExistingChrome(session, tab, wav, file));
+					await generate(page, values.prompt!, values.lyrics, values.output!, (tab, wav, file) => exportInExistingChrome(session, tab, wav, file), !!values.instrumental);
 				} finally {
 					await session.detach().catch(() => {});
 				}
@@ -313,7 +322,7 @@ async function main() {
 			console.log('Treblo creation workspace opened. Browser session saved.');
 			return;
 		}
-		await generate(page, values.prompt!, values.lyrics, values.output!);
+		await generate(page, values.prompt!, values.lyrics, values.output!, exportInDedicatedChrome, !!values.instrumental);
 	} finally {
 		await context.close();
 	}

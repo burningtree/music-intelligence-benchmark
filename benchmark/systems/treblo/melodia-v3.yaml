@@ -7,7 +7,7 @@ weights: closed
 url: https://treblo.com/
 access: Treblo web app (browser automation)
 description: Submit the brief verbatim with Music set to v3. Use Treblo's Custom
-  Lyrics mode when the brief supplies lyrics. Treblo chooses the song length.
+  Lyrics mode when the brief supplies lyrics, and its Instrumental switch for instrumentals. Treblo chooses the song length.
 configurations:
   - id: default
     description: Use Music v3 and default settings.
@@ -26,6 +26,11 @@ generate:
     f1-text-to-song:
       run:
         command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --output, "{{out}}"]
+        output: json
+        timeout_s: 720
+    f1-native-instrumental:   # Treblo's own Instrumental switch, no lyrics
+      run:
+        command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --instrumental, --output, "{{out}}"]
         output: json
         timeout_s: 720
 verified: false # Terms checked. Confirm the model and settings during the first live run.

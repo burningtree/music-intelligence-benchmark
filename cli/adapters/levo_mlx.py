@@ -16,6 +16,10 @@ song. Behaves like upstream SongGeneration where the MLX port does not:
   are mapped to the nearest one it has. The mapping is printed for the record.
 - Description: passed as given (upstream recommends comma-separated tags; the
   benchmark gives every system the brief's own prompt unchanged).
+- Instrumentals (--bgm): upstream's own pure-music route for v2 (generate.py
+  --generate_type bgm): lyrics ".", the description lower-cased after
+  "[Musicality-very-high], [Pure-Music], ", and only the accompaniment stream
+  decoded.
 
 Prints one line starting with "MIB_LEVO " holding JSON about the run, for mib's
 record.
@@ -122,7 +126,8 @@ def generate(model_dir: Path, lyrics: str, description: str, max_duration: float
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--model", required=True, help="MLX checkpoint directory (relative to the checkout or absolute)")
-    p.add_argument("--lyrics", required=True)
+    p.add_argument("--lyrics")
+    p.add_argument("--bgm", action="store_true", help="pure music: upstream's --generate_type bgm")
     p.add_argument("--description", required=True)
     p.add_argument("--max-duration", type=float, required=True, help="the task's limit in seconds")
     p.add_argument("--seed", type=int, required=True)
@@ -130,18 +135,25 @@ def main() -> None:
     p.add_argument("--temperature", type=float, default=0.9)
     p.add_argument("--output", required=True)
     a = p.parse_args()
+    if a.bgm == (a.lyrics is not None):
+        p.error("give --lyrics for a song, or --bgm for pure music")
 
     import yaml
 
     model_dir = Path(a.model).resolve()
     max_dur = float(yaml.safe_load((model_dir / "config.official.yaml").read_text())["max_dur"])
     cap = min(max_dur, a.max_duration)
-    levo_lyrics, mapping = convert_lyrics(a.lyrics)
-    info = {"model": str(model_dir), "model_max_dur": max_dur, "cap_s": cap, "seed": a.seed, "top_k": a.top_k,
+    if a.bgm:
+        levo_lyrics, mapping = ".", []
+        description = "[Musicality-very-high], [Pure-Music], " + a.description.lower()
+    else:
+        levo_lyrics, mapping = convert_lyrics(a.lyrics)
+        description = a.description
+    info = {"gen_type": "bgm" if a.bgm else "mixed", "description": description, "model": str(model_dir), "model_max_dur": max_dur, "cap_s": cap, "seed": a.seed, "top_k": a.top_k,
             "temperature": a.temperature, "lyrics": levo_lyrics, "section_mapping": mapping}
 
     t0 = time.time()
-    tokens, gen = generate(model_dir, levo_lyrics, a.description, cap, a.seed, a.top_k, a.temperature)
+    tokens, gen = generate(model_dir, levo_lyrics, description, cap, a.seed, a.top_k, a.temperature)
     info.update(gen, generate_s=round(time.time() - t0, 1), song_s=round(gen["tokens"] / gen["frame_rate"], 2))
     if gen["tokens"] == 0:
         raise SystemExit("the model ended the song before producing any audio")
@@ -154,7 +166,7 @@ def main() -> None:
         t1 = time.time()
         # absolute(), not resolve(): the venv's python is a symlink to the base interpreter.
         decoder = [str(Path(".venv-decoder/bin/python").absolute()), "scripts/decode_tokens_official.py",
-                   "--mlx-model", str(model_dir), "--tokens", str(npz), "--output", str(Path(a.output).resolve()), "--device", "mps"]
+                   "--mlx-model", str(model_dir), "--tokens", str(npz), "--output", str(Path(a.output).resolve()), "--device", "mps", "--gen-type", "bgm" if a.bgm else "mixed"]
         env = {**os.environ, "PYTORCH_ENABLE_MPS_FALLBACK": "1", "SONGGEN_DEVICE": "mps"}
         r = subprocess.run(decoder, env=env)
         info["decode_s"] = round(time.time() - t1, 1)

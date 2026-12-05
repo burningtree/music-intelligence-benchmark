@@ -28,6 +28,10 @@ access:
   - weights
   - source
 features:
+  instrumental:
+    status: no
+    source: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B
+    note: "Generates songs with vocals from lyrics and style tags; no instrumental mode is documented."
   custom-lyrics:
     status: yes
     source: https://github.com/HeartMuLa/heartlib

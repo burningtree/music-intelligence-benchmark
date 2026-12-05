@@ -31,7 +31,8 @@ configurations:
       Remiqora's YuE2 engine, precision q8_0, melody plan on (cot: full), the
       runtime's default guidance and steps, a fresh seed per take. Each record
       keeps the request, the seed and the engine setup Remiqora reports.
-# Generated through Remiqora's local API (lyrics-to-song only: YuE2 needs lyrics).
+# Generated through Remiqora's local API. Lyrics-to-song only for now: YuE2's
+# instrumentals need its maker's score-conversion workflow, which MIB does not run yet.
 # The app picks its port at start; mib finds it unless REMIQORA_URL is set.
 generate:
   kind: http

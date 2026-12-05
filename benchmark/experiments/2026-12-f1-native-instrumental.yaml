@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=../../packages/schemas/experiment.json
-# Native instrumental pilot on the editors' vocal-free briefs (instrumentals@v1):
+# Native instrumental pilot on the editors' vocal-free briefs (instrumentals@v1), for every
+# system with its own instrumental mode:
 # systems get the description only. Stable Audio 3 cannot choose a length, so it
 # is told the task's requested length (180 s); systems that choose their own
 # length are told nothing, and the leaderboard notes the difference.
@@ -12,6 +13,13 @@ systems:
   - minimax/music3-mlx-4bit             # local, mlx-audio 4-bit: prompt + its instrumental switch, own length
   - elevenlabs/eleven-music-v2.5        # official hosted MCP: its instrumental switch, own length
   - google/lyria-3.5                    # Flow Music (flowmusic-cli --direct): prompt verbatim + its instrumental switch, own length
+  - ace-music/v1                       # official MCP: style only, no lyrics (its instrumental), own length
+  - ace-music/v1.1-preview             # official MCP: style only, no lyrics (its instrumental), own length
+  - suno/v6                            # official MCP: simple mode + its instrumental switch, own length
+  - suno/v6-mini                       # official MCP: simple mode + its instrumental switch, own length
+  - suno/v6-wild                       # official MCP: simple mode + its instrumental switch, own length
+  - treblo/melodia-v3                  # web app: its Instrumental switch, own length
+  - levo/levo2-medium-mlx-4bit         # local, SongGeneration-MLX: upstream's pure-music route (bgm), its own length up to the task's limit
 outputs_per_brief: 2       # two takes, one run each
 selection: all
 seed: 20261203

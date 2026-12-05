@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.48 · 5 December 2026
+
+**Benchmarks**
+- The native instrumental experiment (F1, December 2026) adds the song models MIB can run in their own instrumental mode: ACE Music v1 and v1.1 preview (a style with no lyrics), Suno v6, v6 mini and v6 wild (Suno's instrumental switch, with the description in simple mode), and Treblo Melodia v3 (Treblo's Instrumental switch). Each uses the maker's own switch, never a prompt asking for no vocals. LeVo 2 Medium joins too, through its makers' own pure-music mode. HeartMuLa, which always sings, stays in lyrics-to-song only. YuE2 can make instrumentals only through a separate workflow from its makers, which MIB does not run yet.
+
+**Catalog**
+- Every model MIB runs now says whether it can make an instrumental, with a source. Yes: ACE Music v1 and v1.1 preview, Suno v6, v6 mini and v6 wild, LeVo 2 Medium and Large, SongGeneration, and YuE2 (through its makers' separate instrumental workflow). No: HeartMuLa.
+
 ## v0.47 · 5 December 2026
 
 **Site**

@@ -18,6 +18,10 @@ links:
   - { label: Weights (base-full), url: https://huggingface.co/lglg666/SongGeneration-base-full }
 access: [ weights, source ]
 features:
+  instrumental:
+    status: yes
+    source: https://github.com/levo-demo/LeVo
+    note: "--bgm generates pure music."
   text-prompt:
     status: yes
     source: https://github.com/levo-demo/LeVo

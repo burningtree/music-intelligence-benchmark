@@ -18,6 +18,10 @@ access:
   - mobile
   - mcp
 features:
+  instrumental:
+    status: yes
+    source: https://help.suno.com/en/articles/2462273
+    note: "The Instrumental switch, in Simple and Custom mode."
   text-prompt:
     status: yes
     source: https://help.suno.com/en/articles/13924801
