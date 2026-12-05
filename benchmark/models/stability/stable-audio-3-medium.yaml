@@ -2,7 +2,7 @@
 id: stability/stable-audio-3-medium
 vendor: stability
 name: Stable Audio 3 Medium
-series: Stable Audio
+series: Stable Audio 3
 weights: open
 capabilities:
   - F1

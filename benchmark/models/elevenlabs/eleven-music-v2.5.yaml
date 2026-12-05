@@ -51,7 +51,7 @@ features:
     source: https://elevenlabs.io/docs/api-reference/music/compose
     via:
       - api
-series: Eleven Music
+series: Eleven Music v2
 links:
   - label: Release and downloads
     url: https://elevenlabs.io/blog/music-v2-5-model

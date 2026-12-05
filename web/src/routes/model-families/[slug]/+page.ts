@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import {
 	api,
 	seriesSlug,
@@ -25,7 +25,16 @@ export async function load({ fetch, params, parent }) {
 		api<CapabilityRegistry>('/capabilities', {}, fetch).catch(() => ({ groups: [], features: [], specs: [] }) as CapabilityRegistry)
 	]);
 	const entries = catalog.filter((e) => e.meta.series && seriesSlug(e.meta.series) === params.slug);
-	if (!entries.length) error(404, 'No such model family');
+	if (!entries.length) {
+		// Families used to be broader ("Suno" held v4.5, v5 and v5.5). An old address
+		// goes to the one family it became, or to the maker's page, which lists them all.
+		const heirs = catalog.filter((e) => e.meta.series && seriesSlug(e.meta.series).startsWith(`${params.slug}-`));
+		const names = new Set(heirs.map((e) => e.meta.series!));
+		const vendors = new Set(heirs.map((e) => e.vendor));
+		if (names.size === 1) redirect(308, `/model-families/${seriesSlug([...names][0])}`);
+		if (vendors.size === 1) redirect(308, `/vendors/${[...vendors][0]}`);
+		error(404, 'No such model family');
+	}
 	const name = entries[0].meta.series!;
 	const members = (
 		await Promise.all(

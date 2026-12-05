@@ -2,7 +2,7 @@
 id: openmoss/moss-soundeffect-v2.0
 vendor: openmoss
 name: MOSS-SoundEffect v2.0
-series: MOSS-SoundEffect
+series: MOSS-SoundEffect v2
 weights: open
 capabilities:
   - F4

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: treblo/melodia-v3
+name: Treblo Melodia v3
+model: treblo/melodia-v3
+provider: Treblo
+weights: closed
+url: https://treblo.com/
+access: Treblo web app (browser automation)
+description: Submit the brief verbatim with Music set to v3. Use Treblo's Custom
+  Lyrics mode when the brief supplies lyrics. Treblo chooses the song length.
+configurations:
+  - id: default
+    description: Use Music v3 and default settings.
+output_policy:
+  policy: all
+generate:
+  kind: command
+  model_version: Treblo Melodia v3 (web app)
+  used: { each: "result.songs[].metadata", title: title, lyrics: lyrics }
+  run:
+    command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --lyrics, "{{lyrics}}", --output, "{{out}}"]
+    login: [bun, "{{repo}}/cli/adapters/treblo.ts", login]
+    output: json
+    timeout_s: 720
+  by_task:
+    f1-text-to-song:
+      run:
+        command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --output, "{{out}}"]
+        output: json
+        timeout_s: 720
+verified: false # Terms checked. Confirm the model and settings during the first live run.

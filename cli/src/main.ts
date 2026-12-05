@@ -35,7 +35,7 @@ Generation
   systems tools <system>           list the tools of a system's MCP server
   systems call <system> <tool> [json]
                                    call one tool and print the raw result
-  systems login <system>           sign in to a system's MCP server (OAuth, opens the browser)
+  systems login <system>           open the sign-in flow for a system
   systems logout <system>          forget the stored sign-in
   import <experiment>              import generated audio (a WAV becomes FLAC first)
   flac [experiment]                every WAV under generation/ to FLAC: checked lossless (same

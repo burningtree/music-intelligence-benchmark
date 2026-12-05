@@ -7,6 +7,26 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.47 · 5 December 2026
+
+**Site**
+- **Maker pages** are redesigned. At the top is a summary: how many models and families the maker has, how many have open weights, its best leaderboard placement, and its first release. A **Ratings** chart plots the maker's rated models in colour against every other rated model, by release date, with a table of their ratings below. When a maker is rated on more than one benchmark, a switch picks the benchmark. **Models** are grouped by model family, newest family first, and each card shows release date, status, what the model does and its best rank. A **Timeline** lists releases, announcements and other events, grouped by year.
+
+**Catalog**
+- Model families now follow generations. A family is one generation of a maker's models, not every model it has made:
+  - *Suno* becomes *Suno v5* (v5, v5.5) and *Suno v4.5*.
+  - *Udio* becomes *Udio v1.5* (v1.5, v1.5 Allegro) and *Udio v1*.
+  - *Lyria* becomes *Lyria 3* (3 Clip, 3 Pro), *Lyria 3.5* and *Lyria RealTime*.
+  - *Stable Audio* becomes *Stable Audio 3* (its four models) and *Stable Audio Open*.
+  - *LeVo* becomes *LeVo 2* (Medium, Large) and the original *LeVo* (SongGeneration).
+  - *Mureka* becomes *Mureka V9* (V9, V9.5), and *Eleven Music* becomes *Eleven Music v2* (v2, v2.5).
+  - *Magenta RealTime 2* and *MOSS-SoundEffect v2* are their own families.
+  
+  Old family addresses redirect: to the one family that took over the name, or to the maker's page, which lists them all.
+- Treblo (formerly Sonauto) has its logo: the mark from its own website.
+- ACE Music v1 and ACE Music v1.1 preview write their own lyrics from a description on the ACE Music website, so they can make a song from text alone. Both now say so with a source. Their public API makes an instrumental when given no lyrics.
+- MiniMax Music 3 is one entry. The separate "MiniMax Music 3.0 (API)" entry is folded into it: the API is one way to use the model (and the way it writes lyrics), next to the open weights. Its old page redirects. MIB's hosted MiniMax system is now a variant of the same model.
+
 ## v0.46 · 4 December 2026
 
 **Site**

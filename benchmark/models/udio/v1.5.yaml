@@ -2,7 +2,7 @@
 id: udio/v1.5
 vendor: udio
 name: Udio v1.5
-series: Udio
+series: Udio v1.5
 weights: closed
 capabilities:
   - F1

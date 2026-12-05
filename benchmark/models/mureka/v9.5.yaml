@@ -12,7 +12,7 @@ description: Mureka’s 9.5 song model for description-to-song, supplied lyrics,
   remixing. The API offers automatic duration and a two-to-five-minute target for prompt-to-song or
   instrumental generation without references.
 access: [ web, api ]
-series: Mureka
+series: Mureka V9
 links:
   - label: Model changes
     url: https://www.mureka.ai/blog_en/mureka-v9-5-model-changes.html

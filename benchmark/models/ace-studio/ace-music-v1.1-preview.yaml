@@ -46,6 +46,12 @@ features:
   full-song:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+  lyrics-writing:
+    status: yes
+    note: Writes lyrics from a description on the website. The public API makes an instrumental when no lyrics are given.
+    source: https://acemusic.ai/acemusic-v1-1-preview/
+    via:
+      - web
   lossless:
     status: yes
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/

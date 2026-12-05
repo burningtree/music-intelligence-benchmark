@@ -10,7 +10,7 @@
 // server identity, tool schema, exact arguments, every raw response, timings,
 // download headers and hashes. Secrets (headers, env) are never recorded.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -40,11 +40,12 @@ interface Server {
 	checks?: { path: string; at: string; equals: string | number | boolean }[];
 }
 
-/** kind: command — a local program that writes one song to {{out}}. */
+/** kind: command — a local program that writes audio or a batch receipt to {{out}}. */
 interface Run {
 	cwd?: string;
 	command: string[];
-	output: 'wav' | 'flac' | 'mp3';
+	output: 'wav' | 'flac' | 'mp3' | 'json';
+	login?: string[];
 	/** Run in cwd before generating; their output goes into every record. */
 	info?: string[][];
 	timeout_s?: number;
@@ -279,6 +280,14 @@ async function connect(server: Server, system: string, interactive = process.std
 /** Sign in to a system's MCP server (OAuth) and keep the tokens for later runs. */
 export async function login(system: string) {
 	const { cfg } = configOf(load(), systemId(system));
+	if (cfg.kind === 'command') {
+		const run = cfg.run!;
+		if (!run.login) return console.log(`${system} has no configured sign-in command`);
+		const command = fill(run.login, { repo: repoRoot() }) as string[];
+		const child = Bun.spawn(command, { cwd: run.cwd ? expandEnv(run.cwd, system) : undefined, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' });
+		process.exitCode = await child.exited;
+		return;
+	}
 	if (cfg.server.auth !== 'oauth' || !cfg.server.url) return console.log(`${system} does not sign in with OAuth (see generate.server.auth)`);
 	const client = await connect(cfg.server, system, true);
 	const info = client.getServerVersion();
@@ -1136,7 +1145,7 @@ async function generateCommand(info: CommandInfo, s: Data, job: Job) {
 		Object.assign(record, { exit_code: code, signal: proc.signalCode ?? null, stdout: tail(stdout), stderr: tail(stderr) });
 		save();
 		if (code !== 0) {
-			const reason = clean(stderr + '\n' + stdout).split('\n').filter((l) => l.trim()).pop() ?? '';
+			const reason = clean(stderr.trim() ? stderr : stdout).split('\n').filter((l) => l.trim()).pop() ?? '';
 			throw new Error(Date.now() - started.getTime() >= timeout ? `stopped after ${run.timeout_s ?? 3600}s` : `exit ${code}: ${reason.slice(0, 400)}`);
 		}
 		if (!existsSync(out)) throw new Error(`the command finished but wrote nothing at {{out}}`);
@@ -1144,6 +1153,26 @@ async function generateCommand(info: CommandInfo, s: Data, job: Job) {
 		const after = runInfo(run, info.cwd);
 		const changed = Object.fromEntries(Object.entries(after).filter(([k, v]) => (info.record.info as Record<string, string>)[k] !== v));
 		if (Object.keys(changed).length) record.info_after = changed;
+		if (run.output === 'json') {
+			const receipt = JSON.parse(readFileSync(out, 'utf8'));
+			if (!Array.isArray(receipt.songs) || !receipt.songs.length) throw new Error('the command receipt has no songs');
+			const paths = new Set<string>();
+			const songs = receipt.songs.map((item: { file?: string; metadata?: Record<string, unknown> }): Song => {
+				const file = item.file;
+				if (typeof file !== 'string' || basename(file) !== file || !file.startsWith(basename(out) + '-'))
+					throw new Error('the command receipt names a file outside its staging prefix');
+				const ext = extname(file).toLowerCase();
+				const path = join(dir, file);
+				if (!AUDIO_EXT.includes(ext) || paths.has(path)) throw new Error(`invalid batch audio file ${file}`);
+				paths.add(path);
+				return { bytes: new Uint8Array(readFileSync(path)), ext, download: item.metadata ?? null };
+			});
+			const used = usedBy(cfg, { result: receipt }, brief);
+			if (used) record.used = used;
+			const takes = keepSongs(songs, record, save, cfg, system, job);
+			for (const path of [...paths, out, out + '.state']) rmSync(path, { force: true });
+			return takes;
+		}
 		const bytes = new Uint8Array(readFileSync(out));
 		rmSync(out, { force: true });
 		process.stdout.write('\r');

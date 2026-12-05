@@ -2,7 +2,7 @@
 id: elevenlabs/eleven-music-v2
 vendor: elevenlabs
 name: Eleven Music v2
-series: Eleven Music
+series: Eleven Music v2
 weights: closed
 capabilities:
   - F1

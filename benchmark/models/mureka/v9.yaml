@@ -2,7 +2,7 @@
 id: mureka/v9
 vendor: mureka
 name: Mureka V9
-series: Mureka
+series: Mureka V9
 weights: closed
 capabilities:
   - F1

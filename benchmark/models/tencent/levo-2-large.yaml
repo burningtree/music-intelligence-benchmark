@@ -2,7 +2,7 @@
 id: tencent/levo-2-large
 vendor: tencent
 name: LeVo 2 Large
-series: LeVo
+series: LeVo 2
 weights: open
 capabilities:
   - F1

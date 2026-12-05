@@ -2,7 +2,7 @@
 id: google/magenta-realtime-2
 vendor: google
 name: Magenta RealTime 2
-series: Magenta RealTime
+series: Magenta RealTime 2
 weights: open
 capabilities:
   - F10

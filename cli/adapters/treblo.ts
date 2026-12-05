@@ -1,0 +1,327 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { chromium, type BrowserContext, type CDPSession, type Locator, type Page, type Response } from 'playwright';
+
+const origin = 'https://treblo.com';
+const createUrl = origin + '/create';
+const profile = join(process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'), 'mib', 'treblo', 'browser');
+const editorPath = /^\/editor\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/i;
+const limitMessage = /too many requests|try again later|rate limit|queue is full|generation limit|not enough credits|insufficient credits|verify (?:you are|that you are) human/i;
+const blockMessage = /sorry, you have been blocked|you are unable to access treblo\.com/i;
+
+type Submission = {
+	request: string;
+	workspace: string;
+};
+
+type ExportAudio = (page: Page, wav: Locator, file: string) => Promise<void>;
+
+async function connectToChrome() {
+	const dataDir = process.env.MIB_TREBLO_CHROME_DATA_DIR ??
+		(process.platform === 'darwin' ? join(homedir(), 'Library', 'Application Support', 'Google', 'Chrome') : undefined);
+	const portFile = dataDir && join(dataDir, 'DevToolsActivePort');
+	if (!portFile || !existsSync(portFile))
+		throw new Error('No Chrome debugging session is available. Enable it in chrome://inspect/#remote-debugging and allow the connection in Chrome.');
+	let endpoint: string;
+	try {
+		endpoint = readFileSync(portFile, 'utf8');
+	} catch (error) {
+		if (['EPERM', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? ''))
+			throw new Error('macOS denied access to Chrome’s debugging endpoint. Run the existing-session command from the terminal you used to approve the Chrome connection.');
+		throw error;
+	}
+	const [port, path] = endpoint.trim().split(/\r?\n/);
+	if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535 ||
+		!/^\/devtools\/browser\/[a-f0-9-]+$/i.test(path ?? ''))
+		throw new Error('Chrome did not publish a valid local debugging address.');
+	console.log('Connecting to regular Chrome. Allow the connection if Chrome asks.');
+	return chromium.connectOverCDP(`ws://127.0.0.1:${port}${path}`, { noDefaults: true, isLocal: true });
+}
+
+async function exportInExistingChrome(debuggerSession: CDPSession, page: Page, wav: Locator, file: string) {
+	const tab = await page.context().newCDPSession(page);
+	const [{ frameTree }, { targetInfo }] = await Promise.all([
+		tab.send('Page.getFrameTree'), tab.send('Target.getTargetInfo'),
+	]).finally(() => tab.detach());
+	const directory = realpathSync(mkdtempSync(file + '.chrome-'));
+	const browserContextId: string | undefined = targetInfo.browserContextId;
+	let pending: { guid: string; suggestedFilename: string } | undefined;
+	let cleanup = () => {};
+	try {
+		await debuggerSession.send('Browser.setDownloadBehavior', { browserContextId, behavior: 'allow', downloadPath: directory, eventsEnabled: true });
+		const completed = new Promise<string>((resolve, reject) => {
+			const begin = (event: { frameId: string; guid: string; suggestedFilename: string }) => {
+				if (event.frameId === frameTree.frame.id && !pending) pending = event;
+			};
+			const progress = (event: { guid: string; state: string; filePath?: string }) => {
+				if (!pending || event.guid !== pending.guid) return;
+				if (event.state === 'canceled') reject(new Error('Chrome canceled the Treblo download.'));
+				if (event.state === 'completed') {
+					const path = event.filePath ?? join(directory, basename(pending.suggestedFilename));
+					if (dirname(path) === directory && path.toLowerCase().endsWith('.wav')) resolve(path);
+					else reject(new Error('Chrome did not report a WAV in the staging folder.'));
+				}
+			};
+			const timer = setTimeout(() => reject(new Error('Chrome did not finish the Treblo download within 90 seconds.')), 90_000);
+			cleanup = () => {
+				clearTimeout(timer);
+				debuggerSession.off('Browser.downloadWillBegin', begin);
+				debuggerSession.off('Browser.downloadProgress', progress);
+			};
+			debuggerSession.on('Browser.downloadWillBegin', begin);
+			debuggerSession.on('Browser.downloadProgress', progress);
+		});
+		const [path] = await Promise.all([completed, wav.click()]);
+		renameSync(path, file);
+	} finally {
+		cleanup();
+		await debuggerSession.send('Browser.setDownloadBehavior', { browserContextId, behavior: 'default', eventsEnabled: false }).catch(() => {});
+		if (readdirSync(directory).length === 0) rmdirSync(directory);
+		else console.error(`Chrome left additional files in ${directory}`);
+	}
+}
+
+const exportInDedicatedChrome: ExportAudio = async (page, wav, file) => {
+	const [audio] = await Promise.all([page.waitForEvent('download', { timeout: 90_000 }), wav.click()]);
+	if (!audio.suggestedFilename().toLowerCase().endsWith('.wav')) throw new Error('Treblo did not offer a WAV file.');
+	await audio.saveAs(file);
+};
+
+function publish(path: string, value: unknown) {
+	writeFileSync(path + '.tmp', JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+	renameSync(path + '.tmp', path);
+}
+
+function workspaceUrl(raw: string): string | undefined {
+	const url = new URL(raw, origin);
+	if (url.origin === origin && (url.pathname === '/create' || editorPath.test(url.pathname)))
+		return origin + url.pathname;
+}
+
+async function rejectBlock(page: Page, response?: Response | null) {
+	if (response?.status() === 403 || await page.getByText(blockMessage).filter({ visible: true }).first().isVisible()) {
+		const status = response?.status() === 403 ? ' (HTTP 403)' : '';
+		const ray = response?.headers()['cf-ray'];
+		const reference = ray && /^[a-z0-9-]+$/i.test(ray) ? ` Ray ID: ${ray}.` : '';
+		throw new Error(`Treblo blocked access from this browser session${status}.${reference}`);
+	}
+	if (response?.status() === 429) throw new Error('Treblo rate-limited this browser session.');
+}
+
+async function rejectGate(page: Page) {
+	await rejectBlock(page);
+	if (new URL(page.url()).origin !== origin || new URL(page.url()).pathname === '/login' ||
+		await page.getByRole('link', { name: 'Log in', exact: true }).filter({ visible: true }).first().isVisible())
+		throw new Error('Treblo sign-in is required. Run: ./mib systems login treblo/melodia-v3');
+	const notice = page.getByText(limitMessage).filter({ visible: true }).first();
+	if (await notice.isVisible()) throw new Error((await notice.innerText()).trim().slice(0, 250));
+}
+
+async function composer(page: Page, prompt: string, lyrics: string | undefined) {
+	await rejectBlock(page, await page.goto(createUrl, { waitUntil: 'domcontentloaded' }));
+	const model = page.getByRole('button', { name: 'Model', exact: true }).filter({ visible: true });
+	await model.or(page.getByRole('heading', { name: 'Welcome back' })).first().waitFor();
+	await rejectGate(page);
+	if (!workspaceUrl(page.url())) throw new Error('Treblo opened a page outside the creation workspace.');
+
+	if ((await model.innerText()).trim() !== 'v3') {
+		await model.click();
+		await page.getByText('v3', { exact: true }).filter({ visible: true }).click();
+	}
+	if ((await model.innerText()).trim() !== 'v3') throw new Error('Treblo Music v3 could not be verified.');
+
+	const options = page.getByRole('button', { name: 'More options', exact: true }).filter({ visible: true });
+	const words = page.getByRole('textbox', { name: 'Write your lyrics. Type / for sections.' }).filter({ visible: true });
+	const removeLyrics = page.getByRole('button', { name: 'Remove custom lyrics', exact: true }).filter({ visible: true });
+	const turnOffInstrumental = page.getByRole('button', { name: 'Turn off instrumental', exact: true });
+	if (await turnOffInstrumental.isVisible()) await turnOffInstrumental.click();
+	if (lyrics) {
+		if (!(await words.isVisible())) {
+			await options.click();
+			await page.getByRole('menuitemcheckbox', { name: 'Custom Lyrics', exact: true }).press('Enter');
+		}
+		await words.fill(lyrics);
+	} else if (await removeLyrics.isVisible()) {
+		await removeLyrics.click();
+	}
+	await page.getByRole('textbox', { name: lyrics ? 'Style description' : 'Song description', exact: true }).filter({ visible: true }).fill(prompt);
+	return page.getByRole('button', { name: 'Generate', exact: true }).filter({ visible: true });
+}
+
+async function editor(page: Page, state: Submission, journal: string) {
+	const project = () => editorPath.test(new URL(page.url()).pathname) ? workspaceUrl(page.url()) : undefined;
+	const deadline = Date.now() + 45_000;
+	while (Date.now() < deadline) {
+		await rejectGate(page);
+		const url = project();
+		if (url) {
+			state.workspace = url;
+			publish(journal, state);
+			return;
+		}
+		await Bun.sleep(1_000);
+	}
+	throw new Error('Treblo did not open an editor after submission. To recover the existing tracks, set MIB_TREBLO_RESUME_PROJECT to their project editor URL and run the same brief again.');
+}
+
+async function verifyRecoveredProject(page: Page, prompt: string, lyrics: string | undefined) {
+	const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
+	const style = page.getByRole('textbox', { name: 'Style description', exact: true })
+		.or(page.getByRole('textbox', { name: 'Song description', exact: true })).filter({ visible: true });
+	const content = (field: Locator) => field.evaluate(element =>
+		element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement ? element.value : (element as HTMLElement).innerText
+	);
+	if (normalize(await content(style)) !== normalize(prompt)) throw new Error('The Treblo project prompt does not match this brief.');
+	if (lyrics) {
+		const words = page.getByRole('textbox', { name: 'Write your lyrics. Type / for sections.' }).filter({ visible: true });
+		if (normalize(await content(words)) !== normalize(lyrics)) throw new Error('The Treblo project lyrics do not match this brief.');
+	}
+}
+
+async function waitForTracks(page: Page) {
+	const actions = page.getByRole('button', { name: 'More track actions', exact: true }).filter({ visible: true });
+	const pending = page.getByRole('button', { name: 'Cancel generation', exact: true }).filter({ visible: true });
+	const deadline = Date.now() + 8 * 60_000;
+	while (Date.now() < deadline) {
+		await rejectGate(page);
+		if (!editorPath.test(new URL(page.url()).pathname)) throw new Error('Treblo left the submitted project.');
+		// Treblo v3 creates a pair of tracks. The editor adds both before they finish.
+		if (await actions.count() >= 2 && await pending.count() === 0) return actions.all();
+		await Bun.sleep(3_000);
+	}
+	throw new Error('Treblo did not finish both takes in the project. Rerun the same brief to resume downloading without submitting again.');
+}
+
+async function downloadTrack(page: Page, action: Locator, file: string, exportAudio: ExportAudio) {
+	const title = await action.evaluate(button => {
+		let container = button.parentElement;
+		while (container && container.querySelectorAll('h3').length === 0) container = container.parentElement;
+		const headings = container?.querySelectorAll('h3');
+		return headings?.length === 1 ? headings[0].textContent?.trim() ?? null : null;
+	});
+	await action.click();
+	await page.getByText('Download', { exact: true }).filter({ visible: true }).click();
+	await exportAudio(page, page.getByText('WAV', { exact: true }).filter({ visible: true }), file);
+	const header = Buffer.from(await Bun.file(file).slice(0, 12).arrayBuffer());
+	if (!['RIFF', 'RF64'].includes(header.toString('ascii', 0, 4)) || header.toString('ascii', 8, 12) !== 'WAVE')
+		throw new Error('Treblo returned a file without a WAV header.');
+	await page.keyboard.press('Escape');
+	return { file: basename(file), metadata: { url: page.url(), title, model: 'v3', format: 'wav' } };
+}
+
+async function generate(page: Page, prompt: string, lyrics: string | undefined, output: string, exportAudio = exportInDedicatedChrome) {
+	const journal = output + '.state';
+	const request = createHash('sha256').update(JSON.stringify({ prompt, lyrics })).digest('hex');
+	let state: Submission;
+	if (existsSync(journal)) {
+		state = JSON.parse(readFileSync(journal, 'utf8'));
+		if (state.request !== request || !workspaceUrl(state.workspace))
+			throw new Error('The pending Treblo submission belongs to a different request or workspace.');
+		const savedEditor = editorPath.test(new URL(state.workspace).pathname);
+		const recovery = process.env.MIB_TREBLO_RESUME_PROJECT;
+		const project = savedEditor ? state.workspace : recovery && workspaceUrl(recovery);
+		if (!project || !editorPath.test(new URL(project).pathname))
+			throw new Error('The brief already has a Treblo submission. Set MIB_TREBLO_RESUME_PROJECT to the existing Treblo project editor URL to recover it.');
+		await rejectBlock(page, await page.goto(project, { waitUntil: 'domcontentloaded' }));
+		await rejectGate(page);
+		if (workspaceUrl(page.url()) !== project) throw new Error('Treblo opened a different project.');
+		if (!savedEditor) {
+			await verifyRecoveredProject(page, prompt, lyrics);
+			state.workspace = project;
+			publish(journal, state);
+		}
+	} else {
+		if (process.env.MIB_TREBLO_RESUME_PROJECT)
+			throw new Error('No pending Treblo submission exists for this brief and take.');
+		const submit = await composer(page, prompt, lyrics);
+		await submit.click({ trial: true });
+		await rejectGate(page);
+		state = { request, workspace: createUrl };
+		writeFileSync(journal, JSON.stringify(state, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+		// After the click, recover the same project even if the run is interrupted.
+		await submit.click();
+		await editor(page, state, journal);
+	}
+	const actions = await waitForTracks(page);
+	const songs = [];
+	for (const [index, action] of actions.entries()) songs.push(await downloadTrack(page, action, output + '-' + (index + 1) + '.wav', exportAudio));
+	publish(output, { songs });
+}
+
+async function main() {
+	const { values, positionals } = parseArgs({
+		allowPositionals: true,
+		options: { prompt: { type: 'string' }, lyrics: { type: 'string' }, output: { type: 'string' } },
+	});
+	const [action] = positionals;
+	if (action !== 'login' && (action !== 'generate' || !values.prompt?.trim() || !values.output))
+		throw new Error('Usage: treblo.ts login | generate --prompt TEXT [--lyrics TEXT] --output PATH');
+	if (action === 'generate' && values.lyrics !== undefined && !values.lyrics.trim()) throw new Error('The provided lyrics are empty.');
+
+	if (process.env.MIB_TREBLO_CHROME === 'existing') {
+		const browser = await connectToChrome();
+		try {
+			const contexts = browser.contexts().filter(context => context.pages().some(page => workspaceUrl(page.url())));
+			if (contexts.length !== 1)
+				throw new Error('Open the signed-in Treblo creator at https://treblo.com/create in exactly one Chrome profile.');
+			const [context] = contexts;
+			const page = await context.newPage();
+			page.setDefaultTimeout(15_000);
+			try {
+				if (action === 'login') {
+					await rejectBlock(page, await page.goto(createUrl, { waitUntil: 'domcontentloaded' }));
+					await page.getByRole('button', { name: 'Model', exact: true }).filter({ visible: true }).waitFor();
+					await rejectGate(page);
+					console.log('Treblo creator opened using the existing Chrome session.');
+					return;
+				}
+				const session = await browser.newBrowserCDPSession();
+				try {
+					await generate(page, values.prompt!, values.lyrics, values.output!, (tab, wav, file) => exportInExistingChrome(session, tab, wav, file));
+				} finally {
+					await session.detach().catch(() => {});
+				}
+			} finally {
+				await page.close();
+			}
+		} finally {
+			await browser.close();
+		}
+		return;
+	}
+
+	mkdirSync(profile, { recursive: true, mode: 0o700 });
+	const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: false, acceptDownloads: true });
+	try {
+		const page = context.pages()[0] ?? await context.newPage();
+		page.setDefaultTimeout(15_000);
+		if (action === 'login') {
+			await rejectBlock(page, await page.goto(origin + '/login?redirectUrl=/create', { waitUntil: 'domcontentloaded' }));
+			if (!workspaceUrl(page.url())) {
+				console.log('Sign in to Treblo in the Chrome window. The CLI will save the browser session when the creator opens.');
+			}
+			await Promise.race([
+				page.waitForURL(url => !!workspaceUrl(url.href), { timeout: 5 * 60_000, waitUntil: 'domcontentloaded' }),
+				page.getByText(blockMessage).filter({ visible: true }).first().waitFor({ timeout: 5 * 60_000 }),
+			]);
+			await rejectBlock(page);
+			await page.getByRole('button', { name: 'Model', exact: true }).filter({ visible: true }).waitFor();
+			await rejectGate(page);
+			console.log('Treblo creation workspace opened. Browser session saved.');
+			return;
+		}
+		await generate(page, values.prompt!, values.lyrics, values.output!);
+	} finally {
+		await context.close();
+	}
+}
+
+if (import.meta.main) {
+	await main().catch((error: unknown) => {
+		console.error(error instanceof Error ? error.message : String(error));
+		process.exitCode = 1;
+	});
+}

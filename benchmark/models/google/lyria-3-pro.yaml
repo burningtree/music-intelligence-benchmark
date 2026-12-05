@@ -2,7 +2,7 @@
 id: google/lyria-3-pro
 vendor: google
 name: Lyria 3 Pro
-series: Lyria
+series: Lyria 3
 weights: closed
 capabilities:
   - F1

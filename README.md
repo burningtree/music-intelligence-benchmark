@@ -89,6 +89,7 @@ How a system is generated is declared in its YAML (`generate:`):
 | `ace-music/v1`, `ace-music/v1.1-preview` | ACE Music's MCP server (sign in once) | downloaded by mib |
 | `suno/v6`, `suno/v6-mini`, `suno/v6-wild` | Suno's official MCP server (sign in once) | **saved by hand** (mib never spends download credits) |
 | `ace-step/1.5-turbo-lm0.6b`, `yue/yue2-q8_0` | Remiqora's local API (the app must be open) | downloaded by mib |
+| `treblo/melodia-v3` | Treblo web app (sign in once in Chrome) | downloaded by mib |
 | everything else | by hand, following `prompts.md` | saved by hand |
 
 ```bash

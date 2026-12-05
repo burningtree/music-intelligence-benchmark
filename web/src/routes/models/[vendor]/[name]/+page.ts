@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import {
 	api,
 	ApiError,
@@ -8,6 +8,7 @@ import {
 	type Model,
 	type ModelProfile,
 	type Placement,
+	type System,
 	type Vendor
 } from '#lib/api.ts';
 
@@ -33,7 +34,11 @@ export async function load({ fetch, params, parent }) {
 		const siblings = series ? catalog.filter((e) => e.meta.series === series && e.id !== res.model.id) : [];
 		return { ...res, allFamilies, siblings, registry, catalog };
 	} catch (e) {
-		if (e instanceof ApiError && e.status === 404) error(404, 'No such model');
-		throw e;
+		if (!(e instanceof ApiError && e.status === 404)) throw e;
+		// A model folded into another (a hosted API merged into its model's entry)
+		// keeps its id as a system: send its old address on to the model it is now part of.
+		const sys = await api<{ system: System }>(`/systems/${params.vendor}/${params.name}`, {}, fetch).catch(() => null);
+		if (sys?.system.model) redirect(308, `/models/${sys.system.model}`);
+		error(404, 'No such model');
 	}
 }

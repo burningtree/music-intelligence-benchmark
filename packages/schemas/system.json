@@ -210,7 +210,7 @@
             "command",
             "output"
           ],
-          "description": "command: a local program that writes one song to a file. Each take runs it once and waits; nothing runs in parallel.",
+          "description": "command: a local program that writes audio or a batch receipt. The CLI waits for each invocation.",
           "properties": {
             "cwd": {
               "type": "string",
@@ -228,9 +228,16 @@
               "enum": [
                 "wav",
                 "flac",
-                "mp3"
+                "mp3",
+                "json"
               ],
-              "description": "Format the program writes to {{out}}"
+              "description": "Audio format, or json for a batch receipt at {{out}} with a songs array of sibling audio file names and metadata."
+            },
+            "login": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" },
+              "description": "Optional program that opens the adapter's sign-in flow."
             },
             "info": {
               "type": "array",
@@ -484,7 +491,8 @@
                     "enum": [
                       "wav",
                       "flac",
-                      "mp3"
+                      "mp3",
+                      "json"
                     ],
                     "description": "Format the program writes to {{out}}"
                   },

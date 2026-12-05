@@ -5,12 +5,13 @@ name: MiniMax Music 3
 series: MiniMax Music 3
 weights: open
 capabilities: [ F1 ] # what it does: benchmark family codes
-released: "2026-08-13" # open weights on Hugging Face (MiniMaxAI/MiniMax-Music3)
+released: "2026-07-16" # MiniMax API release log: music-3.0; open weights followed on 2026-08-13
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 licence: MiniMax-Music3 Community License
-description: The downloadable MiniMax Music 3 checkpoint. It takes lyrics and a detailed music
-  description and produces stereo 32 kHz WAV. Global and local language models predict musical
-  structure and acoustic details for the flow-based decoder.
+description: MiniMax's Music 3 model, served through MiniMax's API and released as a downloadable
+  checkpoint. The checkpoint takes lyrics and a detailed music description and produces stereo
+  32 kHz WAV; global and local language models predict musical structure and acoustic details for
+  the flow-based decoder. The API can also write the lyrics from a prompt.
 links:
   - label: Open weights and inference
     url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
@@ -21,7 +22,14 @@ links:
   - label: Checkpoint license
     url: https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE
     type: terms
+  - label: Music generation API
+    url: https://platform.minimax.io/docs/api-reference/music-generation
+    type: docs
+  - label: API release log
+    url: https://platform.minimax.io/docs/release-notes/models
+    type: docs
 access:
+  - api
   - weights
   - source
 features:
@@ -47,8 +55,14 @@ features:
     status: yes
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
   lyrics-writing:
-    status: no
-    source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+    status: yes
+    note: The API writes lyrics from a prompt with lyrics_optimizer. The downloadable checkpoint needs lyrics.
+    source: https://platform.minimax.io/docs/api-reference/music-generation
+    via:
+      - api
+  instrumental:
+    status: yes
+    source: https://platform.minimax.io/docs/api-reference/music-generation
 specs:
   max-duration:
     value: 300
@@ -69,3 +83,10 @@ specs:
   hardware:
     value: The reference implementation requires CUDA.
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3
+events:
+  - date: 2026-07-16
+    title: Music 3.0 released on MiniMax's API
+    url: https://platform.minimax.io/docs/release-notes/models
+  - date: 2026-08-13
+    title: Open weights released on Hugging Face
+    url: https://huggingface.co/MiniMaxAI/MiniMax-Music3

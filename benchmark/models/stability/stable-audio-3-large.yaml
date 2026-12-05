@@ -2,7 +2,7 @@
 id: stability/stable-audio-3-large
 vendor: stability
 name: Stable Audio 3 Large
-series: Stable Audio
+series: Stable Audio 3
 weights: closed
 capabilities:
   - F1

@@ -2,7 +2,7 @@
 id: google/lyria-realtime
 vendor: google
 name: Lyria RealTime
-series: Lyria
+series: Lyria RealTime
 weights: closed
 capabilities: [ F10 ]
 kind: model

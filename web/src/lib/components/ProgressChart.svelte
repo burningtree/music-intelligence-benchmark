@@ -7,10 +7,22 @@
 	 * interval as a whisker, and a step line per weights group through the best
 	 * rating reached so far, so the frontier and the open/closed gap are visible.
 	 */
-	let { rows, systems }: { rows: LeaderboardRow[]; systems: Record<string, System> } = $props();
+	let {
+		rows,
+		systems,
+		focus,
+		focusLabel = 'These models'
+	}: {
+		rows: LeaderboardRow[];
+		systems: Record<string, System>;
+		/** Systems to pick out (a maker's): drawn in colour and named; the rest of the board is grey context. */
+		focus?: string[];
+		focusLabel?: string;
+	} = $props();
 
-	type Group = 'open' | 'closed';
-	const GROUP_LABEL: Record<Group, string> = { open: 'Open weights', closed: 'Closed' };
+	type Group = 'open' | 'closed' | 'mine' | 'field';
+	const GROUP_LABEL = $derived<Record<Group, string>>({ open: 'Open weights', closed: 'Closed', mine: focusLabel, field: 'Everyone else' });
+	const GROUPS = $derived<Group[]>(focus ? ['mine', 'field'] : ['open', 'closed']);
 	const DAY = 86_400_000;
 
 	type Point = { id: string; label: string; logo?: string | null; href: string; group: Group; t: number; date: string; row: LeaderboardRow; rating: number; record: boolean };
@@ -25,7 +37,7 @@
 				label: systemLabel(s, row.system),
 				logo: s.logo,
 				href: systemHref(s, row.system),
-				group: s.weights === 'open' ? 'open' : 'closed',
+				group: focus ? (focus.includes(row.system) ? 'mine' : 'field') : s.weights === 'open' ? 'open' : 'closed',
 				t: Date.parse(s.released + 'T00:00:00Z'),
 				date: s.released,
 				row,
@@ -34,7 +46,7 @@
 			});
 		}
 		// A record: the best rating in its group up to and including its date.
-		for (const g of ['open', 'closed'] as Group[]) {
+		for (const g of GROUPS) {
 			let best = -Infinity;
 			for (const p of out.filter((p) => p.group === g).sort((a, b) => a.t - b.t || b.rating - a.rating)) {
 				if (p.rating > best) {
@@ -49,6 +61,7 @@
 	/** Systems on the board that cannot be placed, and why. */
 	const missing = $derived(
 		rows
+			.filter((r) => !focus || focus.includes(r.system))
 			.filter((r) => r.rating == null || !systems[r.system]?.released)
 			.map((r) => ({ label: systemLabel(systems[r.system], r.system), why: r.rating == null ? 'not rated yet' : 'no release date' }))
 	);
@@ -118,16 +131,32 @@
 	};
 
 	let hover = $state<Point | null>(null);
-	const ordered = $derived([...points].sort((a, b) => a.rating - b.rating)); // higher ratings drawn on top
+	// Higher ratings drawn on top; a maker's own models above everyone else's.
+	const ordered = $derived([...points].sort((a, b) => (a.group === 'mine' ? 1 : 0) - (b.group === 'mine' ? 1 : 0) || a.rating - b.rating));
 	const fmt = (v: number) => Math.round(v).toString();
 	/** Label to the right of the dot; to the left near the right edge, or when same-day neighbours sit to its right. */
+	/** Named on the chart: each group's records, or, picking out a maker, every one of theirs. */
+	const named = (p: Point) => (focus ? p.group === 'mine' : p.record);
 	const labelLeft = (p: Point) => px(p) > m.left + iw - 150 || (dodge.get(p.id) ?? 0) < 0;
+	/** Label heights, nudged apart so names near each other on the same side never overlap. */
+	const labelY = $derived.by(() => {
+		const out = new Map<string, number>();
+		const placed: { x: number; y: number; left: boolean }[] = [];
+		for (const p of points.filter(named).sort((a, b) => y(a.rating) - y(b.rating))) {
+			const left = labelLeft(p);
+			let ly = y(p.rating);
+			for (const q of placed) if (q.left === left && Math.abs(q.x - px(p)) < 150 && ly - q.y < 15) ly = q.y + 15;
+			placed.push({ x: px(p), y: ly, left });
+			out.set(p.id, ly);
+		}
+		return out;
+	});
 </script>
 
 {#if points.length}
 	<div class="chart">
 		<div class="legend" aria-hidden="true">
-			{#each ['open', 'closed'] as Group[] as g (g)}
+			{#each GROUPS as g (g)}
 				<span class="key"><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class="step g-{g}" /><circle cx="11" cy="5" r="4" class="dot g-{g}" /></svg>{GROUP_LABEL[g]}</span>
 			{/each}
 			<span class="key muted">Line: best rating so far · whisker: 95% interval</span>
@@ -144,12 +173,12 @@
 				{/each}
 				<line class="axis" x1={m.left} x2={m.left + iw} y1={m.top + ih} y2={m.top + ih} />
 
-				{#each ['closed', 'open'] as Group[] as g (g)}
+				{#each [...GROUPS].reverse() as g (g)}
 					<path class="step g-{g}" d={frontier(g)} />
 				{/each}
 
 				{#each ordered as p (p.id)}
-					{#if p.row.ci_low != null && p.row.ci_high != null}
+					{#if p.row.ci_low != null && p.row.ci_high != null && p.group !== 'field'}
 						<line class="whisker g-{p.group}" x1={px(p)} x2={px(p)} y1={y(p.row.ci_low)} y2={y(p.row.ci_high)} />
 					{/if}
 				{/each}
@@ -160,8 +189,8 @@
 						<circle class="hit" cx={px(p)} cy={y(p.rating)} r="13" />
 						<circle class="dot g-{p.group}" class:on={hover?.id === p.id} cx={px(p)} cy={y(p.rating)} r="5.5" />
 					</a>
-					{#if p.record}
-						<text class="label" x={px(p) + (labelLeft(p) ? -10 : 10)} y={y(p.rating)} dy="0.32em" text-anchor={labelLeft(p) ? 'end' : 'start'}>{p.label}</text>
+					{#if named(p)}
+						<text class="label" x={px(p) + (labelLeft(p) ? -10 : 10)} y={labelY.get(p.id) ?? y(p.rating)} dy="0.32em" text-anchor={labelLeft(p) ? 'end' : 'start'}>{p.label}</text>
 					{/if}
 				{/each}
 			</svg>
@@ -328,6 +357,27 @@
 	}
 	.sw.g-closed {
 		background: var(--closed);
+	}
+	/* Picking out one maker: its models in the accent, everyone else as grey context. */
+	.g-mine {
+		stroke: var(--signal);
+	}
+	.dot.g-mine {
+		fill: var(--signal);
+		stroke: var(--surface);
+	}
+	.sw.g-mine {
+		background: var(--signal);
+	}
+	.g-field {
+		stroke: var(--line-strong);
+	}
+	.dot.g-field {
+		fill: var(--line-strong);
+		stroke: var(--surface);
+	}
+	.sw.g-field {
+		background: var(--line-strong);
 	}
 	.note {
 		margin: 10px 0 0;

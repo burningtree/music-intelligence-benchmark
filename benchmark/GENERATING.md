@@ -327,7 +327,7 @@ downloads them (~9.2 GB) from Hugging Face.
   `{{max_duration_s}}`: the limit every system already lives under, not a
   requested length. It stays `duration: own`.
 - **Separate entry.** 4-bit weights are not the full-precision model, and the
-  local model is not MiniMax's API (`minimax/music-3.0`).
+  local model is not MiniMax's hosted API (system `minimax/music-3.0`).
 
 ```bash
 ./mib brief generate lyrics-0001 --model minimax/music3-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --dry-run
@@ -456,6 +456,47 @@ Rules that keep the benchmark fair:
 - **Record what you used.** In `manifest.yaml`, fill in `model_version` (as the
   product shows it), `generated_at` and any `settings`.
 - **Use official access only:** the product's own app, API or MCP server.
+
+### Treblo Melodia v3 through Chrome
+
+Install the CLI dependencies with `bun install` in `cli/` and have Google Chrome
+installed. From the repository root, open Treblo's normal sign-in page in a
+dedicated Chrome profile, then run a brief:
+
+```bash
+./mib systems login treblo/melodia-v3
+./mib brief generate lyrics-0001 --model treblo/melodia-v3
+```
+
+For text-to-song, use `songs-0001`. The browser adapter requires Music v3,
+submits the task's prompt and any supplied lyrics, then saves WAV downloads
+and available song metadata in the generation folder. Use the dedicated
+profile for one generation at a time. If a run stops after submission, the
+same command looks for those results before it can make another submission.
+A session that expires can be renewed with the sign-in command.
+
+The browser profile is stored under `~/.config/mib/treblo/` (or
+`$XDG_CONFIG_HOME/mib/treblo/` when set). Treblo's terms restrict unauthorized
+web-app automation. [Treblo Terms of Service, sections 3 and 6](https://treblo.com/tos)
+
+To opt into an existing signed-in Chrome session, keep the Treblo creator open
+in Chrome 144 or later. Enable remote debugging at
+`chrome://inspect/#remote-debugging` and approve Chrome's connection prompt.
+This permission gives the client browser-wide debugging access. MIB opens and
+closes its own Treblo tabs. During each WAV export it gives Chrome a temporary
+download destination, then restores Chrome's normal download behavior. Avoid
+starting unrelated downloads in that profile while MIB is exporting.
+[Chrome's existing-session documentation](https://developer.chrome.com/docs/devtools/agents/get-started/configuration/#connect-to-an-existing-browser-session)
+
+```bash
+MIB_TREBLO_CHROME=existing ./mib systems login treblo/melodia-v3
+MIB_TREBLO_CHROME=existing ./mib brief generate lyrics-0001 --model treblo/melodia-v3
+```
+
+If Treblo created a project but MIB stopped before it recorded the editor URL,
+copy the existing project's `https://treblo.com/editor/…` URL and rerun the
+same brief with `MIB_TREBLO_RESUME_PROJECT` set to that URL. MIB checks the
+project's prompt and any supplied lyrics against the brief before exporting.
 
 ## 5. Import
 

@@ -2,7 +2,7 @@
 id: udio/v1.5-allegro
 vendor: udio
 name: Udio v1.5 Allegro
-series: Udio
+series: Udio v1.5
 weights: closed
 capabilities:
   - F1

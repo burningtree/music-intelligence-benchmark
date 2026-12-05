@@ -2,7 +2,7 @@
 id: google/lyria-3-clip
 vendor: google
 name: Lyria 3 Clip
-series: Lyria
+series: Lyria 3
 status: preview
 weights: closed
 capabilities:
