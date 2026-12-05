@@ -3,7 +3,8 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { invalidate, replaceState } from '$app/navigation';
-	import { api, ApiError, battleHref, type Battle, type Experiment, type Reveal, type TasteBoard } from '#lib/api.ts';
+	import { api, ApiError, battleHref, type Battle, type Experiment, type PublicBattle, type Reveal, type TasteBoard } from '#lib/api.ts';
+	import { clearBattleState, loadBattleState, saveBattleState, type BattleState } from '#lib/battleState.ts';
 	import Taste from '#lib/components/Taste.svelte';
 	import { announce } from '#lib/achievements.svelte.ts';
 	import GuestNotice from '#lib/components/GuestNotice.svelte';
@@ -15,8 +16,12 @@
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
 	import { DEFAULT_PREFS, isDefault, loadPrefs, savePrefs, toRequest, type BattlePrefs, type Category } from '#lib/battlePrefs.ts';
 
-	/** A battle to resume (opened at /battle/<id>); without one, the next is dealt. */
-	let { initial = null }: { initial?: Battle | null } = $props();
+	/**
+	 * A battle to resume (opened at /battle/<id>); without one, the battle the judge
+	 * was on in this browser comes back, else the next is dealt. voted: that battle
+	 * was already voted on and the judge was looking at its reveal.
+	 */
+	let { initial = null, voted = null }: { initial?: Battle | null; voted?: PublicBattle | null } = $props();
 
 	// svelte-ignore state_referenced_locally
 	let battle = $state<Battle | null>(initial);
@@ -29,6 +34,11 @@
 	let adherence = $state<string | null>(null); // which follows the request more closely
 	let listenA = $state(0);
 	let listenB = $state(0);
+	/** What was played of each side and where each playhead is, so a reload carries on there. */
+	let heardA = $state<[number, number][]>([]);
+	let heardB = $state<[number, number][]>([]);
+	let timeA = $state(0);
+	let timeB = $state(0);
 	/** Sides marked unlistenable: the other side wins (both: both are bad), no more listening needed. */
 	let flagA = $state(false);
 	let flagB = $state(false);
@@ -99,9 +109,14 @@
 		commentOpen = false;
 		adherence = null;
 		listenA = listenB = 0;
+		heardA = [];
+		heardB = [];
+		timeA = timeB = 0;
 		flagA = flagB = false;
 		lastSide = 'a';
 		lyricsOpen = false;
+		taste = null;
+		clearBattleState();
 		try {
 			// No experiment chosen: the server picks a random active one.
 			await loadCategories();
@@ -207,6 +222,117 @@
 	}
 
 
+	// ── Carrying on after a reload ─────────────────────────────
+
+	/** Put back what the judge had done in this battle. */
+	function restore(st: BattleState | null) {
+		if (!st) return;
+		choice = st.choice;
+		reasons = st.reasons;
+		adherence = st.adherence;
+		comment = st.comment;
+		commentOpen = st.commentOpen;
+		flagA = st.flagA;
+		flagB = st.flagB;
+		lyricsOpen = st.lyricsOpen;
+		lastSide = st.lastSide;
+		listenA = st.listenA;
+		listenB = st.listenB;
+		heardA = st.heardA;
+		heardB = st.heardB;
+		timeA = st.timeA;
+		timeB = st.timeB;
+		votesThisSession = st.votesThisSession;
+	}
+
+	/** A voted battle back on its reveal: the vote and the systems come from the server. */
+	function showVoted(pb: PublicBattle) {
+		battle = pb.battle;
+		reveal = pb.reveal;
+		choice = pb.choice;
+		adherence = pb.adherence;
+		reasons = pb.reasons;
+		flagA = pb.unlistenable === 'a' || pb.unlistenable === 'both';
+		flagB = pb.unlistenable === 'b' || pb.unlistenable === 'both';
+		api<TasteBoard[]>(`/me/taste?family=${encodeURIComponent(pb.familySlug)}`)
+			.then((t) => (taste = t))
+			.catch(() => (taste = null));
+	}
+
+	let resumed = false;
+	/** The first battle on screen: the one in the address, else an unfinished one left in this browser, else a new one. */
+	async function start(user: string) {
+		resumed = true;
+		if (battle) {
+			const st = loadBattleState(user, battle.id);
+			if (voted) {
+				showVoted(voted);
+				if (st) votesThisSession = st.votesThisSession;
+			} else restore(st);
+			return;
+		}
+		const st = loadBattleState(user);
+		if (st) {
+			loading = true;
+			try {
+				const pb = await api<PublicBattle>(`/battles/${st.id}`);
+				// Only one still waiting for a vote: after voting, coming back to /battle deals a new one.
+				if (pb.mine && pb.battle && pb.status === 'open') {
+					battle = pb.battle;
+					restore(st);
+					replaceState(battleHref(pb.id), {});
+					return;
+				}
+			} catch {
+				/* gone or not reachable: deal a new one */
+			} finally {
+				loading = false;
+			}
+		}
+		next();
+	}
+
+	/** Everything above, written down at most once a second while it changes, and when the page is hidden. */
+	function snapshot(): Omit<BattleState, 'savedAt'> | null {
+		const me = page.data.me;
+		if (!battle || !me) return null;
+		return {
+			id: battle.id,
+			user: me.username,
+			voted: !!reveal,
+			choice,
+			reasons,
+			adherence,
+			comment,
+			commentOpen,
+			flagA,
+			flagB,
+			lyricsOpen,
+			lastSide,
+			listenA,
+			listenB,
+			heardA,
+			heardB,
+			timeA,
+			timeB,
+			votesThisSession
+		};
+	}
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
+	function flush() {
+		clearTimeout(saveTimer);
+		saveTimer = undefined;
+		const snap = snapshot();
+		if (snap) saveBattleState(snap);
+	}
+	$effect(() => {
+		// Read every field (snapshot does), so any change schedules a save.
+		const snap = snapshot();
+		if (!snap || !resumed) return;
+		saveTimer ??= setTimeout(flush, 1000);
+	});
+	$effect(() => () => flush());
+
 	/** The first time, a one-screen intro with the community rules; agreeing is the only way on. AI judges never see it. */
 	const needIntro = $derived(!page.data.me || (page.data.me.kind !== 'service' && !page.data.me.rulesAccepted));
 	let introBusy = $state(false);
@@ -232,7 +358,8 @@
 			prefs = loadPrefs();
 		}
 		if (needIntro) return;
-		if (page.data.me && !battle && !loading && !message) next();
+		if (page.data.me && !resumed) start(page.data.me.username);
+		else if (page.data.me && !battle && !loading && !message) next();
 		else if (!page.data.me && !startingGuest && !message) startGuest();
 	});
 
@@ -252,7 +379,8 @@
 	const choiceLabel: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'about the same', both_bad: 'both are bad' };
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpagehide={flush} />
+<svelte:document onvisibilitychange={() => document.visibilityState === 'hidden' && flush()} />
 
 <svelte:head><title>Blind battle · MIB</title></svelte:head>
 
@@ -327,6 +455,8 @@
 					peaks={battle.a.peaks}
 					{need}
 					bind:listened={listenA}
+					bind:heard={heardA}
+					bind:time={timeA}
 					picked={choice === 'a'}
 					flagged={flagA}
 					onflag={flagAfter != null ? () => flag('a') : undefined}
@@ -355,6 +485,8 @@
 					peaks={battle.b.peaks}
 					{need}
 					bind:listened={listenB}
+					bind:heard={heardB}
+					bind:time={timeB}
 					picked={choice === 'b'}
 					flagged={flagB}
 					onflag={flagAfter != null ? () => flag('b') : undefined}

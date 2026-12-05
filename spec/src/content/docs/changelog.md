@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.52 · 5 December 2026
+
+**Battles**
+- Music term cards now say what to **listen for**: what a song that gets the term right should sound like, so you can judge whether each version follows the request. For example, a waltz has a ONE-two-three pulse you could dance to, and an a cappella song has no instruments at all.
+- Many cards have a short sound example: about 40 instruments, rhythms and styles, from an oud or a slap bass to son clave, dembow and a twelve-bar blues. They are recordings from Wikimedia Commons, credited on the card. Tempos, time signatures and keys have one made in your browser: a click at the exact BPM, the beats of 7/8 counted 2+2+3 with accents, a key's scale and home chord. Playing an example pauses the songs being judged. Nothing is loaded until you press play.
+- Instruments have a picture. The cards stand out more from the page, and the Wikipedia link is quieter.
+- A reload no longer loses your place in a battle. The battle comes back as you left it: what you have listened to of each version and where each one was, your pick, reasons and comment, and the lyrics open or closed. Reloading after you vote shows the results again. Opening Battle later carries on with a battle you hadn't voted on yet, for up to 12 hours. It is kept in this browser.
+
 ## v0.51 · 5 December 2026
 
 **Battles**

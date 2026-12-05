@@ -13,6 +13,8 @@
 		peaks = [],
 		need = 0,
 		listened = $bindable(0),
+		heard = $bindable([]),
+		time = $bindable(0),
 		picked = false,
 		locked = false,
 		onpick,
@@ -29,6 +31,10 @@
 		peaks?: number[];
 		need?: number;
 		listened?: number;
+		/** The merged stretches played so far, [from, to] in seconds; given back, listening carries on from there. */
+		heard?: [number, number][];
+		/** The playhead in seconds; given back, the track starts there. */
+		time?: number;
 		picked?: boolean;
 		locked?: boolean;
 		onpick?: () => void;
@@ -45,10 +51,8 @@
 
 	let audio: HTMLAudioElement | undefined = $state();
 	let playing = $state(false);
-	let time = $state(0);
 	let total = $state(0);
 	let hover = $state<number | null>(null); // 0..1 under the pointer
-	let heard: [number, number][] = []; // merged stretches of the track that were played
 	let last: number | null = null; // position at the previous tick while playing
 	let frame = 0;
 
@@ -190,7 +194,11 @@
 		onseeked={() => {
 			if (audio) time = audio.currentTime;
 		}}
-		onloadedmetadata={() => (total = audio?.duration ?? 0)}
+		onloadedmetadata={() => {
+			total = audio?.duration ?? 0;
+			// Back where the judge left off (a reload resumes the battle).
+			if (audio && time > 0 && audio.currentTime === 0) audio.currentTime = Math.min(time, total || time);
+		}}
 	></audio>
 
 	<div class="deck">

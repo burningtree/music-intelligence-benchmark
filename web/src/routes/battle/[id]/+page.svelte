@@ -4,8 +4,10 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import { adminBattleHref } from '#lib/api.ts';
 	import BattleArena from '#lib/components/BattleArena.svelte';
+	import { loadBattleState } from '#lib/battleState.ts';
 	import Player from '#lib/components/Player.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
@@ -23,6 +25,15 @@
 	};
 	const when = (s: string) => new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 	const short = $derived(pb.id.slice(0, 8));
+	/**
+	 * The judge voted here and was looking at the reveal when they reloaded: show it again, as it
+	 * was. Only when the page itself was loaded (a reload), not when opened from a list of battles.
+	 */
+	let onReveal = $state(false);
+	afterNavigate(({ type }) => {
+		const me = page.data.me;
+		onReveal = type === 'enter' && pb.mine && pb.status === 'voted' && !!pb.reveal && !!me && !!loadBattleState(me.username, pb.id)?.voted;
+	});
 </script>
 
 <Seo title="Battle {short}" noindex />
@@ -30,6 +41,8 @@
 {#if pb.mine && pb.status === 'open' && bt}
 	<!-- The judge's own open battle: carry on voting. -->
 	<BattleArena initial={bt} />
+{:else if onReveal && bt}
+	<BattleArena initial={bt} voted={pb} />
 {:else}
 	<div class="wrap page">
 		<div class="top">
