@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MusicText from '#lib/components/MusicText.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
 	import { invalidate, replaceState } from '$app/navigation';
@@ -296,7 +297,7 @@
 		<div class="brief card">
 			<div class="ask">
 				<p class="eyebrow">The request · exactly what both systems were given</p>
-				{#if battle.brief.prompt}<p class="prompt">{battle.brief.prompt}</p>{/if}
+				{#if battle.brief.prompt}<p class="prompt"><MusicText text={battle.brief.prompt} /></p>{/if}
 				<div class="chips">
 					{#if battle.brief.vocals}<span class="badge">Vocals: {battle.brief.vocals}</span>{/if}
 					{#if battle.brief.language}<span class="badge">Language: {battle.brief.language}</span>{/if}

@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.51 · 5 December 2026
+
+**Battles**
+- Music terms in a battle's request are now explained. Words such as *string quartet*, *D minor*, *7/8*, *maqam*, *son clave* or *boom bap* have a dotted underline. Hover, focus or tap one to see a short explanation and a link to read more on Wikipedia. About a hundred terms are covered: forms, keys, time signatures, tempos, rhythms, instruments, voices and genres from every brief.
+- The **Category** preference now picks one category at a time: **All** (the default, every category mixed together), lyrics-to-song, text-to-song or instrumental. A saved choice of several categories becomes All.
+
 ## v0.50 · 5 December 2026
 
 **Battles**

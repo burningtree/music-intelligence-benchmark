@@ -1,7 +1,6 @@
 <script lang="ts">
 	import SettingsIcon from '~icons/iconoir/settings';
 	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
-	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import { DEFAULT_PREFS, PREF_GROUPS, isDefault, liveTasks, type BattlePrefs, type Category } from '#lib/battlePrefs.ts';
 
 	let {
@@ -11,24 +10,11 @@
 		onchange
 	}: { prefs: BattlePrefs; categories?: Category[]; disabled?: boolean; onchange: (next: BattlePrefs) => void } = $props();
 
-	/** Every category is on unless the judge narrowed them down. */
-	const picked = $derived.by(() => {
-		const live = liveTasks(prefs, categories);
-		return live.length ? live : categories.map((c) => c.id);
-	});
+	/** "all", or the one category the judge picked. */
+	const picked = $derived(liveTasks(prefs, categories)[0] ?? 'all');
 	/** Short enough for one row: "Native instrumental" → "Instrumental". */
 	const short = (title: string) => title.replace(/^Native /, '').replace(/^./, (c) => c.toUpperCase());
-	/** What the toggles show; kept in step with the preferences (Ark keeps its own copy otherwise). */
-	let shown = $state<string[]>([]);
-	$effect(() => {
-		shown = picked;
-	});
-	/** Turning the last one off turns them all back on: there is always something to hear. */
-	function setTasks(value: string[]) {
-		const tasks = value.length === 0 || value.length === categories.length ? [] : value;
-		if (!tasks.length) shown = categories.map((c) => c.id);
-		onchange({ ...prefs, tasks });
-	}
+	const catOptions = $derived([{ id: 'all', title: 'All', tip: 'Every category, mixed together' }, ...categories.map((c) => ({ ...c, tip: c.title }))]);
 
 	function set(key: keyof BattlePrefs, value: unknown) {
 		if (prefs[key] !== value) onchange({ ...prefs, [key]: value } as BattlePrefs);
@@ -40,12 +26,22 @@
 	<div class="groups">
 		{#if categories.length > 1}
 			<div class="group">
-				<span class="label" id="pref-tasks">Categories</span>
-				<ToggleGroup.Root class="cats" multiple bind:value={shown} {disabled} aria-labelledby="pref-tasks" onValueChange={(d) => setTasks(d.value)}>
-					{#each categories as c (c.id)}
-						<ToggleGroup.Item value={c.id} title={c.title}>{short(c.title)}</ToggleGroup.Item>
+				<span class="label" id="pref-tasks">Category</span>
+				<SegmentGroup.Root
+					class="seg cats"
+					orientation="horizontal"
+					value={picked}
+					{disabled}
+					aria-labelledby="pref-tasks"
+					onValueChange={(d) => d.value && d.value !== picked && onchange({ ...prefs, tasks: d.value === 'all' ? [] : [d.value] })}
+				>
+					{#each catOptions as c (c.id)}
+						<SegmentGroup.Item value={c.id} title={c.tip}>
+							<SegmentGroup.ItemText>{short(c.title)}</SegmentGroup.ItemText>
+							<SegmentGroup.ItemHiddenInput />
+						</SegmentGroup.Item>
 					{/each}
-				</ToggleGroup.Root>
+				</SegmentGroup.Root>
 			</div>
 		{/if}
 		{#each PREF_GROUPS as g (g.key)}
@@ -150,16 +146,8 @@
 	.group :global([data-part='item'][data-disabled]) {
 		cursor: default;
 	}
-	/* Categories: several can be on at once, drawn like the switch beside them. */
 	.group :global(.cats) {
-		display: inline-flex;
-		flex-wrap: nowrap;
 		white-space: nowrap;
-		gap: 2px;
-		padding: 2px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg);
 	}
 	@media (max-width: 560px) {
 		.prefs {
@@ -177,16 +165,6 @@
 		.group :global([data-part='item']) {
 			padding: 2px 8px;
 		}
-	}
-	.group :global(.cats [data-part='item']) {
-		border: 0;
-		background: transparent;
-		line-height: inherit;
-	}
-	.group :global(.cats [data-part='item'][data-state='on']) {
-		background: var(--ink);
-		color: var(--bg);
-		font-weight: 600;
 	}
 	.reset {
 		margin-left: auto;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MusicText from '#lib/components/MusicText.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
@@ -52,7 +53,7 @@
 		{#if bt}
 			<div class="brief card">
 				<p class="eyebrow">The request · exactly what both systems were given</p>
-				{#if bt.brief.prompt}<p class="prompt">{bt.brief.prompt}</p>{/if}
+				{#if bt.brief.prompt}<p class="prompt"><MusicText text={bt.brief.prompt} /></p>{/if}
 				<div class="chips">
 					{#if bt.brief.vocals}<span class="badge">Vocals: {bt.brief.vocals}</span>{/if}
 					{#if bt.brief.language}<span class="badge">Language: {bt.brief.language}</span>{/if}
